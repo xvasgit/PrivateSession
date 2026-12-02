@@ -1,0 +1,162 @@
+import type { NextRequest } from "next/server";
+import { z } from "zod";
+import {
+  isAccessDenied,
+  requireApiActor,
+} from "../../../../lib/api/auth.server";
+import {
+  isPrismaCode,
+  NO_STORE_HEADERS,
+  problem,
+  readJson,
+  validationProblem,
+} from "../../../../lib/api/problem";
+import { verifyActor } from "../../../../lib/auth/authorization";
+import {
+  meetingCreateApiSchema,
+  meetingListQuerySchema,
+} from "../../../../lib/meetings/schema";
+import { getPrisma } from "../../../../lib/prisma";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const COLLECTION_INSTANCE = "/api/v1/meetings/";
+
+/** Lists owner-scoped meeting sessions with bounded pagination and optional search. */
+export async function GET(request: NextRequest) {
+  const auth = await requireApiActor(COLLECTION_INSTANCE);
+  if (!auth.ok) return auth.response;
+
+  const query = meetingListQuerySchema.safeParse(
+    Object.fromEntries(request.nextUrl.searchParams),
+  );
+  if (!query.success) {
+    return problem(400, "Bad Request", {
+      detail: "Query parameters are invalid.",
+      instance: COLLECTION_INSTANCE,
+      errors: z.flattenError(query.error).fieldErrors,
+    });
+  }
+
+  const { page, limit, q } = query.data;
+  const where = {
+    ownerId: auth.actor.userId,
+    ...(q
+      ? {
+          OR: [
+            { title: { contains: q, mode: "insensitive" as const } },
+            { sessionCode: { contains: q, mode: "insensitive" as const } },
+          ],
+        }
+      : {}),
+  };
+
+  try {
+    const prisma = getPrisma();
+    const [rows, total] = await prisma.$transaction([
+      prisma.meetingSession.findMany({
+        where,
+        orderBy: { id: "asc" },
+        skip: (page - 1) * limit,
+        take: limit,
+        select: {
+          id: true,
+          sessionCode: true,
+          title: true,
+          createdAt: true,
+          _count: { select: { segments: true } },
+        },
+      }),
+      prisma.meetingSession.count({ where }),
+    ]);
+
+    return Response.json(
+      {
+        data: rows.map((row) => ({
+          id: row.id,
+          sessionCode: row.sessionCode,
+          title: row.title,
+          createdAt: row.createdAt.toISOString(),
+          segmentCount: row._count.segments,
+        })),
+        meta: { page, limit, total },
+      },
+      { status: 200, headers: NO_STORE_HEADERS },
+    );
+  } catch {
+    console.error("GET /api/v1/meetings failed.");
+    return problem(500, "Internal Server Error", {
+      detail: "An unexpected server error occurred.",
+      instance: COLLECTION_INSTANCE,
+    });
+  }
+}
+
+/** Creates a new MeetingSession owned by the authenticated actor. */
+export async function POST(request: Request) {
+  const auth = await requireApiActor(COLLECTION_INSTANCE);
+  if (!auth.ok) return auth.response;
+
+  const body = await readJson(request);
+  if (!body.ok) return body.response;
+
+  const parsed = meetingCreateApiSchema.safeParse(body.data);
+  if (!parsed.success) {
+    return validationProblem(parsed.error, COLLECTION_INSTANCE);
+  }
+
+  try {
+    const created = await getPrisma().$transaction(async (tx) => {
+      await verifyActor(tx, auth.actor);
+      return tx.meetingSession.create({
+        data: {
+          ownerId: auth.actor.userId,
+          sessionCode: parsed.data.sessionCode,
+          title: parsed.data.title,
+        },
+        select: {
+          id: true,
+          sessionCode: true,
+          title: true,
+          createdAt: true,
+        },
+      });
+    });
+
+    return Response.json(
+      {
+        id: created.id,
+        sessionCode: created.sessionCode,
+        title: created.title,
+        createdAt: created.createdAt.toISOString(),
+        segmentCount: 0,
+      },
+      {
+        status: 201,
+        headers: {
+          Location: `/api/v1/meetings/${created.id}/`,
+          ...NO_STORE_HEADERS,
+        },
+      },
+    );
+  } catch (error) {
+    if (isAccessDenied(error)) {
+      return problem(401, "Unauthorized", {
+        detail: "Session is no longer active. Please sign in again.",
+        instance: COLLECTION_INSTANCE,
+      });
+    }
+    if (isPrismaCode(error, "P2002")) {
+      return problem(409, "Conflict", {
+        detail: "Session code already exists in your library (case-sensitive).",
+        instance: COLLECTION_INSTANCE,
+      });
+    }
+    console.error("POST /api/v1/meetings failed.");
+    return problem(500, "Internal Server Error", {
+      detail: "An unexpected server error occurred.",
+      instance: COLLECTION_INSTANCE,
+    });
+  }
+}

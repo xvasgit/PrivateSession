@@ -1,0 +1,370 @@
+openapi: 3.1.0
+info:
+  title: PrivateSession REST API
+  version: 0.3.0
+  description: >-
+    Core RESTful API (/api/v1) for MeetingSession and TranscriptSegment operations
+    backed by PostgreSQL/Prisma, AES-256-GCM fail-closed decryption, Better Auth
+    session cookies, and RFC 9457 Problem Details errors.
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: http://localhost:3000/api/v1
+security:
+  - cookieAuth: []
+paths:
+  /meetings/:
+    get:
+      summary: List meeting sessions with pagination and optional search
+      operationId: listMeetings
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+        - name: q
+          in: query
+          schema:
+            type: string
+            maxLength: 80
+      responses:
+        "200":
+          description: One paginated page of owner-scoped meeting sessions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MeetingList"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "500":
+          $ref: "#/components/responses/Problem"
+    post:
+      summary: Create a new meeting session
+      operationId: createMeeting
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MeetingCreate"
+      responses:
+        "201":
+          description: Meeting session created
+          headers:
+            Location:
+              description: Canonical URL of the created meeting session
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MeetingSummary"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+        "500":
+          $ref: "#/components/responses/Problem"
+  /meetings/{id}/:
+    parameters:
+      - $ref: "#/components/parameters/MeetingId"
+    get:
+      summary: Get one meeting session and its decrypted review status
+      operationId: getMeeting
+      responses:
+        "200":
+          description: Meeting session detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MeetingDetail"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "500":
+          $ref: "#/components/responses/Problem"
+    patch:
+      summary: Partially update meeting session metadata
+      operationId: updateMeeting
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MeetingPatch"
+      responses:
+        "200":
+          description: Meeting session updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MeetingSummary"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+        "500":
+          $ref: "#/components/responses/Problem"
+    delete:
+      summary: Delete an empty meeting session
+      operationId: deleteMeeting
+      responses:
+        "204":
+          description: Empty meeting session deleted
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        "500":
+          $ref: "#/components/responses/Problem"
+  /meetings/{id}/segments/:
+    parameters:
+      - $ref: "#/components/parameters/MeetingId"
+    get:
+      summary: List ordered, decrypted transcript segments for a meeting
+      operationId: listMeetingSegments
+      responses:
+        "200":
+          description: Ordered transcript segments belonging to the meeting session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SegmentList"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "500":
+          $ref: "#/components/responses/Problem"
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: private-session.session_token
+  parameters:
+    MeetingId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 2147483647
+  schemas:
+    MeetingCreate:
+      type: object
+      additionalProperties: false
+      required:
+        - sessionCode
+        - title
+      properties:
+        sessionCode:
+          type: string
+          minLength: 1
+          maxLength: 64
+        title:
+          type: string
+          minLength: 3
+          maxLength: 80
+    MeetingPatch:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        sessionCode:
+          type: string
+          minLength: 1
+          maxLength: 64
+        title:
+          type: string
+          minLength: 3
+          maxLength: 80
+    MeetingSummary:
+      type: object
+      required:
+        - id
+        - sessionCode
+        - title
+        - createdAt
+        - segmentCount
+      properties:
+        id:
+          type: integer
+        sessionCode:
+          type: string
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        segmentCount:
+          type: integer
+          minimum: 0
+    Review:
+      type: object
+      required:
+        - summary
+        - insights
+        - followUps
+      properties:
+        summary:
+          type: string
+          maxLength: 10000
+        insights:
+          type: string
+          maxLength: 10000
+        followUps:
+          type: string
+          maxLength: 10000
+    MeetingDetail:
+      allOf:
+        - $ref: "#/components/schemas/MeetingSummary"
+        - type: object
+          required:
+            - reviewStatus
+            - review
+          properties:
+            reviewStatus:
+              type: string
+              enum:
+                - empty
+                - ok
+                - unreadable
+            review:
+              oneOf:
+                - $ref: "#/components/schemas/Review"
+                - type: "null"
+    MeetingList:
+      type: object
+      required:
+        - data
+        - meta
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/MeetingSummary"
+        meta:
+          type: object
+          required:
+            - page
+            - limit
+            - total
+          properties:
+            page:
+              type: integer
+            limit:
+              type: integer
+            total:
+              type: integer
+    Segment:
+      type: object
+      required:
+        - id
+        - sequence
+        - createdAt
+        - status
+        - content
+      properties:
+        id:
+          type: integer
+        sequence:
+          type: integer
+          minimum: 1
+        createdAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum:
+            - ok
+            - unreadable
+        content:
+          type:
+            - string
+            - "null"
+    SegmentList:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Segment"
+    Problem:
+      type: object
+      required:
+        - type
+        - title
+        - status
+      properties:
+        type:
+          type: string
+          format: uri-reference
+          default: about:blank
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+  responses:
+    Problem:
+      description: Error in Problem Details format (RFC 9457)
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"

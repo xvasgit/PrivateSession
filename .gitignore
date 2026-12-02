@@ -19,6 +19,8 @@ next-env.d.ts
 *.p12
 *.pfx
 secrets/
+cookies.txt
+*.cookies.txt
 
 # Local tooling and operating-system files
 *.log
