@@ -1,0 +1,7 @@
+extends:
+  - recommended
+rules:
+  # Local lab server runs on localhost during practicum.
+  no-server-example.com: off
+  # next.config.ts enforces trailingSlash: true across routes; keep OpenAPI paths canonical.
+  no-path-trailing-slash: off

@@ -74,3 +74,18 @@ export type MeetingFormState = {
   message?: string;
   fieldErrors?: Record<string, string[] | undefined>;
 };
+
+export const meetingCreateApiSchema = meetingSchema.strict();
+
+export const meetingPatchApiSchema = meetingSchema
+  .partial()
+  .strict()
+  .refine((data) => Object.keys(data).length > 0, {
+    error: "Provide at least one field to update.",
+  });
+
+export const meetingListQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(10),
+  q: z.string().trim().max(80).optional(),
+});
