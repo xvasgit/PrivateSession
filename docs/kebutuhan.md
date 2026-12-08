@@ -4,7 +4,7 @@ Current revision: persistent meeting library with manual transcripts and review 
 
 | ID         | Acceptance criterion                                                                                                              | Current scope                             |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| UI-01      | Overview, Meetings and Upload & Review navigation is keyboard accessible, active, and usable at 390/768/1280 px.                  | Implemented                               |
+| UI-01      | Overview, Meetings, Upload & Review and Templates navigation is keyboard accessible, active, and usable at 390/768/1280 px.       | Implemented                               |
 | UI-02      | Preserve three feature descriptions; two In progress and Contextual Workspaces Upcoming.                                          | Implemented                               |
 | UI-05      | Validate MP3/WAV/MP4/M4V/MOV metadata only on explicit submission; reject invalid inputs, retain/retry, ignore stale results.     | No media upload/content reads             |
 | MT-01      | Meeting title/code and transcript segments support full UI CRUD backed by PostgreSQL.                                             | Existing two-entity model retained        |
@@ -21,5 +21,7 @@ Current revision: persistent meeting library with manual transcripts and review 
 | WS-01      | Field-specific assistants with prompts, files and MCP connectors.                                                                 | Upcoming, no page                         |
 | ACCOUNT-01 | Persistent accounts, owner isolation, first-password change and limited member administration.                                    | Implemented                               |
 | MEDIA-01   | Store uploaded recordings and attach them to meetings.                                                                            | Deferred                                  |
+| TPL-01     | Public agenda template catalogue; only shared data is cached; ADMIN-only mutations invalidate the cache tag.                      | Implemented (Module 9)                    |
+| EXT-01     | Current campus temperature from Open-Meteo via the server: 3 s timeout, Zod validation, `503`/partial state on failure.           | Implemented (Module 9); no user data sent |
 
 UI-03/04/06/07 and LAB-05 synthetic demo interfaces are retired. LAB-06 persistence and crypto evolve into MT-01–05 rather than remaining a separate lab. Server restart preserves valid sessions and PostgreSQL records. Revoked sessions remain rejected. This increment is not full Tugas 2 compliance or production readiness.

@@ -3,8 +3,6 @@ import { getPrisma } from "@/lib/prisma";
 import { signInSchema, changePasswordSchema } from "@/lib/auth/schemas";
 import { z } from "zod";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
 const allowed = new Map([
   ["sign-in/email", "POST"],
   ["sign-out", "POST"],

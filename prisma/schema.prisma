@@ -100,3 +100,16 @@ model TranscriptSegment {
 
   @@unique([sessionId, sequence])
 }
+
+/// Module 9: shared, public agenda templates. Identical for every visitor, so
+/// they are the only data allowed in the shared Cache Components cache.
+model AgendaTemplate {
+  id              Int      @id @default(autoincrement())
+  title           String   @unique
+  category        String
+  description     String
+  agendaItems     String[]
+  durationMinutes Int
+  createdAt       DateTime @default(now()) @db.Timestamp(3)
+  updatedAt       DateTime @updatedAt @db.Timestamp(3)
+}

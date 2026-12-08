@@ -27,6 +27,30 @@ export async function requireApiActor(instance: string) {
   return { ok: true as const, actor: identity.actor };
 }
 
+/** Enforces an authenticated ADMIN actor; members receive 403 Problem Details. */
+export async function requireApiAdmin(instance: string) {
+  const identity = await readIdentity();
+  if (!identity) {
+    return {
+      ok: false as const,
+      response: problem(401, "Unauthorized", {
+        detail: "Authentication is required to access this resource.",
+        instance,
+      }),
+    };
+  }
+  if (identity.user.mustChangePassword || identity.user.role !== "ADMIN") {
+    return {
+      ok: false as const,
+      response: problem(403, "Forbidden", {
+        detail: "Only administrators can change shared agenda templates.",
+        instance,
+      }),
+    };
+  }
+  return { ok: true as const, actor: identity.actor };
+}
+
 export function isAccessDenied(error: unknown): boolean {
   return (
     error instanceof AccessDenied ||

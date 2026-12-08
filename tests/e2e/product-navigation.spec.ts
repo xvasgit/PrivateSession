@@ -9,6 +9,7 @@ test("overview preserves feature descriptions and leads to the meeting workflow"
     "Overview",
     "Meetings",
     "Upload & Review",
+    "Templates",
   ]);
   await expect(nav.getByRole("link", { name: "Overview" })).toHaveAttribute(
     "aria-current",

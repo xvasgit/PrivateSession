@@ -18,9 +18,6 @@ import {
 } from "../../../../lib/meetings/schema";
 import { getPrisma } from "../../../../lib/prisma";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
-
 const COLLECTION_INSTANCE = "/api/v1/meetings/";
 
 /** Lists owner-scoped meeting sessions with bounded pagination and optional search. */

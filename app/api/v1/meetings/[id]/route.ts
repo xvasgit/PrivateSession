@@ -18,9 +18,6 @@ import { emptyReview } from "../../../../../lib/meetings/review";
 import { meetingPatchApiSchema } from "../../../../../lib/meetings/schema";
 import { getPrisma } from "../../../../../lib/prisma";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
-
 type RouteCtx = { params: Promise<{ id: string }> };
 
 /** Returns a single owner-scoped meeting session with decrypted review status. */

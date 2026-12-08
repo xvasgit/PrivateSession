@@ -324,9 +324,16 @@ test("persistent CRUD, encrypted edits, restriction and confirmed transaction", 
   });
   expect(Buffer.from(after.iv).equals(Buffer.from(before.iv))).toBe(false);
   await page.getByRole("link", { name: "Edit meeting", exact: true }).click();
-  await page.getByLabel("Meeting title", { exact: true }).fill("S".repeat(80));
+  // Cache Components keeps the visited /meetings/new form mounted but hidden.
+  await expect(
+    page.getByRole("heading", { name: "Edit meeting", exact: true }),
+  ).toBeVisible();
+  // getByRole uses the accessibility tree, which excludes the hidden form.
   await page
-    .getByLabel("Session code", { exact: true })
+    .getByRole("textbox", { name: "Meeting title", exact: true })
+    .fill("S".repeat(80));
+  await page
+    .getByRole("textbox", { name: "Session code", exact: true })
     .fill(prefix.padEnd(64, "X"));
   await page.getByRole("button", { name: "Save meeting", exact: true }).click();
   await expect(

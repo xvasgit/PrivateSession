@@ -1,11 +1,13 @@
 openapi: 3.1.0
 info:
   title: PrivateSession REST API
-  version: 0.3.0
+  version: 0.4.0
   description: >-
     Core RESTful API (/api/v1) for MeetingSession and TranscriptSegment operations
     backed by PostgreSQL/Prisma, AES-256-GCM fail-closed decryption, Better Auth
-    session cookies, and RFC 9457 Problem Details errors.
+    session cookies, and RFC 9457 Problem Details errors. Module 9 adds the public
+    Open-Meteo proxy (/cuaca/) and the shared agenda template catalogue
+    (/templates/), the only data cached with Cache Components.
   license:
     name: MIT
     identifier: MIT
@@ -179,6 +181,136 @@ paths:
           $ref: "#/components/responses/Problem"
         "500":
           $ref: "#/components/responses/Problem"
+  /cuaca/:
+    get:
+      summary: Current temperature near the Universitas Pertamina campus
+      description: >-
+        Public. Calls Open-Meteo from the server with a 3-second timeout and Zod
+        validation; only fixed campus coordinates are sent. Never cached.
+      operationId: ambilCuaca
+      security: []
+      responses:
+        "200":
+          description: Temperature data available
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cuaca"
+        "503":
+          description: Weather service cannot be reached
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /templates/:
+    get:
+      summary: List shared agenda templates (public, served from the tagged cache)
+      operationId: listTemplates
+      security: []
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/TemplateCategory"
+      responses:
+        "200":
+          description: Shared agenda template catalogue
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TemplateList"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "500":
+          $ref: "#/components/responses/Problem"
+    post:
+      summary: Create a shared agenda template (ADMIN only)
+      operationId: createTemplate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TemplateCreate"
+      responses:
+        "201":
+          description: Template created; the catalogue cache is marked stale
+          headers:
+            Location:
+              schema:
+                type: string
+                example: /api/v1/templates/5/
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Template"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+        "500":
+          $ref: "#/components/responses/Problem"
+  /templates/{id}/:
+    parameters:
+      - $ref: "#/components/parameters/TemplateId"
+    patch:
+      summary: Partially update a shared agenda template (ADMIN only)
+      operationId: updateTemplate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TemplatePatch"
+      responses:
+        "200":
+          description: Template updated; the catalogue cache is marked stale
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Template"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+        "500":
+          $ref: "#/components/responses/Problem"
+    delete:
+      summary: Delete a shared agenda template (ADMIN only)
+      operationId: deleteTemplate
+      responses:
+        "204":
+          description: Template deleted; the catalogue cache is marked stale
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "500":
+          $ref: "#/components/responses/Problem"
 components:
   securitySchemes:
     cookieAuth:
@@ -194,7 +326,141 @@ components:
         type: integer
         minimum: 1
         maximum: 2147483647
+    TemplateId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 2147483647
   schemas:
+    Cuaca:
+      type: object
+      required:
+        - suhuC
+        - waktu
+      properties:
+        suhuC:
+          type: number
+          example: 31.2
+        waktu:
+          type: string
+          example: "2026-10-16T15:30"
+    TemplateCategory:
+      type: string
+      enum:
+        - standup
+        - kickoff
+        - consultation
+        - retrospective
+    TemplateCreate:
+      type: object
+      required:
+        - title
+        - category
+        - description
+        - agendaItems
+        - durationMinutes
+      properties:
+        title:
+          type: string
+          minLength: 3
+          maxLength: 80
+        category:
+          $ref: "#/components/schemas/TemplateCategory"
+        description:
+          type: string
+          minLength: 3
+          maxLength: 300
+        agendaItems:
+          type: array
+          minItems: 1
+          maxItems: 12
+          items:
+            type: string
+            minLength: 2
+            maxLength: 120
+        durationMinutes:
+          type: integer
+          minimum: 5
+          maximum: 240
+    TemplatePatch:
+      type: object
+      minProperties: 1
+      properties:
+        title:
+          type: string
+          minLength: 3
+          maxLength: 80
+        category:
+          $ref: "#/components/schemas/TemplateCategory"
+        description:
+          type: string
+          minLength: 3
+          maxLength: 300
+        agendaItems:
+          type: array
+          minItems: 1
+          maxItems: 12
+          items:
+            type: string
+            minLength: 2
+            maxLength: 120
+        durationMinutes:
+          type: integer
+          minimum: 5
+          maximum: 240
+    Template:
+      type: object
+      required:
+        - id
+        - title
+        - category
+        - description
+        - agendaItems
+        - durationMinutes
+        - updatedAt
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        category:
+          $ref: "#/components/schemas/TemplateCategory"
+        description:
+          type: string
+        agendaItems:
+          type: array
+          items:
+            type: string
+        durationMinutes:
+          type: integer
+        updatedAt:
+          type: string
+          format: date-time
+    TemplateList:
+      type: object
+      required:
+        - data
+        - meta
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Template"
+        meta:
+          type: object
+          required:
+            - total
+            - fetchedAt
+          properties:
+            total:
+              type: integer
+            fetchedAt:
+              type: string
+              format: date-time
+              description: When the cached catalogue entry was filled
     MeetingCreate:
       type: object
       additionalProperties: false

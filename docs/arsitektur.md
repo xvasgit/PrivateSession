@@ -2,9 +2,15 @@
 
 ## Current application
 
-One local Next.js application uses App Router, Server Actions, Zod 4, Prisma 7 and PostgreSQL. Public Overview, Upload & Review, Live Transcription explanation and About pages share a responsive shell. `/sign-in/` authenticates a persistent account; `/meetings/` supplies the library, creation, detail and metadata editing. The library authentication HTTP boundary is `/api/auth/`; no companion import API exists.
+One local Next.js application uses App Router, Server Actions, Zod 4, Prisma 7 and PostgreSQL. Public Overview, Upload & Review, Live Transcription explanation and About pages share a responsive shell. `/sign-in/` authenticates a persistent account; `/meetings/` supplies the library, creation, detail and metadata editing. The library authentication HTTP boundary is `/api/auth/`; `/api/v1/` adds the meeting, agenda template and weather endpoints documented in `docs/api/openapi.yaml`. No companion import API exists.
 
 Meeting actions verify the session, validate input, perform repository operations, revalidate pages and redirect outside mutation catch blocks. Review saves return a success message after revalidation. Inputs remain after rejection/network failure. Prisma P2002/P2003/P2025 map to safe errors; raw database fields and secrets are not logged.
+
+## Caching and external service (Module 9)
+
+`cacheComponents` and `partialPrefetching` are enabled. Nothing is cached unless marked `"use cache"`. The only cached reader is `listPublicTemplates()` in `lib/templates/catalog.ts` (`cacheLife("hours")`, tag `agenda-templates`), used by `/katalog/` and `GET /api/v1/templates/`. `AgendaTemplate` is public, identical for every visitor and carries no user data. Its ADMIN-only `POST`/`PATCH`/`DELETE` Route Handlers call `revalidateTag("agenda-templates", "max")` after a successful mutation. Meetings, segments, reviews and accounts are per-user and never enter a shared cache; they are read at request time. `/katalog/` calls `connection()` inside its `loading.tsx` boundary so builds never contact the database.
+
+`lib/eksternal/cuaca.ts` (server-only) calls Open-Meteo with fixed, rounded campus coordinates, a 3-second `AbortSignal.timeout`, a `res.ok` check and Zod validation, and returns `null` on any failure. `GET /api/v1/cuaca/` maps `null` to `503` Problem Details with `no-store`; the weather card streams in its own `<Suspense>` and shows a partial-state notice. Cache Components keeps visited routes mounted but hidden (React `<Activity>`); the meeting form is keyed on `useRouter().bfcacheId` so fresh navigations start empty.
 
 ## Persistence and encryption
 
@@ -32,4 +38,4 @@ Text is sent intentionally to the same-origin server when forms are saved. Recor
 
 The planned live companion will perform device capture and live assistance separately from this web library. No engine, synchronization contract or integration endpoint is implemented in this increment. Contextual Workspaces remains an Overview description.
 
-The temporary request practicum and sample routes/UI have been removed. Original crypto workflow helpers and their fixtures remain for regression testing, not normal UI use. Submitted practicum documents/screenshots describe historical commits. The current Next configuration retains `agentRules: false` and a server runtime; static export is not enabled.
+The temporary request practicum and sample routes/UI have been removed. Original crypto workflow helpers and their fixtures remain for regression testing, not normal UI use. Submitted practicum documents/screenshots describe historical commits. The current Next configuration retains `agentRules: false` and a server runtime, and enables Cache Components; static export is not enabled.

@@ -9,6 +9,7 @@ PrivateSession keeps after-meeting transcripts and manual review notes together.
 - **Manual reviews:** save optional summary, insights, and follow-ups together. These are user-written notes, not AI output or scheduled tasks.
 - **Upload & Review:** select MP3/WAV/MP4/M4V/MOV and explicitly validate filename/size. File contents stay on-device; this does not upload a recording, create a meeting, or check codecs. The manual-transcript link opens meeting creation independently.
 - **Live Transcription:** explains the planned companion capture/consent workflow; no device access or synthetic playback.
+- **Agenda Templates (`/katalog/`):** a public, synthetic catalogue of meeting agenda templates. It is the only data in the shared Cache Components cache (`"use cache"`, `cacheLife("hours")`, tag `agenda-templates`). Administrators change templates through `/api/v1/templates/`, which marks the cache stale with `revalidateTag`. The page also shows the current temperature near campus from Open-Meteo (`GET /api/v1/cuaca/`); only fixed campus coordinates are sent, and a provider failure shows a partial-state notice instead of breaking the page.
 - **Accounts:** persistent email/password login, mandatory initial-password replacement, display-name/password management, and a private library per owner. Administrators create and activate/deactivate members without access to their private meeting content. Use synthetic information in this lab.
 
 This revision replaces the practicum/demo interfaces with a persistent meeting workflow. It does not complete all Tugas 2 requirements or establish production readiness.
@@ -76,13 +77,16 @@ No microphone/screen capture, media storage, AI requests, MCP, or client-side st
 | ----------------------------------- | ------------------------------------------------------------------------------------ |
 | `npm run check`                     | Lint, types, unit tests, formatting                                                  |
 | `npm test -- tests/crypto`          | Current crypto and retained historical adapter regression tests                      |
-| `npm run build`                     | Default production build; current local Turbopack failure remains recorded           |
-| `npm run build -- --webpack`        | Local production build fallback                                                      |
+| `npm run build`                     | Default production build (Turbopack, Cache Components); needs no database            |
+| `npm run build -- --webpack`        | Webpack production build fallback                                                    |
 | `npm start`                         | Serve the production build on loopback                                               |
 | `npm run db:test`                   | Real CRUD, relationship and transaction checks using isolated synthetic fixtures     |
 | `npm run db:verify`                 | Verify expected seed content with the original key in a fresh process                |
 | `npm run db:verify -- --seed-twice` | Compare existing fixture records across repeated seed runs                           |
 | `npm run test:e2e`                  | Public navigation, persistent accounts, ownership and metadata tests at three widths |
+| `npm run test:db`                   | Module 9 Route Handler tests against the separate `*_test` database (`.env.test`)    |
+| `npm run test:run`                  | `npm test` followed by `npm run test:db`                                             |
+| `npm run db:test:migrate`           | Apply migrations to the database named in `.env.test`                                |
 
 After building and installing Chromium with `npx playwright install chromium`, enable database browser cases:
 
@@ -97,6 +101,10 @@ Remove-Item Env:PLAYWRIGHT_PORT
 Use a free port; tests never reuse an occupied server. Database tests create uniquely identified synthetic records and clean up only their own fixtures. Run `node scripts/test-meeting-restart.mjs` after building to verify persistence across a restart using its own loopback server and synthetic fixture; it verifies the session and saved text survive restart, then checks that logout/replay remains rejected after another restart and cleans up. See [actual results and limitations](EVALUASI.md). The previously recorded framework vulnerability remains unresolved; no upgrade or deployment claim is included here.
 
 Run `npm run test:access` for the paired access-control matrix. It uses the owned, separately created `privatesession_auth_rehearsal` database (same local role/connection, separate database name) with current migrations. The user initially creates it in pgAdmin; tests never reset a database. It creates and removes only its own synthetic accounts/meetings. For manual account/cookie evidence, follow [the access test document](security/access-tests.md).
+
+### Module 9 API test database
+
+`npm run test:db` refuses to run unless `.env.test` names a database ending in `_test`; it empties that database before each test. Create it once (for example `createdb -U postgres privatesession_test`), then create the ignored `.env.test` with `DATABASE_URL` for that database and `CUACA_API_URL=https://api.open-meteo.invalid/v1/forecast`, and run `npm run db:test:migrate`. A random test-only encryption key is generated when `DATA_ENCRYPTION_KEY` is absent. CI runs only `npm test`, which excludes `tests/api-db/`.
 
 ## Tugas 2 test evidence
 

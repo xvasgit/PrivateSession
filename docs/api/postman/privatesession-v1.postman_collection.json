@@ -1,0 +1,313 @@
+{
+  "info": {
+    "name": "PrivateSession API v1 (Modul 8-9)",
+    "description": "Synthetic local lab only. Fill adminEmail/adminPassword in a private Postman environment, never in this file. Postman stores the Better Auth session cookie after Sign in.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "meetingId",
+      "value": "1"
+    },
+    {
+      "key": "templateId",
+      "value": "1"
+    },
+    {
+      "key": "adminEmail",
+      "value": ""
+    },
+    {
+      "key": "adminPassword",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Auth",
+      "item": [
+        {
+          "name": "Sign in (lab account)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{baseUrl}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/sign-in/email/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Cuaca (Modul 9)",
+      "item": [
+        {
+          "name": "GET cuaca 200/503",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/cuaca/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Templates (Modul 9, cached)",
+      "item": [
+        {
+          "name": "GET templates 200 (public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/templates/"
+          }
+        },
+        {
+          "name": "GET templates 400 (bad category)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/templates/?category=transport"
+          }
+        },
+        {
+          "name": "POST template 201 (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Design review\",\n  \"category\": \"consultation\",\n  \"description\": \"Synthetic design review agenda.\",\n  \"agendaItems\": [\n    \"Context\",\n    \"Proposal\",\n    \"Decision\"\n  ],\n  \"durationMinutes\": 30\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/templates/"
+          }
+        },
+        {
+          "name": "POST template 400 (malformed JSON)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{broken"
+            },
+            "url": "{{baseUrl}}/api/v1/templates/"
+          }
+        },
+        {
+          "name": "POST template 422 (empty title)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"\",\n  \"category\": \"consultation\",\n  \"description\": \"Synthetic design review agenda.\",\n  \"agendaItems\": [\n    \"Context\",\n    \"Proposal\",\n    \"Decision\"\n  ],\n  \"durationMinutes\": 30\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/templates/"
+          }
+        },
+        {
+          "name": "PATCH template 200 (admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Weekly team standup (updated)\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/templates/{{templateId}}/"
+          }
+        },
+        {
+          "name": "PATCH template 404",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Missing\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/templates/999999/"
+          }
+        },
+        {
+          "name": "DELETE template 204 (admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/templates/{{templateId}}/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Meetings (Modul 8)",
+      "item": [
+        {
+          "name": "GET meetings 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/meetings/?page=1&limit=10"
+          }
+        },
+        {
+          "name": "GET meetings 400 (limit 500)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/meetings/?limit=500"
+          }
+        },
+        {
+          "name": "POST meeting 201",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sessionCode\": \"LAB-M09-01\",\n  \"title\": \"Synthetic API meeting\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/meetings/"
+          }
+        },
+        {
+          "name": "POST meeting 422",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sessionCode\": \"LAB-M09-02\",\n  \"title\": \"ab\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/meetings/"
+          }
+        },
+        {
+          "name": "GET meeting 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/meetings/{{meetingId}}/"
+          }
+        },
+        {
+          "name": "GET meeting 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/meetings/999999/"
+          }
+        },
+        {
+          "name": "PATCH meeting 200",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Synthetic API meeting v2\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/meetings/{{meetingId}}/"
+          }
+        },
+        {
+          "name": "PATCH meeting 422",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": "{{baseUrl}}/api/v1/meetings/{{meetingId}}/"
+          }
+        },
+        {
+          "name": "DELETE meeting 204/409",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/meetings/{{meetingId}}/"
+          }
+        },
+        {
+          "name": "GET segments 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/meetings/{{meetingId}}/segments/"
+          }
+        },
+        {
+          "name": "GET segments 400",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/meetings/abc/segments/"
+          }
+        }
+      ]
+    }
+  ]
+}

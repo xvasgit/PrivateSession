@@ -8,7 +8,7 @@ import {
   encryptTranscript,
   importTranscriptKey,
 } from "../lib/crypto/transcript-encryption";
-import { seedMeetings } from "./data-awal";
+import { seedAgendaTemplates, seedMeetings } from "./data-awal";
 
 async function main() {
   const key = await importTranscriptKey(process.env.DATA_ENCRYPTION_KEY);
@@ -61,8 +61,16 @@ async function main() {
       }
       return count;
     });
+    // Public agenda templates: create missing titles only; edits are preserved.
+    for (const template of seedAgendaTemplates) {
+      await prisma.agendaTemplate.upsert({
+        where: { title: template.title },
+        update: {},
+        create: { ...template, agendaItems: [...template.agendaItems] },
+      });
+    }
     console.log(
-      `Seed complete: ${seedMeetings.length} synthetic sessions, ${verified} authenticated segments. Existing rows preserved.`,
+      `Seed complete: ${seedMeetings.length} synthetic sessions, ${verified} authenticated segments, ${seedAgendaTemplates.length} agenda templates. Existing rows preserved.`,
     );
   } finally {
     await prisma.$disconnect();

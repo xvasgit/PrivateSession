@@ -1,6 +1,6 @@
 "use client";
 import { useActionState, useId, useState } from "react";
-import { unstable_rethrow } from "next/navigation";
+import { unstable_rethrow, useRouter } from "next/navigation";
 import { saveMeetingCommand } from "@/app/meetings/actions";
 import type { MeetingFormState } from "@/lib/meetings/schema";
 import { Button } from "../ui/button";
@@ -175,8 +175,13 @@ export function MeetingForm({
 }: {
   record?: { id: number; sessionCode: string; title: string };
 }) {
+  // Cache Components keeps visited routes mounted (Activity "hidden"). A fresh
+  // push/replace navigation gets a new bfcacheId, so the form starts empty
+  // instead of showing the previous meeting's values; back/forward keeps drafts.
+  const { bfcacheId } = useRouter();
   return (
     <MeetingActionForm
+      key={bfcacheId}
       operation={record ? "updateMeeting" : "createMeeting"}
       hidden={record ? { id: record.id } : {}}
       submit={record ? "Save meeting" : "Create meeting"}
