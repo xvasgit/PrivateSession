@@ -8,6 +8,7 @@ const links: readonly NavigationLink[] = [
   { href: "/", label: "Overview" },
   { href: "/meetings/", label: "Meetings" },
   { href: "/upload/", label: "Upload & Review" },
+  { href: "/katalog/", label: "Templates" },
 ];
 
 function NavigationFallback() {

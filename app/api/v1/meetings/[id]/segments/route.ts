@@ -9,9 +9,6 @@ import {
 import { openTranscript } from "../../../../../../lib/crypto/transcript-encryption.server";
 import { getPrisma } from "../../../../../../lib/prisma";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
-
 type RouteCtx = { params: Promise<{ id: string }> };
 
 /** Returns ordered, authenticated/decrypted transcript segments for an owner's meeting. */
