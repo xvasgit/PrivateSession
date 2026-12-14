@@ -65,6 +65,8 @@ Manual forms send text to the same-origin server for validation and storage. `Me
 
 Authentication uses Better Auth 1.7.18 and persistent PostgreSQL sessions. Its session cookie is HttpOnly, SameSite=Lax, Path=/, Secure in production, with an eight-hour absolute lifetime and no cookie cache or automatic extension. Old demo cookies are rejected. Logout revokes the current session; password changes and deactivation revoke all sessions. Reactivation requires fresh sign-in. Passwords use independently salted scrypt (N=16384, r=16, p=1, 64-byte derived hash, 16-byte random salt); the library applies NFKC normalization. Password hashes and bearer session tokens are sensitive authentication records and must never appear in screenshots, logs, or Git.
 
+Authorization follows one access matrix kept as data in `lib/otorisasi.ts` (deny by default, `boleh()` and `cakupanMeeting()`). Pages, Server Actions, and Route Handlers read identity only through the Data Access Layer in `lib/dal.ts` (`ambilSesi()`, `sesiWajib()`); `proxy.ts` only redirects visitors without a session cookie and is not a security boundary. APIs answer 401 without a valid session, 403 when the role lacks the permission (or the initial password is not yet replaced), and 404 for another user's meeting. `GET /api/v1/pengguna/` is the ADMIN-only account list. The full matrix is in [docs/keamanan.md](docs/keamanan.md).
+
 Members manage only their own meetings and profile. Administrators create members and control member status; they cannot impersonate members, reset existing passwords, assign roles, delete accounts, or bypass ownership. First-login password replacement is server-enforced. Public registration, email changes, email delivery/recovery, and social login are disabled. Account email/name, ownership, role/status and session metadata are plaintext database fields. Authentication is not end-to-end encryption.
 
 Credential requests use the library HTTP handler with same-origin protection and database rate limits (10 sign-in attempts / 10 seconds, 5 password changes / 10 seconds). In this loopback lab, untrusted forwarded-IP headers are ignored and counters are shared; configure trusted proxy identity deliberately during the separate infrastructure increment. Only sign-in, sign-out, session lookup and password change are exposed under `/api/auth/`; account administration uses protected Server Actions.
@@ -84,7 +86,7 @@ No microphone/screen capture, media storage, AI requests, MCP, or client-side st
 | `npm run db:verify`                 | Verify expected seed content with the original key in a fresh process                |
 | `npm run db:verify -- --seed-twice` | Compare existing fixture records across repeated seed runs                           |
 | `npm run test:e2e`                  | Public navigation, persistent accounts, ownership and metadata tests at three widths |
-| `npm run test:db`                   | Module 9 Route Handler tests against the separate `*_test` database (`.env.test`)    |
+| `npm run test:db`                   | Module 9-10 Route Handler and access tests on the separate `*_test` database         |
 | `npm run test:run`                  | `npm test` followed by `npm run test:db`                                             |
 | `npm run db:test:migrate`           | Apply migrations to the database named in `.env.test`                                |
 

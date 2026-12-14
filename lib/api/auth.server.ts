@@ -1,12 +1,20 @@
 import "server-only";
 import { AccessDenied } from "../auth/authorization";
-import { readIdentity } from "../auth/session.server";
+import { ambilSesi } from "../dal";
+import { aktorDari, boleh, type Izin } from "../otorisasi";
 import { problem } from "./problem";
 
-/** Enforces an active authenticated Better Auth actor for API v1 Route Handlers. */
-export async function requireApiActor(instance: string) {
-  const identity = await readIdentity();
-  if (!identity) {
+/**
+ * Route Handler gate for API v1: session from the DAL (401), then the access
+ * matrix (403). Ownership is enforced afterwards in each query (404).
+ */
+export async function requireApiPermission(
+  izin: Izin,
+  instance: string,
+  forbiddenDetail = "Your role does not have permission for this operation.",
+) {
+  const pengguna = await ambilSesi();
+  if (!pengguna) {
     return {
       ok: false as const,
       response: problem(401, "Unauthorized", {
@@ -15,40 +23,18 @@ export async function requireApiActor(instance: string) {
       }),
     };
   }
-  if (identity.user.mustChangePassword) {
+  if (!boleh(pengguna, izin)) {
     return {
       ok: false as const,
       response: problem(403, "Forbidden", {
-        detail: "Change your initial password before accessing the API.",
+        detail: pengguna.wajibGantiSandi
+          ? "Change your initial password before accessing the API."
+          : forbiddenDetail,
         instance,
       }),
     };
   }
-  return { ok: true as const, actor: identity.actor };
-}
-
-/** Enforces an authenticated ADMIN actor; members receive 403 Problem Details. */
-export async function requireApiAdmin(instance: string) {
-  const identity = await readIdentity();
-  if (!identity) {
-    return {
-      ok: false as const,
-      response: problem(401, "Unauthorized", {
-        detail: "Authentication is required to access this resource.",
-        instance,
-      }),
-    };
-  }
-  if (identity.user.mustChangePassword || identity.user.role !== "ADMIN") {
-    return {
-      ok: false as const,
-      response: problem(403, "Forbidden", {
-        detail: "Only administrators can change shared agenda templates.",
-        instance,
-      }),
-    };
-  }
-  return { ok: true as const, actor: identity.actor };
+  return { ok: true as const, pengguna, actor: aktorDari(pengguna) };
 }
 
 export function isAccessDenied(error: unknown): boolean {

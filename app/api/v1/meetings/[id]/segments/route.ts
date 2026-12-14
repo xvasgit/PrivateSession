@@ -1,4 +1,4 @@
-import { requireApiActor } from "../../../../../../lib/api/auth.server";
+import { requireApiPermission } from "../../../../../../lib/api/auth.server";
 import {
   invalidIdProblem,
   meetingNotFoundProblem,
@@ -7,13 +7,14 @@ import {
   readId,
 } from "../../../../../../lib/api/problem";
 import { openTranscript } from "../../../../../../lib/crypto/transcript-encryption.server";
+import { cakupanMeeting } from "../../../../../../lib/otorisasi";
 import { getPrisma } from "../../../../../../lib/prisma";
 
 type RouteCtx = { params: Promise<{ id: string }> };
 
 /** Returns ordered, authenticated/decrypted transcript segments for an owner's meeting. */
 export async function GET(_request: Request, { params }: RouteCtx) {
-  const auth = await requireApiActor("/api/v1/meetings/");
+  const auth = await requireApiPermission("segmen:baca", "/api/v1/meetings/");
   if (!auth.ok) return auth.response;
 
   const id = await readId(params);
@@ -22,7 +23,7 @@ export async function GET(_request: Request, { params }: RouteCtx) {
 
   try {
     const meeting = await getPrisma().meetingSession.findUnique({
-      where: { id, ownerId: auth.actor.userId },
+      where: { id, ...cakupanMeeting(auth.pengguna) },
       select: {
         id: true,
         segments: {

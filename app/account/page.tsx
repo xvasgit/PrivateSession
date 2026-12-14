@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { requireIdentity, requireActor } from "@/lib/auth/session.server";
+import { requireIdentity } from "@/lib/auth/session.server";
+import { sesiWajib } from "@/lib/dal";
 import { AccountForm } from "@/components/auth/account-form";
 import { PageHeading } from "@/components/ui/page-heading";
 export default async function AccountPage() {
-  await requireActor();
+  await sesiWajib();
   const { user } = await requireIdentity();
   return (
     <>

@@ -2,9 +2,9 @@
 
 ## Current application
 
-One local Next.js application uses App Router, Server Actions, Zod 4, Prisma 7 and PostgreSQL. Public Overview, Upload & Review, Live Transcription explanation and About pages share a responsive shell. `/sign-in/` authenticates a persistent account; `/meetings/` supplies the library, creation, detail and metadata editing. The library authentication HTTP boundary is `/api/auth/`; `/api/v1/` adds the meeting, agenda template and weather endpoints documented in `docs/api/openapi.yaml`. No companion import API exists.
+One local Next.js application uses App Router, Server Actions, Zod 4, Prisma 7 and PostgreSQL. Public Overview, Upload & Review, Live Transcription explanation and About pages share a responsive shell. `/sign-in/` authenticates a persistent account; `/meetings/` supplies the library, creation, detail and metadata editing. The library authentication HTTP boundary is `/api/auth/`; `/api/v1/` adds the meeting, agenda template, weather and ADMIN-only account list endpoints documented in `docs/api/openapi.yaml`. No companion import API exists.
 
-Meeting actions verify the session, validate input, perform repository operations, revalidate pages and redirect outside mutation catch blocks. Review saves return a success message after revalidation. Inputs remain after rejection/network failure. Prisma P2002/P2003/P2025 map to safe errors; raw database fields and secrets are not logged.
+Pages, Server Actions and Route Handlers read identity only through the Data Access Layer (`lib/dal.ts`) and check the access matrix in `lib/otorisasi.ts` before touching data; ownership is part of every meeting query (`cakupanMeeting`). `proxy.ts` only redirects visitors without a session cookie. Meeting actions verify the session and permission, validate input, perform repository operations, revalidate pages and redirect outside mutation catch blocks. Review saves return a success message after revalidation. Inputs remain after rejection/network failure. Prisma P2002/P2003/P2025 map to safe errors; raw database fields and secrets are not logged.
 
 ## Caching and external service (Module 9)
 

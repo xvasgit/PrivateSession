@@ -1,6 +1,6 @@
 import {
   isAccessDenied,
-  requireApiActor,
+  requireApiPermission,
 } from "../../../../../lib/api/auth.server";
 import {
   invalidIdProblem,
@@ -16,13 +16,14 @@ import { verifyActor } from "../../../../../lib/auth/authorization";
 import { openReview } from "../../../../../lib/crypto/transcript-encryption.server";
 import { emptyReview } from "../../../../../lib/meetings/review";
 import { meetingPatchApiSchema } from "../../../../../lib/meetings/schema";
+import { cakupanMeeting } from "../../../../../lib/otorisasi";
 import { getPrisma } from "../../../../../lib/prisma";
 
 type RouteCtx = { params: Promise<{ id: string }> };
 
 /** Returns a single owner-scoped meeting session with decrypted review status. */
 export async function GET(_request: Request, { params }: RouteCtx) {
-  const auth = await requireApiActor("/api/v1/meetings/");
+  const auth = await requireApiPermission("meeting:baca", "/api/v1/meetings/");
   if (!auth.ok) return auth.response;
 
   const id = await readId(params);
@@ -31,7 +32,7 @@ export async function GET(_request: Request, { params }: RouteCtx) {
 
   try {
     const row = await getPrisma().meetingSession.findUnique({
-      where: { id, ownerId: auth.actor.userId },
+      where: { id, ...cakupanMeeting(auth.pengguna) },
       select: {
         id: true,
         sessionCode: true,
@@ -87,7 +88,7 @@ export async function GET(_request: Request, { params }: RouteCtx) {
 
 /** Partially updates sessionCode and/or title for an owner-scoped meeting. */
 export async function PATCH(request: Request, { params }: RouteCtx) {
-  const auth = await requireApiActor("/api/v1/meetings/");
+  const auth = await requireApiPermission("meeting:ubah", "/api/v1/meetings/");
   if (!auth.ok) return auth.response;
 
   const id = await readId(params);
@@ -104,7 +105,7 @@ export async function PATCH(request: Request, { params }: RouteCtx) {
     const updated = await getPrisma().$transaction(async (tx) => {
       await verifyActor(tx, auth.actor);
       return tx.meetingSession.update({
-        where: { id, ownerId: auth.actor.userId },
+        where: { id, ...cakupanMeeting(auth.pengguna) },
         data: parsed.data,
         select: {
           id: true,
@@ -152,7 +153,7 @@ export async function PATCH(request: Request, { params }: RouteCtx) {
 
 /** Deletes an empty meeting session; rejects sessions that still contain segments with 409. */
 export async function DELETE(_request: Request, { params }: RouteCtx) {
-  const auth = await requireApiActor("/api/v1/meetings/");
+  const auth = await requireApiPermission("meeting:hapus", "/api/v1/meetings/");
   if (!auth.ok) return auth.response;
 
   const id = await readId(params);
@@ -162,9 +163,9 @@ export async function DELETE(_request: Request, { params }: RouteCtx) {
   try {
     const result = await getPrisma().$transaction(async (tx) => {
       await verifyActor(tx, auth.actor);
-      await tx.$queryRaw`SELECT id FROM "MeetingSession" WHERE id = ${id} AND "ownerId" = ${auth.actor.userId} FOR UPDATE`;
+      await tx.$queryRaw`SELECT id FROM "MeetingSession" WHERE id = ${id} AND "ownerId" = ${auth.pengguna.id} FOR UPDATE`;
       const existing = await tx.meetingSession.findUnique({
-        where: { id, ownerId: auth.actor.userId },
+        where: { id, ...cakupanMeeting(auth.pengguna) },
         select: { id: true },
       });
       if (!existing) return { outcome: "not_found" as const };
@@ -177,7 +178,7 @@ export async function DELETE(_request: Request, { params }: RouteCtx) {
       }
 
       await tx.meetingSession.delete({
-        where: { id, ownerId: auth.actor.userId },
+        where: { id, ...cakupanMeeting(auth.pengguna) },
       });
       return { outcome: "deleted" as const };
     });

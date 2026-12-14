@@ -1,13 +1,16 @@
 openapi: 3.1.0
 info:
   title: PrivateSession REST API
-  version: 0.4.0
+  version: 0.5.0
   description: >-
     Core RESTful API (/api/v1) for MeetingSession and TranscriptSegment operations
     backed by PostgreSQL/Prisma, AES-256-GCM fail-closed decryption, Better Auth
     session cookies, and RFC 9457 Problem Details errors. Module 9 adds the public
     Open-Meteo proxy (/cuaca/) and the shared agenda template catalogue
-    (/templates/), the only data cached with Cache Components.
+    (/templates/), the only data cached with Cache Components. Module 10 adds
+    the access matrix (lib/otorisasi.ts): 401 without a session, 403 for a role
+    without the permission, 404 for another user's meeting, and the ADMIN-only
+    account list (/pengguna/).
   license:
     name: MIT
     identifier: MIT
@@ -259,6 +262,28 @@ paths:
         "409":
           $ref: "#/components/responses/Problem"
         "422":
+          $ref: "#/components/responses/Problem"
+        "500":
+          $ref: "#/components/responses/Problem"
+  /pengguna/:
+    get:
+      summary: List accounts (ADMIN only)
+      description: >-
+        Requires the `pengguna:lihat` permission. Returns 401 without a valid
+        session and 403 for MEMBER or for an account that must still replace its
+        initial password. The minimal DTO never includes password hashes, session
+        tokens, or meetings.
+      operationId: listUsers
+      responses:
+        "200":
+          description: Accounts ordered by creation time
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserList"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
           $ref: "#/components/responses/Problem"
         "500":
           $ref: "#/components/responses/Problem"
@@ -602,6 +627,35 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Segment"
+    User:
+      type: object
+      additionalProperties: false
+      required: [id, name, email, role, status, createdAt]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum: [MEMBER, ADMIN]
+        status:
+          type: string
+          enum: [ACTIVE, DISABLED]
+        createdAt:
+          type: string
+          format: date-time
+    UserList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/User"
     Problem:
       type: object
       required:

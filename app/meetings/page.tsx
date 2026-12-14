@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { requireActor } from "@/lib/auth/session.server";
+import { sesiWajib } from "@/lib/dal";
+import { cakupanMeeting } from "@/lib/otorisasi";
 import { getPrisma } from "@/lib/prisma";
 import {
   LocalAccessNotice,
@@ -8,11 +9,11 @@ import {
 import { PageHeading } from "@/components/ui/page-heading";
 
 export default async function MeetingsPage() {
-  const actor = await requireActor();
+  const p = await sesiWajib();
   const records = await (async () => {
     try {
       return await getPrisma().meetingSession.findMany({
-        where: { ownerId: actor.userId },
+        where: cakupanMeeting(p),
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         select: {
           id: true,

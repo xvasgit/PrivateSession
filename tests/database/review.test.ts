@@ -71,7 +71,7 @@ describe("review mutation", () => {
       crypto,
     );
     expect(tx.meetingSession.update).toHaveBeenCalledWith({
-      where: { id: 1 },
+      where: { id: 1, ownerId: actor.userId },
       data: { reviewCiphertext: null, reviewIv: null },
     });
     expect(crypto.seal).not.toHaveBeenCalled();

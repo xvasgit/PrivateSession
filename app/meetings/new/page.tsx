@@ -1,10 +1,10 @@
-import { requireActor } from "@/lib/auth/session.server";
+import { sesiWajib } from "@/lib/dal";
 import { LocalAccessNotice } from "@/components/meetings/local-notice";
 import { MeetingForm } from "@/components/meetings/meeting-form";
 import { PageHeading } from "@/components/ui/page-heading";
 
 export default async function NewMeetingPage() {
-  await requireActor();
+  await sesiWajib();
   return (
     <>
       <LocalAccessNotice />

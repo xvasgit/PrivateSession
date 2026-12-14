@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import {
   isAccessDenied,
-  requireApiActor,
+  requireApiPermission,
 } from "../../../../lib/api/auth.server";
 import {
   isPrismaCode,
@@ -16,13 +16,17 @@ import {
   meetingCreateApiSchema,
   meetingListQuerySchema,
 } from "../../../../lib/meetings/schema";
+import { cakupanMeeting } from "../../../../lib/otorisasi";
 import { getPrisma } from "../../../../lib/prisma";
 
 const COLLECTION_INSTANCE = "/api/v1/meetings/";
 
 /** Lists owner-scoped meeting sessions with bounded pagination and optional search. */
 export async function GET(request: NextRequest) {
-  const auth = await requireApiActor(COLLECTION_INSTANCE);
+  const auth = await requireApiPermission(
+    "meeting:daftar",
+    COLLECTION_INSTANCE,
+  );
   if (!auth.ok) return auth.response;
 
   const query = meetingListQuerySchema.safeParse(
@@ -38,7 +42,7 @@ export async function GET(request: NextRequest) {
 
   const { page, limit, q } = query.data;
   const where = {
-    ownerId: auth.actor.userId,
+    ...cakupanMeeting(auth.pengguna),
     ...(q
       ? {
           OR: [
@@ -92,7 +96,7 @@ export async function GET(request: NextRequest) {
 
 /** Creates a new MeetingSession owned by the authenticated actor. */
 export async function POST(request: Request) {
-  const auth = await requireApiActor(COLLECTION_INSTANCE);
+  const auth = await requireApiPermission("meeting:buat", COLLECTION_INSTANCE);
   if (!auth.ok) return auth.response;
 
   const body = await readJson(request);
@@ -108,7 +112,8 @@ export async function POST(request: Request) {
       await verifyActor(tx, auth.actor);
       return tx.meetingSession.create({
         data: {
-          ownerId: auth.actor.userId,
+          // The owner always comes from the session, never from the body.
+          ownerId: auth.pengguna.id,
           sessionCode: parsed.data.sessionCode,
           title: parsed.data.title,
         },
