@@ -1,7 +1,7 @@
 import { revalidateTag } from "next/cache";
 import {
   isAccessDenied,
-  requireApiAdmin,
+  requireApiPermission,
 } from "../../../../../lib/api/auth.server";
 import {
   isPrismaCode,
@@ -21,6 +21,7 @@ import { templatePatchSchema } from "../../../../../lib/templates/schema";
 
 type Ctx = { params: Promise<{ id: string }> };
 
+const ADMIN_ONLY = "Only administrators can change shared agenda templates.";
 const instanceFor = (id: string | number) => `/api/v1/templates/${id}/`;
 
 function invalidTemplateId(instance: string) {
@@ -64,7 +65,11 @@ export async function PATCH(request: Request, { params }: Ctx) {
   const id = await readId(params);
   if (id === null) return invalidTemplateId(instanceFor(raw));
 
-  const auth = await requireApiAdmin(instanceFor(id));
+  const auth = await requireApiPermission(
+    "template:ubah",
+    instanceFor(id),
+    ADMIN_ONLY,
+  );
   if (!auth.ok) return auth.response;
 
   const body = await readJson(request);
@@ -94,7 +99,11 @@ export async function DELETE(_request: Request, { params }: Ctx) {
   const id = await readId(params);
   if (id === null) return invalidTemplateId(instanceFor(raw));
 
-  const auth = await requireApiAdmin(instanceFor(id));
+  const auth = await requireApiPermission(
+    "template:hapus",
+    instanceFor(id),
+    ADMIN_ONLY,
+  );
   if (!auth.ok) return auth.response;
 
   try {

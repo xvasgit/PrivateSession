@@ -1,9 +1,12 @@
-import { requireAdmin } from "@/lib/auth/session.server";
+import { notFound } from "next/navigation";
+import { sesiWajib } from "@/lib/dal";
+import { boleh } from "@/lib/otorisasi";
 import { getPrisma } from "@/lib/prisma";
 import { AccountForm } from "@/components/auth/account-form";
 import { PageHeading } from "@/components/ui/page-heading";
 export default async function AccountsPage() {
-  await requireAdmin();
+  // MEMBER gets 404 so the admin page's existence is not confirmed.
+  if (!boleh(await sesiWajib(), "pengguna:lihat")) notFound();
   const users = await getPrisma().user.findMany({
     orderBy: { createdAt: "asc" },
     select: { id: true, name: true, email: true, role: true, status: true },

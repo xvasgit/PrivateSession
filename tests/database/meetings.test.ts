@@ -18,8 +18,8 @@ const mocks = vi.hoisted(() => ({
   db: {},
 }));
 vi.mock("server-only", () => ({}));
-vi.mock("../../lib/auth/session.server", () => ({
-  readActor: mocks.session,
+vi.mock("../../lib/dal", () => ({
+  ambilSesi: mocks.session,
 }));
 vi.mock("../../lib/prisma", () => ({ getPrisma: () => mocks.db }));
 vi.mock("../../lib/meetings/repository", () => ({
@@ -140,8 +140,10 @@ describe("protected meeting actions", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.session.mockResolvedValue({
-      userId: "synthetic",
-      sessionId: "session",
+      id: "synthetic",
+      peran: "MEMBER",
+      sesiId: "session",
+      wajibGantiSandi: false,
     });
     mocks.mutate.mockResolvedValue("/meetings/1/");
   });
@@ -157,10 +159,28 @@ describe("protected meeting actions", () => {
     title: "Synthetic meeting",
   };
   it("rejects unauthenticated mutation before validation and database access", async () => {
-    mocks.session.mockResolvedValue(undefined);
+    mocks.session.mockResolvedValue(null);
     expect(await saveMeetingCommand({}, data(valid))).toMatchObject({
       message: expect.stringContaining("sign in"),
     });
+    expect(mocks.mutate).not.toHaveBeenCalled();
+  });
+  it("rejects accounts that must replace their initial password before database access", async () => {
+    mocks.session.mockResolvedValue({
+      id: "synthetic",
+      peran: "MEMBER",
+      sesiId: "session",
+      wajibGantiSandi: true,
+    });
+    expect(await saveMeetingCommand({}, data(valid))).toMatchObject({
+      message: expect.stringContaining("not available"),
+    });
+    expect(mocks.mutate).not.toHaveBeenCalled();
+  });
+  it("denies operations that are not in the access matrix", async () => {
+    expect(
+      await saveMeetingCommand({}, data({ ...valid, operation: "toString" })),
+    ).toMatchObject({ message: expect.stringContaining("not available") });
     expect(mocks.mutate).not.toHaveBeenCalled();
   });
   it.each([

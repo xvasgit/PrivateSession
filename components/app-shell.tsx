@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { MainNavigation, type NavigationLink } from "./main-navigation";
-import { readIdentity } from "@/lib/auth/session.server";
+import { ambilSesi } from "@/lib/dal";
+import { boleh } from "@/lib/otorisasi";
 import { SignOutButton } from "./auth/credential-form";
 
 const links: readonly NavigationLink[] = [
@@ -31,7 +32,7 @@ function NavigationFallback() {
 }
 
 async function SessionNavigation() {
-  const session = await readIdentity();
+  const session = await ambilSesi();
   const style =
     "rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50";
   return session ? (
@@ -39,7 +40,8 @@ async function SessionNavigation() {
       <Link href="/account/" className={style}>
         Account
       </Link>
-      {session.user.role === "ADMIN" && !session.user.mustChangePassword && (
+      {/* Display only: the admin page and actions re-check the permission. */}
+      {boleh(session, "pengguna:lihat") && (
         <Link href="/admin/accounts/" className={style}>
           Manage accounts
         </Link>

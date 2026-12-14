@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import {
   isAccessDenied,
-  requireApiAdmin,
+  requireApiPermission,
 } from "../../../../lib/api/auth.server";
 import {
   isPrismaCode,
@@ -55,7 +55,11 @@ export async function GET(request: NextRequest) {
 
 /** Creates a shared template (ADMIN only) and marks the catalogue cache stale. */
 export async function POST(request: Request) {
-  const auth = await requireApiAdmin(INSTANCE);
+  const auth = await requireApiPermission(
+    "template:buat",
+    INSTANCE,
+    "Only administrators can change shared agenda templates.",
+  );
   if (!auth.ok) return auth.response;
 
   const body = await readJson(request);

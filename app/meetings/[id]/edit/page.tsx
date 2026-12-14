@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
-import { requireActor } from "@/lib/auth/session.server";
+import { sesiWajib } from "@/lib/dal";
+import { cakupanMeeting } from "@/lib/otorisasi";
 import { getPrisma } from "@/lib/prisma";
 import { positiveId } from "@/lib/meetings/schema";
 import { MeetingForm } from "@/components/meetings/meeting-form";
@@ -14,14 +15,14 @@ export default async function EditMeetingPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const actor = await requireActor();
+  const p = await sesiWajib();
   const id = positiveId.safeParse((await params).id);
   if (!id.success) notFound();
   const result = await (async () => {
     try {
       return {
         record: await getPrisma().meetingSession.findUnique({
-          where: { id: id.data, ownerId: actor.userId },
+          where: { id: id.data, ...cakupanMeeting(p) },
         }),
       };
     } catch {

@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "PrivateSession API v1 (Modul 8-9)",
+    "name": "PrivateSession API v1 (Modul 8-10)",
     "description": "Synthetic local lab only. Fill adminEmail/adminPassword in a private Postman environment, never in this file. Postman stores the Better Auth session cookie after Sign in.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
@@ -305,6 +305,41 @@
             "method": "GET",
             "header": [],
             "url": "{{baseUrl}}/api/v1/meetings/abc/segments/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Pengguna (Modul 10, ADMIN only)",
+      "description": "Expected: 401 without a session, 403 after signing in as a MEMBER, 200 after signing in as ADMIN. Postman keeps the session cookie from '0. Auth'.",
+      "item": [
+        {
+          "name": "List accounts (401 / 403 / 200 by session)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/pengguna/"
+          }
+        },
+        {
+          "name": "Role injection via sign-up (expect 404: sign-up disabled)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{baseUrl}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Penyusup\",\n  \"email\": \"penyusup@contoh.test\",\n  \"password\": \"rahasia-uji-12345\",\n  \"role\": \"ADMIN\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/sign-up/email/"
           }
         }
       ]
