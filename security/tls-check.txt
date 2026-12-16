@@ -1,0 +1,32 @@
+# KKS Tugas 3 Part A: TLS configuration check, run from the laptop
+# Target: https://192.168.56.10/ (nginx 1.24 on PrivateSession-KKS, self-signed ECDSA P-256 lab certificate)
+# Captured (WIB): 2026-12-16 16:03:58 +0700
+# Client: OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)
+
+-tls1    REJECTED
+-tls1_1  REJECTED
+-tls1_2  ACCEPTED (Cipher is ECDHE-ECDSA-AES256-GCM-SHA384)
+-tls1_3  ACCEPTED (Cipher is TLS_AES_256_GCM_SHA384)
+
+## Negotiated session (default client)
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Peer signature type: ecdsa_secp256r1_sha256
+Protocol: TLSv1.3
+
+## Certificate
+subject=CN=192.168.56.10, O=PrivateSession KKS Lab
+issuer=CN=192.168.56.10, O=PrivateSession KKS Lab
+notBefore=Dec 16 08:55:55 2026 GMT
+notAfter=Dec 16 08:55:55 2027 GMT
+X509v3 Subject Alternative Name: 
+    IP Address:192.168.56.10
+sha256 Fingerprint=18:2C:E2:E3:71:AB:DA:75:DD:00:66:BE:00:7A:19:B2:49:C6:1E:0B:B3:AD:5A:DB:72:A1:5D:80:AB:26:90:B1
+
+## Response headers (curl -skI)
+HTTP/1.1 200 OK
+Server: nginx
+Strict-Transport-Security: max-age=31536000
+
+## Plain HTTP on 80 and app port 3000 from the laptop
+http://192.168.56.10/ -> no connection (curl exit, HTTP 000: blocked by UFW / not listening)
+http://192.168.56.10:3000/ -> no connection (curl exit, HTTP 000: blocked by UFW / not listening)

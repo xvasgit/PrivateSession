@@ -8,15 +8,24 @@ datasource db {
 }
 
 model MeetingSession {
-  id               Int                 @id @default(autoincrement())
-  sessionCode      String
-  ownerId          String
-  owner            User                @relation(fields: [ownerId], references: [id], onDelete: Restrict)
-  title            String
-  createdAt        DateTime            @default(now()) @db.Timestamp(3)
-  reviewCiphertext Bytes?
-  reviewIv         Bytes?
-  segments         TranscriptSegment[]
+  id                 Int                 @id @default(autoincrement())
+  sessionCode        String
+  ownerId            String
+  owner              User                @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  title              String
+  createdAt          DateTime            @default(now()) @db.Timestamp(3)
+  reviewCiphertext   Bytes?
+  reviewIv           Bytes?
+  /// Kripto Tugas 3 Part B: this meeting's AES-256 DEK, wrapped (AES-256-GCM) by KEK `dekKekId`.
+  /// All three null = legacy row still encrypted with the static DATA_ENCRYPTION_KEY.
+  dekWrapped         Bytes?
+  dekIv              Bytes?
+  dekKekId           String?
+  /// Kripto Tugas 3 Part A: Ed25519 signature over the saved review (see lib/crypto/review-signature.ts).
+  reviewSignature    Bytes?
+  reviewSignedAt     DateTime?           @db.Timestamp(3)
+  reviewSigningKeyId String?
+  segments           TranscriptSegment[]
 
   @@unique([ownerId, sessionCode])
 }

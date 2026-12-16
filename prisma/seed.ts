@@ -3,15 +3,21 @@ import "../scripts/load-lab-env";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../generated/prisma/client";
 import { localDatabaseUrl } from "../lib/database/lab-config";
-import {
-  decryptTranscript,
-  encryptTranscript,
-  importTranscriptKey,
-} from "../lib/crypto/transcript-encryption";
+import { importTranscriptKey } from "../lib/crypto/transcript-encryption";
+import { newWrappedDek, parseKekRing } from "../lib/crypto/envelope";
+import { cipherForMeeting } from "../lib/crypto/meeting-cipher";
 import { seedAgendaTemplates, seedMeetings } from "./data-awal";
 
 async function main() {
-  const key = await importTranscriptKey(process.env.DATA_ENCRYPTION_KEY);
+  // Kripto Tugas 3: new meetings get their own DEK (KEK -> DEK) when DATA_KEKS is set.
+  const material = {
+    ring: process.env.DATA_KEKS
+      ? await parseKekRing(process.env.DATA_KEKS, process.env.DATA_KEK_ACTIVE)
+      : undefined,
+    legacyKey: process.env.DATA_ENCRYPTION_KEY
+      ? await importTranscriptKey(process.env.DATA_ENCRYPTION_KEY)
+      : undefined,
+  };
   // Standalone CLI: never import the Next.js server-only client or session modules.
   const prisma = new PrismaClient({
     adapter: new PrismaPg({
@@ -39,14 +45,27 @@ async function main() {
             title: fixture.title,
           },
         });
+        // A brand-new fixture meeting (no key, no segments) gets a DEK now.
+        let meeting = session;
+        if (
+          material.ring &&
+          session.dekKekId === null &&
+          (await tx.transcriptSegment.count({
+            where: { sessionId: session.id },
+          })) === 0
+        )
+          meeting = await tx.meetingSession.update({
+            where: { id: session.id },
+            data: await newWrappedDek(material.ring, session.id),
+          });
+        const cipher = await cipherForMeeting(meeting, material);
         for (const segment of fixture.segments) {
           const identity = {
             sessionId: session.id,
             sequence: segment.sequence,
           };
-          const encrypted = await encryptTranscript(
+          const encrypted = await cipher.sealTranscript(
             segment.content,
-            key,
             identity,
           );
           const stored = await tx.transcriptSegment.upsert({
@@ -55,7 +74,7 @@ async function main() {
             create: { ...identity, ...encrypted },
           });
           // Existing rows are not overwritten; a changed/wrong key fails closed.
-          await decryptTranscript(stored, key, identity);
+          await cipher.openTranscript(stored, identity);
           count++;
         }
       }

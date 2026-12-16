@@ -6,10 +6,9 @@ import { sesiWajib } from "@/lib/dal";
 import { cakupanMeeting } from "@/lib/otorisasi";
 import { getPrisma } from "@/lib/prisma";
 import { positiveId } from "@/lib/meetings/schema";
-import {
-  openTranscript,
-  openReview,
-} from "@/lib/crypto/transcript-encryption.server";
+import { meetingCipher } from "@/lib/crypto/transcript-encryption.server";
+import { verifyStoredReview } from "@/lib/crypto/review-signing.server";
+import { ReviewSignatureBadge } from "@/components/meetings/review-signature-badge";
 import {
   LocalAccessNotice,
   DatabaseUnavailable,
@@ -46,13 +45,16 @@ export default async function MeetingPage({
     );
   if (!result.record) notFound();
   const row = result.record;
+  // Kripto Part B: this meeting's own DEK; an unwrap failure fails closed.
+  const cipher = await meetingCipher(row).catch(() => null);
   const segments = await Promise.all(
     row.segments.map(async (segment) => {
       try {
+        if (!cipher) throw new Error("Meeting key unavailable.");
         return {
           id: segment.id,
           sequence: segment.sequence,
-          content: await openTranscript(segment, segment),
+          content: await cipher.openTranscript(segment, segment),
         };
       } catch {
         return { id: segment.id, sequence: segment.sequence, content: null };
@@ -62,16 +64,21 @@ export default async function MeetingPage({
   const review = await (async () => {
     if (row.reviewCiphertext === null && row.reviewIv === null)
       return emptyReview;
-    if (!row.reviewCiphertext || !row.reviewIv) return null;
+    if (!row.reviewCiphertext || !row.reviewIv || !cipher) return null;
     try {
-      return await openReview(
-        { reviewCiphertext: row.reviewCiphertext, reviewIv: row.reviewIv },
-        row.id,
-      );
+      return await cipher.openReview({
+        reviewCiphertext: row.reviewCiphertext,
+        reviewIv: row.reviewIv,
+      });
     } catch {
       return null;
     }
   })();
+  // Kripto Part A: re-verify the Ed25519 signature of a readable, non-empty review.
+  const signature =
+    review && row.reviewCiphertext
+      ? await verifyStoredReview(row, review)
+      : null;
   return (
     <>
       <LocalAccessNotice />
@@ -193,6 +200,9 @@ export default async function MeetingPage({
           },
         ]}
       />
+      {signature && (
+        <ReviewSignatureBadge meetingId={row.id} result={signature} />
+      )}
       <ReviewSections meetingId={row.id} review={review} />
       <section className="mt-8 border-t border-slate-300 pt-6">
         <h2 className="text-xl font-bold">Delete meeting</h2>

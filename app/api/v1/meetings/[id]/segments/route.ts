@@ -6,7 +6,7 @@ import {
   problem,
   readId,
 } from "../../../../../../lib/api/problem";
-import { openTranscript } from "../../../../../../lib/crypto/transcript-encryption.server";
+import { meetingCipher } from "../../../../../../lib/crypto/transcript-encryption.server";
 import { cakupanMeeting } from "../../../../../../lib/otorisasi";
 import { getPrisma } from "../../../../../../lib/prisma";
 
@@ -26,6 +26,9 @@ export async function GET(_request: Request, { params }: RouteCtx) {
       where: { id, ...cakupanMeeting(auth.pengguna) },
       select: {
         id: true,
+        dekWrapped: true,
+        dekIv: true,
+        dekKekId: true,
         segments: {
           orderBy: { sequence: "asc" },
           select: {
@@ -41,10 +44,13 @@ export async function GET(_request: Request, { params }: RouteCtx) {
     });
     if (!meeting) return meetingNotFoundProblem(id, instance);
 
+    // One DEK per meeting; if it cannot be unwrapped, every segment fails closed.
+    const cipher = await meetingCipher(meeting).catch(() => null);
     const data = await Promise.all(
       meeting.segments.map(async (segment) => {
         try {
-          const content = await openTranscript(
+          if (!cipher) throw new Error("Meeting key unavailable.");
+          const content = await cipher.openTranscript(
             { contentCiphertext: segment.contentCiphertext, iv: segment.iv },
             { sessionId: segment.sessionId, sequence: segment.sequence },
           );

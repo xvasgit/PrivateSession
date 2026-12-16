@@ -6,14 +6,21 @@ import { fileURLToPath } from "node:url";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../generated/prisma/client";
 import { localDatabaseUrl } from "../lib/database/lab-config";
-import {
-  decryptTranscript,
-  importTranscriptKey,
-} from "../lib/crypto/transcript-encryption";
+import { importTranscriptKey } from "../lib/crypto/transcript-encryption";
+import { parseKekRing } from "../lib/crypto/envelope";
+import { cipherForMeeting } from "../lib/crypto/meeting-cipher";
 import { seedMeetings } from "../prisma/data-awal";
 
 async function main() {
-  const key = await importTranscriptKey(process.env.DATA_ENCRYPTION_KEY);
+  // Kripto Tugas 3: each meeting opens with its own DEK; unmigrated rows with the legacy key.
+  const material = {
+    ring: process.env.DATA_KEKS
+      ? await parseKekRing(process.env.DATA_KEKS, process.env.DATA_KEK_ACTIVE)
+      : undefined,
+    legacyKey: process.env.DATA_ENCRYPTION_KEY
+      ? await importTranscriptKey(process.env.DATA_ENCRYPTION_KEY)
+      : undefined,
+  };
   const prisma = new PrismaClient({
     adapter: new PrismaPg({
       connectionString: localDatabaseUrl(process.env.DATABASE_URL),
@@ -63,13 +70,14 @@ async function main() {
         },
         include: { segments: true },
       });
+      const cipher = await cipherForMeeting(session, material);
       for (const expected of fixture.segments) {
         const row = session.segments.find(
           (s) => s.sequence === expected.sequence,
         );
         if (
           !row ||
-          (await decryptTranscript(row, key, row)) !== expected.content
+          (await cipher.openTranscript(row, row)) !== expected.content
         )
           throw new Error("Fixture verification failed.");
         if (
