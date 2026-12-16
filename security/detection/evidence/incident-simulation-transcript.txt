@@ -1,0 +1,62 @@
+# KKS Tugas 3 Part B: incident simulation transcript (detection -> containment -> recovery), 2026-12-16 WIB
+# Scenario: credential brute force on the admin account followed by simulated post-compromise destruction of the shared agenda-template catalogue.
+# Targets (from backup-restore.md): RTO <= 30 min, RPO <= 24 h. Synthetic data only.
+
+2026-12-16T19:13:13+0700 LAPTOP templates via API before: [INVALID - harness counted JSON top-level keys; see correction below]
+2026-12-16T19:13:17+0700 PREP backup=/var/backups/privatesession/privatesession_vm-20261216-191316.dump.gpg
+2026-12-16T19:13:23+0700 PREP post-backup row inserted; templates=5
+2026-12-16T19:13:22+0700 (waiting 60 s: legitimate work continues after the last backup)
+
+2026-12-16T19:14:22+0700 ATTACKER brute force from 192.168.56.1
+    2026-12-16T19:14:23+0700 S1 bruteforce: 8 failed sign-ins
+      attempt 1 -> 401
+      attempt 2 -> 401
+      attempt 3 -> 401
+      attempt 4 -> 401
+      attempt 5 -> 401
+      attempt 6 -> 401
+      attempt 7 -> 401
+      attempt 8 -> 401
+    2026-12-16T19:14:27+0700 done. Alerts appear in /var/log/central/alerts.log within ~30 s (ps-detect.timer).
+2026-12-16T19:14:29+0700 ATTACK templates deleted; templates=0
+2026-12-16T19:14:29+0700 LAPTOP templates via API after attack: [INVALID - see correction below]
+
+2026-12-16T19:14:30+0700 DETECTION waiting for ps-detect alert...
+2026-12-16T19:14:56+0700 DETECTION alert: 2026-12-16T19:14:55+07:00 R1-auth-bruteforce count=5 2026-12-16T19:14:25+07:00
+2026-12-16T19:14:57+0700 TRIAGE R1 true positive (8x 401 on sign-in from one IP) + impact check (DB on VM: templates=0, see ATTACK line) -> incident declared (SEV-2: integrity of shared data)
+
+2026-12-16T19:15:00+0700 CONTAIN ufw deny 192.168.56.1->443 inserted at #1; sessions revoked=0
+     --                         ------      ----
+[ 1] 443/tcp                    DENY IN     192.168.56.1               # IR containment 2026-12-16
+2026-12-16T19:14:59+0700 LAPTOP (attacker IP) HTTPS after containment: 000blocked
+
+2026-12-16T19:15:07+0700 RECOVER start, using /var/backups/privatesession/privatesession_vm-20261216-191316.dump.gpg
+2026-12-16T19:15:07+0700 RECOVER checksum ok
+2026-12-16T19:15:14+0700 RECOVER service healthy; templates=4; post-backup row present=0
+
+2026-12-16T19:15:15+0700 LIFT containment rule removed
+Status: active
+
+To                         Action      From
+--                         ------      ----
+443/tcp                    ALLOW       192.168.56.0/24            # HTTPS from host-only lab
+22/tcp                     ALLOW       192.168.56.0/24            # SSH from host-only lab
+2026-12-16T19:15:15+0700 LAPTOP templates via API after recovery: [INVALID - see correction below]
+
+## Correction (planner, 2026-12-16 19:17)
+The three "LAPTOP templates via API" values were produced by a harness bug: it counted the top-level keys of the
+JSON response ({"data","meta"} = 2) instead of the templates. They are struck above. Authoritative counts are the
+VM-side database counts in the PREP / ATTACK / RECOVER lines. Re-check with the corrected parser after recovery:
+  GET https://192.168.56.10/api/v1/templates/ -> 4 items, meta.total=4
+
+## Measured results
+| Measure | Start | End | Value | Target | Met |
+|---|---|---|---|---|---|
+| Time to detect (attack start -> alert) | 19:14:23 (first failed sign-in) | 19:14:55 (R1 alert) | 32 s | <= 60 s (timer 30 s) | yes |
+| Containment (alert -> UFW deny + session revocation) | 19:14:55 | 19:15:00 | 5 s | - | - |
+| RTO (alert -> service healthy with restored data) | 19:14:55 | 19:15:14 | 19 s | <= 30 min | yes |
+| RTO (data destruction -> restored) | 19:14:29 | 19:15:14 | 45 s | <= 30 min | yes |
+| RPO (last backup -> incident) | 19:13:16 (backup) | 19:14:29 (destruction) | 73 s; 1 row lost ("Post-backup sintetis") | <= 24 h | yes |
+Clock note: laptop and VM clocks differ by about 1 s (19:14:59 laptop vs 19:15:00 VM lines), within the 1 s measured at 18:58.
+Lab note: containment was lifted at 19:15:15 only because the "attacker" address is the owner's laptop; in production the
+block stays until eradication (credential reset of the targeted account) is confirmed.

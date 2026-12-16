@@ -1,0 +1,77 @@
+# KKS Tugas 3 Part A — Baseline Port Scan ("Before")
+Date/Time (WIB): 2026-12-16 15:05:32 +07:00
+Scope Reference: security/network-scope.md (recorded 2026-12-16 15:05:00 +07:00)
+Target Host: Owned local Windows laptop (single-host addresses only: 127.0.0.1, 10.5.124.239, 192.168.56.1, 192.168.10.1, 192.168.231.1, 172.21.192.1)
+Inspected Ports: 22, 80, 443, 3000, 3100, 5432, 5433, 5555
+
+========================================================================
+1. Nmap Active Scan Status
+========================================================================
+STATUS: BLOCKED: nmap
+
+Command checked: nmap --version
+Result: nmap is not installed or not present on PATH on this Windows host.
+Reason not installed automatically: Installing Nmap on Windows requires
+administrator privileges and the Npcap packet-capture driver (Rule 6: no
+system changes or admin installs without explicit user approval).
+
+Action required by user before active scan / Brief 03:
+  winget install Insecure.Nmap
+(or official Nmap + Npcap installer from https://nmap.org/download.html),
+then run per-host scans (never a CIDR range):
+  nmap -sT -Pn -sV -p 22,80,443,3000,3100,5432,5433,5555 127.0.0.1
+  nmap -sT -Pn -p 22,80,443,3000,3100,5432,5433,5555 <host-ipv4>
+
+========================================================================
+2. Host-Side Listener Evidence (Windows PowerShell, Read-Only)
+========================================================================
+Timestamp (WIB): 2026-12-16 15:05:32 +07:00
+Command 1:
+  Get-NetTCPConnection -State Listen | Where-Object { $_.LocalPort -in 22,80,443,3000,3100,5432,5433,5555 } | Sort-Object LocalPort,LocalAddress | Select-Object LocalAddress,LocalPort,OwningProcess
+
+LocalAddress LocalPort OwningProcess
+------------ --------- -------------
+::                  80             4
+::                5432          9096
+0.0.0.0           5432          9096
+
+Command 2:
+  Get-Process -Id 9096,4 | Select-Object Id,ProcessName,Path
+
+  Id ProcessName Path
+  -- ----------- ----
+9096 postgres
+   4 System
+
+========================================================================
+3. Running Service State Observation (No Services Started or Stopped)
+========================================================================
+- PostgreSQL (postgres, master listener PID 9096 + worker processes):
+  RUNNING, bound to ALL interfaces (0.0.0.0:5432 and [::]:5432).
+- Windows HTTP kernel listener (System, PID 4):
+  RUNNING, bound to [::]:80 (standard Windows HTTP.sys listener; no
+  PrivateSession service runs on port 80).
+- PrivateSession Next.js server (next dev / next start on port 3000 or 3100):
+  NOT RUNNING (0 listening sockets on TCP 3000 or 3100; background node
+  processes observed belong to unrelated local workspace/CLI tooling).
+- SSH (22), HTTPS (443), alt-PostgreSQL (5433), Prisma Studio (5555):
+  NOT LISTENING (0 sockets).
+- Docker Desktop engine: NOT RUNNING (no published container ports).
+
+
+========================================================================
+3. VM baseline (before): nmap from the laptop against the KKS VM
+========================================================================
+Target: PrivateSession-KKS host-only address 192.168.56.10 (single host, owned lab VM)
+State: app built but not started; UFW from Tugas 2 (default deny incoming, 22/tcp allowed from Anywhere); no TLS endpoint.
+Captured (WIB): 2026-12-16 15:47:51 +07:00
+Command: nmap -sT -Pn -p- -T4 192.168.56.10
+
+Starting Nmap 7.80 ( https://nmap.org ) at 2026-12-16 15:47 SE Asia Standard Time
+Nmap scan report for 192.168.56.10
+Host is up (0.00024s latency).
+Not shown: 65534 filtered ports
+PORT   STATE SERVICE
+22/tcp open  ssh
+
+Nmap done: 1 IP address (1 host up) scanned in 66.01 seconds

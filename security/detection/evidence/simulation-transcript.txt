@@ -1,0 +1,33 @@
+# KKS Tugas 3 Part B: simulation transcript (laptop 192.168.56.1 -> lab VM 192.168.56.10), 2026-12-16 WIB
+# Tool: security/detection/simulate-guessing.sh (target-guarded). Detector: ps-detect.timer every 30 s.
+
+## Phase 1: rules R1 v1, R2 v1, R3 v1 (detector v1.0)
+19:01:14 S4 benign: 12 mistyped page URLs        -> 404 x12
+19:02:27 S1 bruteforce: 8 failed sign-ins         -> 401 x8
+19:03:41 S2 probe: 15 unauthenticated object IDs  -> 401 x15
+19:04:53 S3 scan: nmap -sT --top-ports 30         -> 28 filtered, 22/443 open (4.25 s)
+Alerts (alerts.log):
+19:01:32 R2-api-authz-probing v1 key=192.168.56.1 count=10 (19:01:15-19:01:16, /meetngs/ 404)   <- FALSE POSITIVE (benign typos)
+19:02:34 R1-auth-bruteforce   v1 key=192.168.56.1 count=5  (19:02:28-19:02:30, sign-in 401)     <- TRUE POSITIVE
+(no alert for S2)  <- FALSE NEGATIVE: detector v1.0 stopped at the first threshold window per key; the 19:01 benign window
+                      was already deduplicated, so the 19:03 probe window was never evaluated (code bug, fixed in v1.1).
+(no alert for S3)  <- FALSE NEGATIVE: UFW logging limit 3/min burst 10 let only 14 lines / 5 distinct ports
+                      (23,25,80,143,587) of the 30-port scan reach the log; R3 threshold is 8 distinct ports.
+
+## Tuning applied 19:05-19:06
+- detector v1.1: evaluate every burst per key (no early break).
+- R2 v2: count 401/403/404 only on ^/api/ paths (page 404s from typing errors no longer count).
+- R3 v2: telemetry fix, dedicated "[PS PROBE]" LOG rule for NEW inbound TCP SYN on enp0s8 (60/min, burst 100) in /etc/ufw/after.rules; threshold unchanged (8).
+
+## Phase 2: R1 v1, R2 v2, R3 v2 (detector v1.1)
+19:06:53 S4 benign: 12 mistyped page URLs        -> 404 x12
+19:08:06 S2 probe: 15 unauthenticated object IDs  -> 401 x15
+19:09:18 S3 scan: nmap -sT --top-ports 30         -> 28 filtered, 22/443 open (17.21 s)
+19:10:47 S1 bruteforce: 8 failed sign-ins         -> 401 x8
+Alerts (alerts.log):
+(no alert for S4)                                                                                  <- tuning removed the FP
+19:07:11 R2-api-authz-probing v2 key=192.168.56.1 count=10 (19:03:42-19:03:43, /api/v1/meetings/1/ 401) <- TRUE POSITIVE, retro-detected
+                      phase-1 probe still inside the 600 s lookback (detection latency 3 min 29 s, caused by the v1.0 bug)
+19:08:13 R2-api-authz-probing v2 key=192.168.56.1 count=10 (19:08:07-19:08:08)                     <- TRUE POSITIVE (latency ~5 s)
+19:09:46 R3-port-scan         v2 key=192.168.56.1 count=8  (19:09:33-19:09:35, distinct DPT)       <- TRUE POSITIVE (latency ~11 s)
+19:11:19 R1-auth-bruteforce   v1 key=192.168.56.1 count=5  (19:10:49-19:10:51)                     <- TRUE POSITIVE (re-triggered)

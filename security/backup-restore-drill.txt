@@ -1,0 +1,38 @@
+# KKS Tugas 3 Part A: encrypted backup + timed restore drill (raw evidence)
+# Host: PrivateSession-KKS (Ubuntu 24.04.5), PostgreSQL 16.16, GnuPG 2.4.4. Executed 2026-12-16 WIB by the planner over SSH.
+# Backup tool: /usr/local/sbin/privatesession-backup = pg_dump -Fc | gpg --symmetric --cipher-algo AES256 (passphrase file root:root 0600, never in Git)
+# Schedule: privatesession-backup.timer daily 02:00 WIB (Persistent=true), retention 14 days.
+
+== backup
+file: /var/backups/privatesession/privatesession_vm-20261216-160502.dump.gpg (5802 bytes, mode 0600)
+sha256: 3649cf04df5eb60e2198796b618783e7a2a6680ebe6502f28c1da5a50ee0b4ce
+file(1): PGP symmetric key encrypted data - AES with 256-bit key salt
+
+== restore drill (new database privatesession_restore)
+start: 2026-12-16 16:05:04 +0700
+checksum ok (sha256sum -c)
+decrypt (gpg) | pg_restore --no-owner --role=privatesession_app
+end:   2026-12-16 16:05:06 +0700
+restore duration: 1.38 s
+
+== integrity: row counts source vs restored
+privatesession_vm        User=2 MeetingSession=2 TranscriptSegment=3 AgendaTemplate=4 Account=2
+privatesession_restore   User=2 MeetingSession=2 TranscriptSegment=3 AgendaTemplate=4 Account=2
+restored TranscriptSegment rows with non-empty ciphertext: 3 (data stays AES-GCM encrypted at the application layer)
+
+== negative test
+decrypt with wrong passphrase: rejected
+
+== copies (3-2-1)
+1. VM:     /var/backups/privatesession/ (same disk as the DB)
+2. Laptop: <workspace>/local-backups/vm/privatesession_vm-20261216-160502.dump.gpg (outside the Git repository; sha256 verified identical after copy)
+3. Offline/off-site medium: NOT YET DONE (user action: copy the .gpg file to an external drive).
+Note: the backup passphrase and DATA_ENCRYPTION_KEY must be escrowed separately from the backup files, or a restore is unreadable.
+
+== timer
+NEXT: Thu 2026-12-17 02:00:00 WIB  privatesession-backup.timer -> privatesession-backup.service
+
+== copy 3 completed (2026-12-16 22:49 WIB)
+Copied local-backups/vm/privatesession_vm-20261216-160502.dump.gpg to external USB drive D:\ (5802 bytes).
+SHA-256 source = USB = VM = 3649cf04df5eb60e2198796b618783e7a2a6680ebe6502f28c1da5a50ee0b4ce (Get-FileHash).
+Backup passphrase escrowed separately (owner's password manager), not on the USB drive.

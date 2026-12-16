@@ -1,0 +1,60 @@
+{
+  "window_seconds": 60,
+  "rules": [
+    {
+      "id": "R1-auth-bruteforce",
+      "version": 1,
+      "severity": "high",
+      "source": "nginx",
+      "description": "Repeated failed or rate-limited sign-ins from one client address",
+      "match": {
+        "method": "POST",
+        "path_regex": "^/api/auth/sign-in/",
+        "status": [
+          401,
+          429
+        ]
+      },
+      "group_by": "remote_addr",
+      "threshold": 5,
+      "changelog": [
+        "v1 2026-12-16: true positive on 8 failed sign-ins (alert 19:02:34); no change needed"
+      ]
+    },
+    {
+      "id": "R2-api-authz-probing",
+      "version": 2,
+      "severity": "medium",
+      "source": "nginx",
+      "description": "Burst of 401/403/404 responses from one client address (authorization / object-ID probing)",
+      "match": {
+        "status": [
+          401,
+          403,
+          404
+        ],
+        "path_regex": "^/api/"
+      },
+      "group_by": "remote_addr",
+      "threshold": 10,
+      "changelog": [
+        "v1 2026-12-16: any 401/403/404 -> false positive on a user mistyping 12 page URLs (alert 19:01:32)",
+        "v2 2026-12-16: restricted to /api/ paths; page 404s no longer count"
+      ]
+    },
+    {
+      "id": "R3-port-scan",
+      "version": 2,
+      "severity": "high",
+      "source": "ufw",
+      "description": "One source hits many distinct blocked destination ports",
+      "group_by": "SRC",
+      "distinct": "DPT",
+      "threshold": 8,
+      "changelog": [
+        "v1 2026-12-16: UFW log limit 3/min burst 10 let only 5 distinct ports of a 30-port scan reach the log -> missed (false negative 19:04:53)",
+        "v2 2026-12-16: telemetry fix: dedicated [PS PROBE] LOG for new inbound TCP SYN on enp0s8 (60/min, burst 100); threshold unchanged"
+      ]
+    }
+  ]
+}

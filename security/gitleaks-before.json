@@ -1,0 +1,23 @@
+[
+ {
+  "RuleID": "generic-api-key",
+  "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+  "StartLine": 367,
+  "EndLine": 367,
+  "StartColumn": 61,
+  "EndColumn": 89,
+  "Match": "password\":\"REDACTED\"",
+  "Secret": "REDACTED",
+  "File": "docs/praktikum/modul-10.md",
+  "SymlinkFile": "",
+  "Commit": "a84b6018a1a90a81d03e4f303b3dfc7145a63a93",
+  "Link": "https://github.com/xvasgit/PrivateSession/blob/a84b6018a1a90a81d03e4f303b3dfc7145a63a93/docs/praktikum/modul-10.md?plain=1#L367",
+  "Entropy": 3.5724695,
+  "Author": "xvasgit",
+  "Email": "erlanggapermana8279@gmail.com",
+  "Date": "2026-12-14T06:38:47Z",
+  "Message": "feat(auth): enforce role-based access matrix and per-owner scoping (Modul 10)",
+  "Tags": [],
+  "Fingerprint": "a84b6018a1a90a81d03e4f303b3dfc7145a63a93:docs/praktikum/modul-10.md:generic-api-key:367"
+ }
+]

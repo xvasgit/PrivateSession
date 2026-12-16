@@ -1,0 +1,28 @@
+# KKS Tugas 3 Part A — Gitleaks Full-History Audit Summary
+Date/Time (WIB): 2026-12-16 15:06:53 +07:00
+Scope Reference: security/network-scope.md (recorded 2026-12-16 15:05:00 +07:00)
+Repository: meeting-companion/ (full Git history only; untracked working-tree files NOT scanned)
+
+Tool: gitleaks
+Module version: github.com/zricethezav/gitleaks/v8 v8.30.1 (installed user-level via go1.27.0 windows/amd64 into %USERPROFILE%\go\bin\gitleaks.exe)
+Command:
+  gitleaks git --redact --report-format json --report-path security/gitleaks.json -v .
+Exit code: 1
+
+Console Summary:
+  22 commits scanned.
+  scanned ~3873099 bytes (3.87 MB) in 3.41s
+  leaks found: 1
+
+Redacted Finding Details (no secret values included):
+  1. File:        docs/praktikum/modul-10.md
+     Line:        367
+     Commit:      a84b601
+     RuleID:      generic-api-key
+     Entropy:     3.572469
+     Secret:      REDACTED
+     Fingerprint: a84b6018a1a90a81d03e4f303b3dfc7145a63a93:docs/praktikum/modul-10.md:generic-api-key:367
+     Classification: False positive (synthetic curl documentation example for a rejected 404 sign-up role-injection test using @contoh.test; not a real credential).
+
+Redaction Verification:
+  security/gitleaks.json verified to contain "Secret": "REDACTED" and "Match": "password\":\"REDACTED\"" with zero unredacted secret values.

@@ -1,0 +1,2 @@
+# False positive: synthetic password in a rejected 404 sign-up curl example (@contoh.test) in Module 10 documentation, never a real credential.
+a84b6018a1a90a81d03e4f303b3dfc7145a63a93:docs/praktikum/modul-10.md:generic-api-key:367

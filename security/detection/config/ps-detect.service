@@ -1,0 +1,10 @@
+[Unit]
+Description=PrivateSession KKS detector (one pass over the central log)
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/sbin/ps-detect.py
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/log/central /var/lib/ps-detect
+ProtectHome=true
+PrivateTmp=true

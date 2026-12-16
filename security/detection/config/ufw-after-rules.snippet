@@ -1,0 +1,3 @@
+# Inserted into /etc/ufw/after.rules (filter table, before COMMIT) by install step "R3 v2 telemetry fix".
+# Logs every NEW inbound TCP SYN that reached ufw-after-input (i.e. was not allowed by a user rule) on the lab interface.
+-A ufw-after-input -i enp0s8 -p tcp --syn -m conntrack --ctstate NEW -m limit --limit 60/min --limit-burst 100 -j LOG --log-prefix "[PS PROBE] "

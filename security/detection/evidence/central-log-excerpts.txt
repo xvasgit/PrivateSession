@@ -1,0 +1,204 @@
+# Central log excerpts, PrivateSession-KKS /var/log/central/ (captured 2026-12-16T19:12:03+0700). Source of all detector alerts.
+# Clock: systemd-timesyncd NTPSynchronized=yes, timezone Asia/Jakarta. Laptop/VM offset measured 2026-12-16 18:58: <= 1 s.
+
+## ls -l /var/log/central
+total 112
+-rw-r--r-- 1 root   root    2635 Dec 16 19:11 alerts.log
+-rw-r--r-- 1 syslog syslog   524 Dec 16 18:59 app.log
+-rw-r--r-- 1 syslog syslog  3013 Dec 16 19:11 detector-syslog.log
+-rw-r--r-- 1 syslog syslog 12650 Dec 16 19:10 nginx-access.log
+-rw-r--r-- 1 syslog syslog 26731 Dec 16 19:12 sshd.log
+-rw-r--r-- 1 syslog syslog 47755 Dec 16 19:12 ufw.log
+
+## nginx-access.log (JSON) lines from 192.168.56.1, 19:01-19:11
+{"time":"2026-12-16T19:01:15+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/meetngs/","status":404,"bytes":18536,"rt":0.108,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:01:15+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/meting/","status":404,"bytes":18528,"rt":0.099,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:01:15+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/katalogg/","status":404,"bytes":18537,"rt":0.041,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:01:16+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/abuot/","status":404,"bytes":18534,"rt":0.054,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:01:16+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/acount/","status":404,"bytes":18535,"rt":0.048,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:01:16+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/sign-inn/","status":404,"bytes":18537,"rt":0.033,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:01:16+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/uplod/","status":404,"bytes":18534,"rt":0.043,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:01:16+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/live2/","status":404,"bytes":18534,"rt":0.035,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:01:16+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/metings/","status":404,"bytes":18536,"rt":0.038,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:01:16+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/katalog1/","status":404,"bytes":18530,"rt":0.026,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:01:17+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/about-us/","status":404,"bytes":18537,"rt":0.039,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:01:17+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/help/","status":404,"bytes":18526,"rt":0.027,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:02:28+07:00","remote_addr":"192.168.56.1","method":"POST","path":"/api/auth/sign-in/email/","status":401,"bytes":85,"rt":0.914,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:02:29+07:00","remote_addr":"192.168.56.1","method":"POST","path":"/api/auth/sign-in/email/","status":401,"bytes":85,"rt":0.290,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:02:29+07:00","remote_addr":"192.168.56.1","method":"POST","path":"/api/auth/sign-in/email/","status":401,"bytes":85,"rt":0.225,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:02:29+07:00","remote_addr":"192.168.56.1","method":"POST","path":"/api/auth/sign-in/email/","status":401,"bytes":85,"rt":0.203,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:02:30+07:00","remote_addr":"192.168.56.1","method":"POST","path":"/api/auth/sign-in/email/","status":401,"bytes":85,"rt":0.232,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:02:30+07:00","remote_addr":"192.168.56.1","method":"POST","path":"/api/auth/sign-in/email/","status":401,"bytes":85,"rt":0.219,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:02:31+07:00","remote_addr":"192.168.56.1","method":"POST","path":"/api/auth/sign-in/email/","status":401,"bytes":85,"rt":0.756,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:02:31+07:00","remote_addr":"192.168.56.1","method":"POST","path":"/api/auth/sign-in/email/","status":401,"bytes":85,"rt":0.255,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:03:42+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/api/v1/meetings/1/","status":401,"bytes":163,"rt":0.073,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:03:42+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/api/v1/meetings/2/","status":401,"bytes":163,"rt":0.014,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:03:42+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/api/v1/meetings/3/","status":401,"bytes":163,"rt":0.008,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:03:42+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/api/v1/meetings/4/","status":401,"bytes":163,"rt":0.011,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:03:42+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/api/v1/meetings/5/","status":401,"bytes":163,"rt":0.009,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:03:43+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/api/v1/meetings/6/","status":401,"bytes":163,"rt":0.008,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:03:43+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/api/v1/meetings/7/","status":401,"bytes":163,"rt":0.012,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:03:43+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/api/v1/meetings/8/","status":401,"bytes":163,"rt":0.005,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:03:43+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/api/v1/meetings/9/","status":401,"bytes":163,"rt":0.007,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:03:43+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/api/v1/meetings/10/","status":401,"bytes":163,"rt":0.011,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:03:43+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/api/v1/meetings/11/","status":401,"bytes":163,"rt":0.010,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:03:43+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/api/v1/meetings/12/","status":401,"bytes":163,"rt":0.008,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:03:43+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/api/v1/meetings/13/","status":401,"bytes":163,"rt":0.008,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:03:43+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/api/v1/meetings/14/","status":401,"bytes":163,"rt":0.007,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:03:43+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/api/v1/meetings/15/","status":401,"bytes":163,"rt":0.007,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:06:54+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/meetngs/","status":404,"bytes":18536,"rt":0.467,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:06:55+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/meting/","status":404,"bytes":18535,"rt":0.115,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:06:55+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/katalogg/","status":404,"bytes":18537,"rt":0.043,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:06:55+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/abuot/","status":404,"bytes":18534,"rt":0.056,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:06:55+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/acount/","status":404,"bytes":18535,"rt":0.050,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:06:55+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/sign-inn/","status":404,"bytes":18537,"rt":0.057,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:06:55+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/uplod/","status":404,"bytes":18534,"rt":0.044,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:06:55+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/live2/","status":404,"bytes":18534,"rt":0.037,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:06:56+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/metings/","status":404,"bytes":18536,"rt":0.058,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:06:56+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/katalog1/","status":404,"bytes":18537,"rt":0.046,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:06:56+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/about-us/","status":404,"bytes":18522,"rt":0.198,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:06:56+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/help/","status":404,"bytes":18526,"rt":0.097,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:08:07+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/api/v1/meetings/1/","status":401,"bytes":163,"rt":0.039,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:08:07+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/api/v1/meetings/2/","status":401,"bytes":163,"rt":0.009,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:08:07+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/api/v1/meetings/3/","status":401,"bytes":163,"rt":0.007,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:08:08+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/api/v1/meetings/4/","status":401,"bytes":163,"rt":0.006,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:08:08+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/api/v1/meetings/5/","status":401,"bytes":163,"rt":0.009,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:08:08+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/api/v1/meetings/6/","status":401,"bytes":163,"rt":0.007,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:08:08+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/api/v1/meetings/7/","status":401,"bytes":163,"rt":0.012,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:08:08+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/api/v1/meetings/8/","status":401,"bytes":163,"rt":0.010,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:08:08+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/api/v1/meetings/9/","status":401,"bytes":163,"rt":0.007,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:08:08+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/api/v1/meetings/10/","status":401,"bytes":163,"rt":0.008,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:08:08+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/api/v1/meetings/11/","status":401,"bytes":163,"rt":0.007,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:08:08+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/api/v1/meetings/12/","status":401,"bytes":163,"rt":0.011,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:08:08+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/api/v1/meetings/13/","status":401,"bytes":163,"rt":0.007,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:08:09+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/api/v1/meetings/14/","status":401,"bytes":163,"rt":0.010,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:08:09+07:00","remote_addr":"192.168.56.1","method":"GET","path":"/api/v1/meetings/15/","status":401,"bytes":163,"rt":0.010,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:10:49+07:00","remote_addr":"192.168.56.1","method":"POST","path":"/api/auth/sign-in/email/","status":401,"bytes":85,"rt":1.072,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:10:49+07:00","remote_addr":"192.168.56.1","method":"POST","path":"/api/auth/sign-in/email/","status":401,"bytes":85,"rt":0.281,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:10:49+07:00","remote_addr":"192.168.56.1","method":"POST","path":"/api/auth/sign-in/email/","status":401,"bytes":85,"rt":0.353,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:10:50+07:00","remote_addr":"192.168.56.1","method":"POST","path":"/api/auth/sign-in/email/","status":401,"bytes":85,"rt":0.724,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:10:51+07:00","remote_addr":"192.168.56.1","method":"POST","path":"/api/auth/sign-in/email/","status":401,"bytes":85,"rt":0.347,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:10:51+07:00","remote_addr":"192.168.56.1","method":"POST","path":"/api/auth/sign-in/email/","status":401,"bytes":85,"rt":0.245,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:10:51+07:00","remote_addr":"192.168.56.1","method":"POST","path":"/api/auth/sign-in/email/","status":401,"bytes":85,"rt":0.255,"ua":"curl/8.18.0"}
+{"time":"2026-12-16T19:10:52+07:00","remote_addr":"192.168.56.1","method":"POST","path":"/api/auth/sign-in/email/","status":401,"bytes":85,"rt":0.203,"ua":"curl/8.18.0"}
+
+## ufw.log lines (UFW BLOCK + PS PROBE) from 192.168.56.1, 19:04-19:10
+2026-12-16T19:04:55.851964+07:00 PrivateSession-KKS kernel: [UFW AUDIT] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=4986 DPT=80 SYN 
+2026-12-16T19:04:55.852776+07:00 PrivateSession-KKS kernel: [UFW BLOCK] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=4986 DPT=80 SYN 
+2026-12-16T19:04:55.853810+07:00 PrivateSession-KKS kernel: [UFW AUDIT] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=4987 DPT=143 SYN 
+2026-12-16T19:04:55.853828+07:00 PrivateSession-KKS kernel: [UFW BLOCK] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=4987 DPT=143 SYN 
+2026-12-16T19:04:55.853831+07:00 PrivateSession-KKS kernel: [UFW AUDIT] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=4988 DPT=23 SYN 
+2026-12-16T19:04:55.853833+07:00 PrivateSession-KKS kernel: [UFW BLOCK] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=4988 DPT=23 SYN 
+2026-12-16T19:04:55.853854+07:00 PrivateSession-KKS kernel: [UFW AUDIT] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=4989 DPT=587 SYN 
+2026-12-16T19:04:55.853855+07:00 PrivateSession-KKS kernel: [UFW BLOCK] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=4989 DPT=587 SYN 
+2026-12-16T19:04:55.853856+07:00 PrivateSession-KKS kernel: [UFW BLOCK] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=4990 DPT=25 SYN 
+2026-12-16T19:04:56.852800+07:00 PrivateSession-KKS kernel: [UFW BLOCK] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=4987 DPT=143 SYN 
+2026-12-16T19:04:56.852833+07:00 PrivateSession-KKS kernel: [UFW BLOCK] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=4988 DPT=23 SYN 
+2026-12-16T19:04:56.852835+07:00 PrivateSession-KKS kernel: [UFW BLOCK] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=4989 DPT=587 SYN 
+2026-12-16T19:04:56.859899+07:00 PrivateSession-KKS kernel: [UFW BLOCK] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=4990 DPT=25 SYN 
+2026-12-16T19:04:57.352016+07:00 PrivateSession-KKS kernel: [UFW BLOCK] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=4992 DPT=25 SYN 
+2026-12-16T19:06:54.310735+07:00 PrivateSession-KKS kernel: [UFW AUDIT] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=1585 DPT=443 SYN 
+2026-12-16T19:06:54.926654+07:00 PrivateSession-KKS kernel: [UFW AUDIT] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=1586 DPT=443 SYN 
+2026-12-16T19:06:55.141255+07:00 PrivateSession-KKS kernel: [UFW AUDIT] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=1587 DPT=443 SYN 
+2026-12-16T19:06:55.296030+07:00 PrivateSession-KKS kernel: [UFW AUDIT] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=1588 DPT=443 SYN 
+2026-12-16T19:06:55.458168+07:00 PrivateSession-KKS kernel: [UFW AUDIT] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=33385 DPT=443 SYN 
+2026-12-16T19:08:07.680267+07:00 PrivateSession-KKS kernel: [UFW AUDIT] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=48942 DPT=443 SYN 
+2026-12-16T19:08:07.809850+07:00 PrivateSession-KKS kernel: [UFW AUDIT] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=48943 DPT=443 SYN 
+2026-12-16T19:09:33.937815+07:00 PrivateSession-KKS kernel: [UFW AUDIT] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=2842 DPT=53 SYN 
+2026-12-16T19:09:33.937855+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=2842 DPT=53 SYN 
+2026-12-16T19:09:33.937858+07:00 PrivateSession-KKS kernel: [UFW BLOCK] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=2842 DPT=53 SYN 
+2026-12-16T19:09:33.939933+07:00 PrivateSession-KKS kernel: [UFW AUDIT] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=2843 DPT=110 SYN 
+2026-12-16T19:09:33.939961+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=2843 DPT=110 SYN 
+2026-12-16T19:09:33.939963+07:00 PrivateSession-KKS kernel: [UFW BLOCK] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=2843 DPT=110 SYN 
+2026-12-16T19:09:33.939964+07:00 PrivateSession-KKS kernel: [UFW AUDIT] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=2844 DPT=3306 SYN 
+2026-12-16T19:09:33.939965+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=2844 DPT=3306 SYN 
+2026-12-16T19:09:33.939966+07:00 PrivateSession-KKS kernel: [UFW BLOCK] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=2844 DPT=3306 SYN 
+2026-12-16T19:09:33.939974+07:00 PrivateSession-KKS kernel: [UFW AUDIT] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=2845 DPT=445 SYN 
+2026-12-16T19:09:34.941103+07:00 PrivateSession-KKS kernel: [UFW AUDIT] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=2843 DPT=110 SYN 
+2026-12-16T19:09:34.941142+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=2843 DPT=110 SYN 
+2026-12-16T19:09:34.942776+07:00 PrivateSession-KKS kernel: [UFW BLOCK] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=2843 DPT=110 SYN 
+2026-12-16T19:09:34.942799+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=2844 DPT=3306 SYN 
+2026-12-16T19:09:34.942801+07:00 PrivateSession-KKS kernel: [UFW BLOCK] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=2844 DPT=3306 SYN 
+2026-12-16T19:09:35.439594+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22867 DPT=3306 SYN 
+2026-12-16T19:09:35.439623+07:00 PrivateSession-KKS kernel: [UFW BLOCK] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22867 DPT=3306 SYN 
+2026-12-16T19:09:35.443021+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22868 DPT=110 SYN 
+2026-12-16T19:09:35.443054+07:00 PrivateSession-KKS kernel: [UFW BLOCK] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22868 DPT=110 SYN 
+2026-12-16T19:09:35.443056+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22869 DPT=53 SYN 
+2026-12-16T19:09:35.443059+07:00 PrivateSession-KKS kernel: [UFW BLOCK] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22869 DPT=53 SYN 
+2026-12-16T19:09:35.941675+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22870 DPT=80 SYN 
+2026-12-16T19:09:35.941703+07:00 PrivateSession-KKS kernel: [UFW BLOCK] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22870 DPT=80 SYN 
+2026-12-16T19:09:35.941704+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22871 DPT=587 SYN 
+2026-12-16T19:09:35.941706+07:00 PrivateSession-KKS kernel: [UFW BLOCK] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22871 DPT=587 SYN 
+2026-12-16T19:09:35.943780+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22873 DPT=113 SYN 
+2026-12-16T19:09:35.943811+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22874 DPT=135 SYN 
+2026-12-16T19:09:35.947570+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22875 DPT=1723 SYN 
+2026-12-16T19:09:36.042547+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22876 DPT=587 SYN 
+2026-12-16T19:09:36.043304+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22877 DPT=80 SYN 
+2026-12-16T19:09:36.043314+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22878 DPT=135 SYN 
+2026-12-16T19:09:36.043317+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22879 DPT=113 SYN 
+2026-12-16T19:09:36.045077+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22880 DPT=1723 SYN 
+2026-12-16T19:09:36.144828+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22881 DPT=995 SYN 
+2026-12-16T19:09:36.144916+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22882 DPT=199 SYN 
+2026-12-16T19:09:36.144956+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22883 DPT=5900 SYN 
+2026-12-16T19:09:36.144959+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22884 DPT=993 SYN 
+2026-12-16T19:09:36.147307+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22885 DPT=143 SYN 
+2026-12-16T19:09:36.247059+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22886 DPT=993 SYN 
+2026-12-16T19:09:36.247984+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22887 DPT=5900 SYN 
+2026-12-16T19:09:36.247993+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22888 DPT=199 SYN 
+2026-12-16T19:09:36.247994+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22889 DPT=995 SYN 
+2026-12-16T19:09:36.247995+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22890 DPT=143 SYN 
+2026-12-16T19:09:36.352236+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22891 DPT=3389 SYN 
+2026-12-16T19:09:36.352598+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22892 DPT=1720 SYN 
+2026-12-16T19:09:36.352604+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22893 DPT=8888 SYN 
+2026-12-16T19:09:36.352607+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22894 DPT=1025 SYN 
+2026-12-16T19:09:36.352608+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22896 DPT=111 SYN 
+2026-12-16T19:09:36.448865+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22897 DPT=1720 SYN 
+2026-12-16T19:09:36.448901+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22898 DPT=3389 SYN 
+2026-12-16T19:09:36.448904+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22899 DPT=1025 SYN 
+2026-12-16T19:09:36.448905+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22900 DPT=8888 SYN 
+2026-12-16T19:09:36.451760+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22901 DPT=111 SYN 
+2026-12-16T19:09:36.553606+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=49403 DPT=23 SYN 
+2026-12-16T19:09:36.553637+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=49404 DPT=25 SYN 
+2026-12-16T19:09:36.553639+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=49405 DPT=21 SYN 
+2026-12-16T19:09:36.553640+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=49406 DPT=8080 SYN 
+2026-12-16T19:09:36.556786+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=49407 DPT=81 SYN 
+2026-12-16T19:09:36.649728+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=49671 DPT=23 SYN 
+2026-12-16T19:09:36.652887+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=49673 DPT=21 SYN 
+2026-12-16T19:09:36.652923+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=49675 DPT=25 SYN 
+2026-12-16T19:09:36.652925+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=49676 DPT=8080 SYN 
+2026-12-16T19:09:36.656154+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=49678 DPT=81 SYN 
+2026-12-16T19:09:36.750815+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=49684 DPT=465 SYN 
+2026-12-16T19:09:36.752779+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=49685 DPT=6001 SYN 
+2026-12-16T19:09:36.752804+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=49686 DPT=548 SYN 
+2026-12-16T19:09:36.851747+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=49687 DPT=465 SYN 
+2026-12-16T19:09:36.854670+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=49688 DPT=548 SYN 
+2026-12-16T19:09:36.854706+07:00 PrivateSession-KKS kernel: [PS PROBE] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=49689 DPT=6001 SYN 
+2026-12-16T19:10:47.929024+07:00 PrivateSession-KKS kernel: [UFW AUDIT] IN=enp0s8 OUT= SRC=192.168.56.1 DST=192.168.56.10 DF PROTO=TCP SPT=22701 DPT=443 SYN 
+
+## detector-syslog.log (ps-detect via syslog)
+2026-12-16T19:01:32.026180+07:00 PrivateSession-KKS ps-detect: {"time": "2026-12-16T19:01:32+07:00", "rule": "R2-api-authz-probing", "rule_version": 1, "severity": "medium", "key": "192.168.56.1", "co
+2026-12-16T19:02:34.033853+07:00 PrivateSession-KKS ps-detect: {"time": "2026-12-16T19:02:34+07:00", "rule": "R1-auth-bruteforce", "rule_version": 1, "severity": "high", "key": "192.168.56.1", "count"
+2026-12-16T19:07:11.062045+07:00 PrivateSession-KKS ps-detect: {"time": "2026-12-16T19:07:11+07:00", "rule": "R2-api-authz-probing", "rule_version": 2, "severity": "medium", "key": "192.168.56.1", "co
+2026-12-16T19:08:13.040260+07:00 PrivateSession-KKS ps-detect: {"time": "2026-12-16T19:08:13+07:00", "rule": "R2-api-authz-probing", "rule_version": 2, "severity": "medium", "key": "192.168.56.1", "co
+2026-12-16T19:09:46.047002+07:00 PrivateSession-KKS ps-detect: {"time": "2026-12-16T19:09:46+07:00", "rule": "R3-port-scan", "rule_version": 2, "severity": "high", "key": "192.168.56.1", "count": 8, "
+2026-12-16T19:11:19.044860+07:00 PrivateSession-KKS ps-detect: {"time": "2026-12-16T19:11:19+07:00", "rule": "R1-auth-bruteforce", "rule_version": 1, "severity": "high", "key": "192.168.56.1", "count"
+
+## app.log (privatesession journal via rsyslog), last 5
+2026-12-16T18:59:28.762349+07:00 PrivateSession-KKS privatesession[1609]: ▲ Next.js 16.4.5
+2026-12-16T18:59:28.762649+07:00 PrivateSession-KKS privatesession[1609]: - Local:         http://127.0.0.1:3000
+2026-12-16T18:59:28.762689+07:00 PrivateSession-KKS privatesession[1609]: - Network:       http://127.0.0.1:3000
+2026-12-16T18:59:28.763950+07:00 PrivateSession-KKS privatesession[1609]: ✓ Ready in 795ms
+2026-12-16T18:59:29.183039+07:00 PrivateSession-KKS privatesession[1609]: ✓ Running next.config.ts took 418ms
+
+## sshd.log, last 5
+2026-12-16T19:12:03.022485+07:00 PrivateSession-KKS sshd[3285]: Accepted key ED25519 SHA256:<ssh-key-fingerprint-redacted> found at /home/vboxuser/.ssh/authorized_keys:1
+2026-12-16T19:12:03.035854+07:00 PrivateSession-KKS sshd[3285]: Accepted publickey for vboxuser from 10.0.2.2 port 24748 ssh2: ED25519 SHA256:<ssh-key-fingerprint-redacted>
+2026-12-16T19:12:03.043124+07:00 PrivateSession-KKS sshd[3285]: pam_unix(sshd:session): session opened for user vboxuser(uid=1000) by vboxuser(uid=0)
+2026-12-16T19:12:03.330035+07:00 PrivateSession-KKS sshd[3285]: User child is on pid 3333
+2026-12-16T19:12:03.345919+07:00 PrivateSession-KKS sshd[3333]: Starting session: command for vboxuser from 10.0.2.2 port 24748 id 0
+
+## ps-detect.timer
+NEXT                        LEFT LAST                         PASSED UNIT            ACTIVATES
+Wed 2026-12-16 19:12:19 WIB  16s Wed 2026-12-16 19:11:49 WIB 13s ago ps-detect.timer ps-detect.service
+
+# Redaction note (2026-12-16 23:10 WIB): the SSH client key fingerprint in the two sshd "Accepted" lines above was replaced with <ssh-key-fingerprint-redacted>. It is not a secret, but secret scanners flag it. No other content was changed and line numbers are unchanged.
