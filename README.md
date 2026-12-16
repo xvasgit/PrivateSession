@@ -12,25 +12,40 @@ PrivateSession keeps after-meeting transcripts and manual review notes together.
 - **Agenda Templates (`/katalog/`):** a public, synthetic catalogue of meeting agenda templates. It is the only data in the shared Cache Components cache (`"use cache"`, `cacheLife("hours")`, tag `agenda-templates`). Administrators change templates through `/api/v1/templates/`, which marks the cache stale with `revalidateTag`. The page also shows the current temperature near campus from Open-Meteo (`GET /api/v1/cuaca/`); only fixed campus coordinates are sent, and a provider failure shows a partial-state notice instead of breaking the page.
 - **Accounts:** persistent email/password login, mandatory initial-password replacement, display-name/password management, and a private library per owner. Administrators create and activate/deactivate members without access to their private meeting content. Use synthetic information in this lab.
 
-This revision replaces the practicum/demo interfaces with a persistent meeting workflow. It does not complete all Tugas 2 requirements or establish production readiness.
+See [docs/arsitektur.md](docs/arsitektur.md) for the application architecture (Next.js App Router, Cache Components, DAL, Prisma/PostgreSQL, Web Crypto, and REST API `/api/v1/`).
+
+This revision implements the Tugas 3 (`v0.3`) web application milestone (RESTful API, Open-Meteo external service, Cache Components, authentication, role/ownership authorization, HTTP security headers, and automated Vitest verification), the Kriptografi Tugas 3 features (Ed25519-signed reviews and per-meeting KEK → DEK encryption with key rotation), and the KKS Tugas 3 lab evidence in [`security/`](security/README.md). Production hardening and structured application-level security logging remain tracked in [docs/keamanan.md#limitations-and-residual-risk](docs/keamanan.md#limitations-and-residual-risk).
+
+## External service integration
+
+PrivateSession integrates the keyless **Open-Meteo Forecast API** (`GET /api/v1/cuaca/` and `/katalog/`) through [`lib/eksternal/cuaca.ts`](lib/eksternal/cuaca.ts) (`server-only`):
+
+- **Configuration:** reads `CUACA_API_URL` (defaulting to Open-Meteo; set to a `.invalid` host in `.env.test` so automated tests never call the live internet). Only fixed campus coordinates (`-6.23, 106.78`) are sent; no user or meeting data leaves the server.
+- **Timeout and validation:** enforces `AbortSignal.timeout(3000)`, verifies `res.ok`, and validates the payload with Zod `safeParse`.
+- **Error and UI states:** returns `200` with `Cache-Control: no-store` on success, or `503 Service Unavailable` RFC 9457 Problem Details (`application/problem+json`) when the provider fails. On `/katalog/`, the weather card streams inside a `<Suspense>` boundary and renders a partial-state notice on failure without blocking the cached agenda templates.
 
 ## Run locally
 
-Use Node.js 24. From the outer agent workspace, enter `meeting-companion/`; from a standalone clone, use the clone root. For a new clone, copy `.env.example` to ignored `.env.local` and fill values privately. For an existing installation, preserve `.env.local` and add only missing settings; never overwrite its original encryption key:
+Use Node.js 24. From the outer agent workspace, enter `meeting-companion/`; from a standalone clone, use the clone root. Configuration variable names are listed in [`.env.example`](.env.example) and documented in [`docs/keamanan.md#configuration`](docs/keamanan.md#configuration). For a new clone, copy `.env.example` to ignored `.env.local` and fill values privately. For an existing installation, preserve `.env.local` and add only missing settings; never overwrite its original encryption key:
 
 - `DATABASE_URL`: owned local PostgreSQL development database, currently `privatesession_dev`.
 - `SHADOW_DATABASE_URL`: a separate disposable migration database, currently `privatesession_shadow`; never point it at application data.
-- `DATA_ENCRYPTION_KEY`: the original Base64-encoded 32-byte CSPRNG key. Do not change or regenerate an existing key: prior ciphertext depends on it. Keep a protected recovery copy outside Git.
+- `DATA_KEKS`, `DATA_KEK_ACTIVE`: the key-encryption key ring that wraps each meeting's own data key. Generate them with `npm run keys -- kek:new .env.local`; never type or copy key values by hand. Meeting creation answers `503` until they are set. Keep a protected recovery copy outside Git: losing the KEKs makes every meeting unreadable.
+- `REVIEW_SIGNING_KEY`, `REVIEW_SIGNING_KEY_ID`: the Ed25519 private key that signs saved reviews. Generate it with `npm run keys -- sign:new .env.local`, which also adds the public key to `lib/crypto/review-keys.json` (commit that file). Saving a review fails closed until both are set.
+- `DATA_ENCRYPTION_KEY`: only for installations created before `v0.3`. It is the original static Base64-encoded 32-byte key and is needed only until `npm run keys -- migrate` reports `legacy meetings: 0`. Do not change or regenerate it before then: prior ciphertext depends on it. New installations leave it empty.
 - `BETTER_AUTH_SECRET`: a separate persistent CSPRNG secret (at least 32 characters); never reuse the content-encryption key. Generate locally with `node -e "console.log(require('node:crypto').randomBytes(48).toString('base64'))"` and put the output only in ignored local configuration.
 - `BETTER_AUTH_URL`: exact application origin, such as `http://localhost:3000`; use the same hostname throughout the session.
 - `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD`, `LEGACY_MEMBER_PASSWORD`: initial synthetic account credentials. Passwords need 12–128 characters. Supply them privately, run bootstrap once, then remove these three bootstrap values after storing credentials securely. They are not runtime authentication configuration.
+- `CUACA_API_URL` (and optional `CUACA_API_KEY` placeholder): external Open-Meteo endpoint URL for `/api/v1/cuaca/` and `/katalog/`; point `.env.test` at a `.invalid` host.
 
-For a new installation, provision the two local databases and one persistent random key before seeding. Do not use real credentials or meeting information in tests. Public informational pages and metadata validation do not require database configuration.
+For a new installation, provision the two local databases and generate the keys with the `keys` commands below before seeding. An existing pre-`v0.3` installation keeps its `DATA_ENCRYPTION_KEY`, adds the keys the same way, and then runs `npm run keys -- migrate` once. Do not use real credentials or meeting information in tests. Public informational pages and metadata validation do not require database configuration.
 
 ```powershell
 npm ci
 npm run db:generate
 npx prisma migrate deploy
+npm run keys -- kek:new .env.local
+npm run keys -- sign:new .env.local
 npm run auth:bootstrap
 npm run db:seed
 npm run db:status
@@ -59,9 +74,10 @@ Manual forms send text to the same-origin server for validation and storage. `Me
 
 - Transcript AAD is `meeting-session:v1:transcript-segment:v1:<sessionId>:<sequence>`; existing records remain compatible.
 - Review AAD is `meeting-session:v1:meeting-review:v1:<meetingId>`. Its encrypted JSON contains `version: 1`, `summary`, `insights`, and `followUps`; each field permits at most 10,000 characters.
-- Both flows import the existing key as non-exportable. No key is generated automatically. Purpose-specific key derivation/rotation remains future work.
+- Since `v0.3` each meeting has its own AES-256 data key (DEK), wrapped with AES-256-GCM under a versioned key-encryption key (KEK) and stored next to the meeting. The KEK can be rotated without re-encrypting transcripts, and one meeting's key can be replaced after a suspected leak (`npm run keys -- rotate-kek`, `rotate-dek <id>`; see [docs/kriptografi/tugas-3.md](docs/kriptografi/tugas-3.md)). All keys are imported as non-exportable.
 - Invalid keys, ciphertext, tags, IVs, identities, or review payloads fail closed. An unreadable saved review cannot be edited/cleared silently. Atomic review writes authenticate existing content before replacement.
-- The server decrypts text for display: this is encryption at rest, not end-to-end encryption. It does not prove authorship/consent or prevent replay of older valid ciphertext at the same identity. Backups can retain deleted records.
+- Saved reviews carry an Ed25519 signature from the server, re-checked on every read and verifiable offline against the public key registry. This proves the review is unchanged since PrivateSession saved it; it does not prove which person wrote it.
+- The server decrypts text for display: this is encryption at rest, not end-to-end encryption. It does not prove consent or prevent replay of older valid ciphertext at the same identity. Backups can retain deleted records.
 
 Authentication uses Better Auth 1.7.18 and persistent PostgreSQL sessions. Its session cookie is HttpOnly, SameSite=Lax, Path=/, Secure in production, with an eight-hour absolute lifetime and no cookie cache or automatic extension. Old demo cookies are rejected. Logout revokes the current session; password changes and deactivation revoke all sessions. Reactivation requires fresh sign-in. Passwords use independently salted scrypt (N=16384, r=16, p=1, 64-byte derived hash, 16-byte random salt); the library applies NFKC normalization. Password hashes and bearer session tokens are sensitive authentication records and must never appear in screenshots, logs, or Git.
 
@@ -100,13 +116,35 @@ Remove-Item Env:PLAYWRIGHT_DATABASE
 Remove-Item Env:PLAYWRIGHT_PORT
 ```
 
-Use a free port; tests never reuse an occupied server. Database tests create uniquely identified synthetic records and clean up only their own fixtures. Run `node scripts/test-meeting-restart.mjs` after building to verify persistence across a restart using its own loopback server and synthetic fixture; it verifies the session and saved text survive restart, then checks that logout/replay remains rejected after another restart and cleans up. See [actual results and limitations](EVALUASI.md). The previously recorded framework vulnerability remains unresolved; no upgrade or deployment claim is included here.
+Use a free port; tests never reuse an occupied server. Database tests create uniquely identified synthetic records and clean up only their own fixtures. Run `node scripts/test-meeting-restart.mjs` after building to verify persistence across a restart using its own loopback server and synthetic fixture; it verifies the session and saved text survive restart, then checks that logout/replay remains rejected after another restart and cleans up. See [actual results and limitations](EVALUASI.md). The earlier Next.js 16.4.0 framework vulnerability was resolved by upgrading to Next.js `16.4.5` (`npm audit` on 2026-12-16 reports 0 advisories for `next`); remaining transitive dependency advisories and deployment limitations are tracked in [docs/keamanan.md#limitations-and-residual-risk](docs/keamanan.md#limitations-and-residual-risk).
 
 Run `npm run test:access` for the paired access-control matrix. It uses the owned, separately created `privatesession_auth_rehearsal` database (same local role/connection, separate database name) with current migrations. The user initially creates it in pgAdmin; tests never reset a database. It creates and removes only its own synthetic accounts/meetings. For manual account/cookie evidence, follow [the access test document](security/access-tests.md).
 
 ### Module 9 API test database
 
 `npm run test:db` refuses to run unless `.env.test` names a database ending in `_test`; it empties that database before each test. Create it once (for example `createdb -U postgres privatesession_test`), then create the ignored `.env.test` with `DATABASE_URL` for that database and `CUACA_API_URL=https://api.open-meteo.invalid/v1/forecast`, and run `npm run db:test:migrate`. A random test-only encryption key is generated when `DATA_ENCRYPTION_KEY` is absent. CI runs only `npm test`, which excludes `tests/api-db/`.
+
+## Tugas 3 (`v0.3`) evidence
+
+- [Security documentation, OWASP Top 10:2025, test report, and configuration](docs/keamanan.md): authentication, access matrix, OWASP Top 10:2025 risk/mitigation table, verified security test report, API endpoint test traceability, configuration, and residual risks.
+- [OpenAPI 3.1 contract](docs/api/openapi.yaml) and [rendered Redocly API reference](docs/api/index.html): all 14 `/api/v1/` operations, schemas, RFC 9457 Problem Details, and cookie security scheme.
+- Verification commands: `npm run check` (ESLint, TypeScript, 238 unit tests, Prettier), `npm run test:db` (76 PostgreSQL integration, unauthorized-access and Kripto tests against `.env.test`), `npm run test:run` (both suites), `npm run test:e2e`, and `npx @redocly/cli lint docs/api/openapi.yaml --config redocly.yaml`.
+
+### Kripto Tugas 3 (`v0.3`)
+
+- **Design, key-roles table, lifecycle, and scenario evidence:** [docs/kriptografi/tugas-3.md](docs/kriptografi/tugas-3.md) (Part A Ed25519 review signatures + Part B KEK → DEK envelope encryption) and [KEPUTUSAN.md](KEPUTUSAN.md) (`ADR-009`, `ADR-010`).
+- **Public key registry:** [`lib/crypto/review-keys.json`](lib/crypto/review-keys.json) (served at `GET /api/v1/review-keys/`; active key `rsk-20261216-938127`, compare its `SHA256:` fingerprint out of band).
+- **Key setup and lifecycle CLI** (never prints secrets; restart the app after changing env keys):
+  ```powershell
+  npm run keys -- kek:new .env.local
+  npm run keys -- sign:new .env.local
+  npm run keys -- migrate
+  npm run keys -- status
+  ```
+- **Offline review verification** (requires no account, database, or secret; exits `0` only on `VERIFIED`):
+  ```powershell
+  npm run review:verify -- <meeting-N-signed-review.json>
+  ```
 
 ## Tugas 2 test evidence
 
@@ -117,8 +155,8 @@ These documents describe the current working revision. The final commit and `v0.
 
 ## Source and historical submissions
 
-`app/` holds routes/actions, `components/` shared UI, `lib/meetings/` validation/repositories, `lib/auth/` authentication and authorization, `lib/crypto/` encryption helpers, and `prisma/` schema/migrations/seed. `security/` retains the KKS baseline; access-control evidence is in [security/access-tests.md](security/access-tests.md); infrastructure hardening remains separate work.
+`app/` holds routes/actions, `components/` shared UI, `lib/meetings/` validation/repositories, `lib/auth/` authentication and authorization, `lib/crypto/` encryption helpers, and `prisma/` schema/migrations/seed. `security/` holds the KKS work: Tugas 1–2 baseline and hardening, access-control evidence in [security/access-tests.md](security/access-tests.md), and the Tugas 3 network, data, detection and incident-response evidence indexed in [security/README.md](security/README.md).
 
 The [Module 4](docs/praktikum/modul-04.md), [Module 5](docs/praktikum/modul-05.md), and [Module 6](docs/praktikum/modul-06.md) documents and student screenshots are historical submissions. Their demo routes and code references describe those revisions, not today's interface. Use Git history (`e170f42`, `5ca0b5f`, `a91cbc0`) when reproducing them. Submitted tags remain unchanged. Retained demo crypto helpers/fixtures are regression-only and are not imported by the current UI.
 
-See [requirements](docs/kebutuhan.md), [architecture](docs/arsitektur.md), [traceability](docs/keterlacakan.md), [decisions](KEPUTUSAN.md), and [AI log](AI_LOG.md). The user controls all Git publication and eventual `v0.2` / `sec-0.2` tagging.
+See [requirements](docs/kebutuhan.md), [architecture](docs/arsitektur.md), [traceability](docs/keterlacakan.md), [decisions](KEPUTUSAN.md), and [AI log](AI_LOG.md). The user controls all Git publication and the `v0.3` / `sec-0.3` tagging.

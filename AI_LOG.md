@@ -312,3 +312,117 @@
 - Adjustments / fixes: Updated two existing unit tests for the new DAL mock and owner-scoped update; asserted 422 for an injected `ownerId` (strict schema) instead of silent ignore; fixed `it.each` title formats; used trailing-slash auth URLs for curl; restored LF endings on `openapi.yaml`.
 - Verification: `npm run check` (lint, types, 201/201 unit tests, format); `npm run test:db` 65/65 on `privatesession_test`; regression with `cakupanMeeting` returning `{}` failed 13 IDOR tests, then the file was restored byte-identical and 37/37 passed; `npm run build` with `/api/v1/pengguna` dynamic; Redocly lint valid (1 pre-existing warning); curl on a port-3100 dev server against the test database (401/403/200, sign-up role injection 404, `update-user` 404, fake cookie, IDOR 404, neutral sign-in error, cookie attributes). Cookie jars and synthetic passwords were deleted; the server was stopped. The development database was not touched.
 - Human verification / remaining scope: Student reviews the diff and the document, optionally repeats the curl checks, and handles Git commit, push, PR and merge. Playwright E2E was not rerun for this change. No Git mutations were performed.
+
+
+### 2026-12-16 — PemWeb Tugas 3 (`v0.3`) Security Documentation & README Consolidation
+
+- Tool / Agent: Antigravity, Documentation Specialist & Knowledge Architect.
+- Purpose / prompt: Execute Brief 01 (`temp/tugas3-plan/brief-01-pemweb-keamanan.md`) to close PemWeb Tugas 3 rubric gaps B2, B3, B4, A4, and README without modifying application code or tests or running Git write operations.
+- Output used: Appended five sections to `docs/keamanan.md` (`OWASP Top 10:2025 risks and mitigations` covering 8 categories, `Security test report` with real 2026-12-16 test runs and totals, `API endpoint test traceability` across all 12 OpenAPI operations, `Configuration` listing `.env.example` variable names only plus cookie/session/rate-limit settings from `lib/auth/core.ts`, and `Limitations and residual risk`); updated `README.md` with architecture, Open-Meteo integration, configuration links, `Tugas 3 (v0.3) evidence`, and an updated dependency status note replacing the stale Next.js 16.4.0 vulnerability claim.
+- Verification: Ran `npm run test:db -- --reporter=verbose tests/api-db/akses-tidak-sah.test.ts tests/api-db/aksi-langsung.test.ts` (`37/37` passed, exit 0), `npm test -- --reporter=verbose tests/otorisasi.test.ts` (`21/21` passed, exit 0), `npm audit --omit=dev` (6 vulnerabilities, 0 on `next@16.4.5`), `npm audit` (18 vulnerabilities, 0 on `next@16.4.5`), `npx prettier --write docs/keamanan.md README.md` (exit 0), `npm run check` (lint, types, `201/201` unit tests, format, exit 0), and `npx @redocly/cli lint docs/api/openapi.yaml --config redocly.yaml` (exit 0, 1 pre-existing warning).
+- Human verification / remaining scope: Student reviews `docs/keamanan.md` and `README.md`, verifies accuracy against oral-defense expectations, and handles Git commit, push, and `v0.3` tag. No secrets were read or written; no application code or Git state was modified.
+
+
+### 2026-12-16 — KKS Tugas 3 Part A Baseline Secrets Audit & Port Exposure Findings
+
+- Tool / Agent: Antigravity, Documentation Specialist & Knowledge Architect.
+- Purpose / prompt: Execute Brief 02 (`temp/tugas3-plan/brief-02-kks-secrets-scan.md`) to collect read-only "before" evidence for KKS Tugas 3 Part A (owned lab scope, full-history redacted Gitleaks audit, baseline port listener evidence, and findings register) without modifying host settings, services, firewall rules, or Git history.
+- Output used: Created `security/network-scope.md` (single-host targets only, WIB timestamp `2026-12-16 15:05:00 +07:00`), `security/gitleaks.json` and `security/gitleaks-summary.txt` (from user-level `gitleaks v8.30.1` full-history `--redact` scan of `22` commits), `security/scan-before.txt` (`BLOCKED: nmap` note + PowerShell `Get-NetTCPConnection`/`Get-Process` listener capture confirming PostgreSQL PID `9096` bound to `0.0.0.0:5432` and `[::]:5432` and Windows `System` PID `4` on `[::]:80`), and `security/network-data-findings.md` (findings `F-01`–`F-04` mapped to `R-03`/`R-11` plus the VirtualBox VM vs. Windows host deployment target question).
+- Verification: Verified `network-scope.md` was recorded before scan timestamps; inspected `security/gitleaks.json` to confirm `"Secret": "REDACTED"` and `"Match": "password\":\"REDACTED\""` with zero unredacted values; classified the single `generic-api-key` match (`docs/praktikum/modul-10.md:367`, commit `a84b601`) as a synthetic documentation false positive without modifying Git history; verified no untracked `.env*` files were scanned or read.
+- Human verification / remaining scope: User decides deployment target (VirtualBox VM `PrivateSession-KKS` vs. Windows laptop), installs Nmap (`winget install Insecure.Nmap`) if active Windows scanning is needed, decides `.gitleaks.toml` allowlist vs. history rewrite for the false positive, approves Brief 03 firewall/PostgreSQL fixes, and handles Git operations.
+
+
+### 2026-12-16 — KKS Tugas 3 Part A Clean Gitleaks, CI Secrets Scan & Data Classification
+
+- Tool / Agent: Antigravity, Documentation Specialist & Knowledge Architect.
+- Purpose / prompt: Execute Brief 03 (`temp/tugas3-plan/brief-03-kks-secrets-classification.md`) following the user's decision to resolve F-03 via `.gitleaksignore` (no history rewrite), add a CI `secrets-scan` job, and author `security/secrets.md` and `security/data-classification.md` without touching PostgreSQL, firewall, VM, or Git history.
+- Output used: Archived baseline outputs to `security/gitleaks-before.json` and `security/gitleaks-before-summary.txt`; created `.gitleaksignore` (1 fingerprint + justification comment); generated clean after-run `security/gitleaks.json` (`[]`) and `security/gitleaks-summary.txt`; added `secrets-scan` job (`fetch-depth: 0`, `gitleaks/gitleaks-action@v2`) to `.github/workflows/ci.yml` without modifying `verify`; wrote `security/secrets.md` and `security/data-classification.md` verified against `.gitignore`, `.env.example`, `prisma/schema.prisma`, 8 `"server-only"` modules, and 0 `NEXT_PUBLIC_` matches.
+- Verification: `gitleaks git --redact` (`v8.30.1`) exited `0` (`22` commits, `no leaks found`, `[]`); `npx prettier --check .github/workflows/ci.yml` exited `0`; `npm run check` passed ESLint, `tsc --noEmit`, `201/201` Vitest tests, and Prettier `format:check` (exit `0`). CI workflow execution itself cannot run locally and will run on GitHub Actions upon user push.
+- Human verification / remaining scope: Student reviews new security docs and `.gitleaksignore`, enables GitHub Secret Scanning and Push Protection in repository settings, runs local admin fix script (`03a`) and Nmap install (`03b`), and handles Git commit/push/tag.
+
+
+### 2026-12-16 — KKS Tugas 3 Part A Firewall, Backup/Restore, and Before/After Risk Analysis Docs
+
+- Tool / Agent: Antigravity, Documentation Specialist & Knowledge Architect.
+- Purpose / prompt: Execute Brief 05 (`temp/tugas3-plan/brief-05-kks-parta-docs.md`) to synthesize planner-captured Part A VM and laptop evidence (`security/*.txt`) into `security/firewall-rules.md`, `security/backup-restore.md`, the C4 before/after risk analysis in `security/network-data-findings.md`, and the `security/README.md` evidence index without touching the VM, system settings, or Git.
+- Output used: Created `security/firewall-rules.md` (topology diagram, verbatim UFW ruleset, laptop F-01 controls, defense-in-depth `3.6 OK` systemd sandbox, port-scan table with honest `--top-ports 1000` + `-sV` + `ss -tlnp` coverage note, TLS 1.2/1.3 & self-signed cert details); created `security/backup-restore.md` (GPG AES-256 backup chain, 3-2-1 status with Copy 3 pending user action, `1.38 s` restore drill and row-count integrity, RTO/RPO, key escrow risk); updated `security/network-data-findings.md` with `Status (2026-12-16)` for `F-01`–`F-04` and the Slide 22 C4 before/after risk analysis; appended the Part A index to `security/README.md`.
+- Verification: `npx prettier --write` on the four Markdown files (exit `0`), secret-pattern grep confirmed zero secret values (only match was the public 64-hex backup SHA-256 checksum), and `npm run check` passed ESLint, `tsc --noEmit`, `201/201` Vitest tests, and Prettier `format:check` (exit `0`).
+- Human verification / remaining scope: Student reviews all Part A documents for oral defense, completes Copy 3 offline backup, rotates VM account credential, enables GitHub Push Protection, and handles Git publication and `sec-0.3` tagging once Part B completes.
+
+
+### 2026-12-16 — KKS Tugas 3 Part A Risk-ID Corrections (`T-18`–`T-20` / `R-18`–`R-20` Addendum)
+
+- Tool / Agent: Antigravity, Documentation Specialist & Knowledge Architect.
+- Purpose / prompt: Execute Brief 05b (`temp/tugas3-plan/brief-05b-risk-id-corrections.md`) after planner review identified misattributed risk IDs in the Part A before/after analysis (`R-16`/`R-07` for transport, `R-06` for logging, `R-15` for `F-01`).
+- Output used: Appended `## 2026-12-16 addendum — Tugas 3 Part A network, transport, detection and recovery threats` to `security/threat-model.md` (`T-18`–`T-20`) and `security/risk-register.md` (`R-18`–`R-20`, preserving all existing historical rows byte-identical); corrected risk-ID mappings in `security/network-data-findings.md` and `security/README.md` (`R-18` for TLS transport, `R-19` for logging/detection as `Remaining (Part B)`, `R-20` for backup recoverability with `R-13` secondary for backup confidentiality, `F-01` scoped strictly to `R-03`/`R-13`, and VM credential rotation moved to `Risks reduced` with no credential detail).
+- Verification: `git diff --stat security/threat-model.md security/risk-register.md` confirmed `2 files changed, 20 insertions(+)` with zero edits to historical rows; `Select-String` across `security/*.md` verified zero remaining misattributed Part A references; Prettier and `npm run check` (`201/201` unit tests, ESLint, `tsc`, Prettier `format:check`) exited `0`.
+- Human verification / remaining scope: Student reviews the new `R-18`–`R-20` addendum and updated before/after matrix; no system, VM, or Git-write operations performed.
+
+
+### 2026-12-16 — KKS Tugas 3 Part B Detection, Alert Analysis, Playbooks, BCP & Simulation Report
+
+- Tool / Agent: Antigravity, Documentation Specialist & Knowledge Architect.
+- Purpose / prompt: Execute Brief 07 (`temp/tugas3-plan/brief-07-kks-partb-docs.md`) to synthesize planner-captured Part B VM telemetry, rule tuning, and live incident simulation transcripts (`security/detection/`) into complete Part B documentation without touching the VM, running scripts, or mutating Git.
+- Output used: Created `security/detection/README.md`, `security/detection/alerts-analysis.md` (C4 TP/FP/FN table across all 9 alerts/missed detections + tuning + blind spots + confusion matrix), `security/playbooks/pb-01-credential-bruteforce.md`, `security/playbooks/pb-02-data-destruction-restore.md`, `security/playbooks/pb-03-port-scan.md`, `security/bcp.md`, and `security/tabletop-report.md` (C5 executed incident simulation report with `TTD 32 s`, containment `5 s`, `RTO 19 s/45 s`, `RPO 73 s / 1 row`, honest gap analysis, and `IMP-01`–`IMP-06`); appended Part B residual status for `R-19` (`2×4 = 8 High`) to `security/risk-register.md` without altering existing rows; updated `docs/keamanan.md` OWASP A09 status from `planned` to `partial`; appended the Part B evidence index to `security/README.md`.
+- Verification: `npx prettier --write` on all new/updated `.md` files (exit `0`), `git diff --stat security/risk-register.md` confirmed `15 insertions(+)` with zero edits to historical rows, secret-pattern grep found zero secret values, and `npm run check` passed ESLint, `tsc --noEmit`, `201/201` Vitest tests, and Prettier `format:check` (exit `0`).
+- Human verification / remaining scope: Student reviews all Part B documents for the live demo (re-triggering S1–S3 via `simulate-guessing.sh`), executes `IMP-01`–`IMP-06` per schedule, and handles Git commit/push/tagging.
+
+### 2026-12-16 — Tugas 3 planner work: KKS lab VM, detection stack, incident simulation, PemWeb security headers
+
+- Tool / Agent: Claude Code (Claude Opus 5.5), planner and engineer; agy executed the documentation briefs logged above.
+- Purpose / prompt: Plan Tugas 3 for PemWeb, KKS and Kripto; do the work that needs sudo or code myself; verify every agy brief against the real diff and evidence.
+- Output used:
+  - KKS Part A on the `PrivateSession-KKS` VM over SSH: host-only network `192.168.56.10/24`, NTP, PostgreSQL 16 on loopback, app `03939d3` as a sandboxed systemd service, nginx with TLS 1.2/1.3, UFW segmentation, encrypted backup timer, timed restore drill, and before/after nmap/TLS evidence in `security/*.txt`.
+  - Laptop F-01 fix script for the user to run elevated.
+  - KKS Part B: an rsyslog central store, the `ps-detect` detector with rules R1–R3 and tuning to v2 (`security/detection/`), `simulate-guessing.sh`, and an executed incident simulation (`incident-sim.sh`, transcript with a correction block for my own harness bug).
+  - PemWeb security headers: `securityHeaders()` in `next.config.ts`, a no-nonce CSP per the installed Next.js CSP guide (nonces are incompatible with Partial Prerendering), `tests/security-headers.test.ts` and `tests/e2e/security-headers.spec.ts`, plus the `docs/keamanan.md` A02 row, configuration section and residual rows.
+- Verification:
+  - `npm run check` (209/209); `npm run build`; public E2E 36 passed and 0 failed on port 3900. Windows reserves TCP 2999–3098 and 3199–3298 on this host, so port 3000 is not available.
+  - `test:db` passes, but slowly.
+  - A database-backed E2E run against `_test` failed because the spec requires `privatesession_dev`. Against `privatesession_dev` (pg_dump backup taken first) it failed with Prisma timeouts. I removed exactly the 11 fixture users and 8 meetings that run left behind, checked against the pre-run backup.
+  - Root cause still open: every PostgreSQL round-trip on :5432 takes ~250 ms, against ~0.3 ms on another loopback port. The suspect is the KKS inbound-block firewall rule; it needs an elevated check.
+- Human verification / remaining scope: The user runs the elevated firewall check. The user also rotates the VM password shared in chat, makes the offline backup copy 3, and handles all Git work.
+
+
+### 2026-12-16 — Kriptografi Tugas 3 Documentation (`ADR-009`/`ADR-010`, `docs/kriptografi/tugas-3.md`, `docs/keamanan.md`, `README.md`)
+
+- Tool / Agent: Antigravity, Documentation Specialist & Knowledge Architect.
+- Purpose / prompt: Execute Brief 08 (`temp/tugas3-plan/brief-08-kripto-docs.md`) to document Kriptografi Tugas 3 Part A (Ed25519-signed meeting reviews) and Part B (KEK → DEK per-meeting envelope encryption, rotation, and revocation) against the R3 rubric, real codebase (`file:line`), live unit runs, and planner DB test evidence (`temp/tugas3-plan/reports/kripto-testdb-evidence.txt`), without modifying code, tests, schema, env files, `lib/crypto/review-keys.json`, or Git.
+- Output used: Appended `ADR-009` and `ADR-010` to `KEPUTUSAN.md` (explicit criteria comparison tables, consequences, review triggers, test evidence; `ADR-001`–`ADR-008` preserved); created `docs/kriptografi/tugas-3.md` (problem/users/threats, code-cited mechanisms, 6-row key-roles table, Part A & Part B Mermaid data-flow diagrams, public-key authenticity and empty-registry note, key lifecycle + 3 compromise runbooks with exact `npm run keys` commands, A3 & B4 scenario tables, before/after benefit proof, assumptions/security boundaries/limitations including the Windows PostgreSQL latency note); updated named rows in `docs/keamanan.md` (A04, env table, residual single-static-key row) and added `### Kripto Tugas 3 (v0.3)` to `README.md`.
+- Verification: Ran `npm test -- --reporter=verbose tests/crypto/review-signature.test.ts` (`12/12` passed) and `tests/crypto/envelope.test.ts` (`16/16` passed); verified `npx prettier --write` on the four changed `.md` files (exit `0`), zero-secret grep (`0` secret values), and `npm run check` (`19/19` files, `237/237` tests, ESLint, `tsc --noEmit`, Prettier `format:check`, exit `0`).
+- Human verification / remaining scope: Student generates real local keys with `npm run keys -- kek:new .env.local` and `sign:new .env.local`, commits updated `lib/crypto/review-keys.json`, runs `migrate` and `status`, reviews `docs/kriptografi/tugas-3.md` and `KEPUTUSAN.md` for the ±3-minute demo, and handles Git commit/push/`v0.3` tagging.
+
+### 2026-12-16 — Kripto Tugas 3 implementation and review of brief 08 (Claude Code, planner/engineer)
+
+- Tool / Agent: Claude Code (Claude Opus 5.5). Documentation was written by agy (brief 08) and reviewed by the planner against the code and tests.
+- Purpose / prompt: Implement Kripto Tugas 3. The user chose Part A = Ed25519-signed reviews and Part B = per-meeting KEK→DEK envelope encryption.
+- Output used:
+  - Libraries: `lib/crypto/envelope.ts`, `meeting-cipher.ts`, `review-signature.ts`, the `review-signing.server.ts` and `meeting-crypto.server.ts` server modules, and `lib/meetings/key-rotation.ts`.
+  - App integration: the repository and Server Action, API routes and the detail page.
+  - New endpoints: `/meetings/{id}/review/signed/` and `/review-keys/`.
+  - CLIs: `scripts/keys.ts` and `scripts/verify-review.ts`.
+  - An additive migration (dev DB backed up first: `local-backups/before-kripto-envelope-*.dump`) and OpenAPI 0.6.0.
+- Verification:
+  - `npm run check`: 238/238. `npm run build` passes. Public E2E: 36 passed.
+  - DB suites 76/76: 5 `aksi-langsung` tests hit setup timeouts from the workstation's PostgreSQL stalls in the combined run, then passed 10/10 in isolation.
+  - After a review fix: 53/53 across `kripto`, `meetings` and `akses`.
+  - Evidence: `temp/tugas3-plan/reports/kripto-testdb-evidence.txt`.
+- Review finding fixed: brief 08 noted that `POST /api/v1/meetings/` created meetings without a DEK. It now wraps a DEK in the same transaction and returns 503 (creating nothing) when the KEK ring is missing. Covered by `I-B1b` and a unit test. `docs/kriptografi/tugas-3.md` was corrected to match.
+- Human verification / remaining scope:
+  - The user generates real keys (`npm run keys -- kek:new .env.local`, `sign:new .env.local`) and commits `lib/crypto/review-keys.json`.
+  - The planner then runs `keys -- migrate` on the dev DB.
+  - The student must be able to explain every module for the demo.
+
+### 2026-12-16 — Kripto key setup verification, dev data migration, offline backup copy (Claude Code)
+
+- After the user generated keys, the planner checked key presence by length and id only, and ran a sign/verify round trip against the committed registry.
+- Backed up the dev DB, then ran `npm run keys -- migrate` (6 meetings, 4 segments re-encrypted; 0 legacy left).
+- Verified with the KEK ring only (4/4 segments) and with `npm run db:verify`.
+- Copied the encrypted VM backup to the user's USB drive with matching SHA-256, and updated the KKS backup docs to mark 3-2-1 copy 3 as done.
+
+### 2026-12-16 — Pre-commit rubric review and documentation fixes for Tugas 3 (Claude Code)
+
+- Purpose: the user asked for a full review against the three Tugas 3 rubrics before committing, then approved applying the redaction and all documentation fixes.
+- Review: compared each rubric line with the working tree; ran `npm run check` (238/238) and gitleaks on the committed history (clean) and on all pending files (1 finding: an SSH key fingerprint in a log excerpt).
+- Changes: redacted the SSH client key fingerprint in `security/detection/evidence/central-log-excerpts.txt` (line numbers kept, note at the end of the file); updated stale text in `docs/keamanan.md` (revision header, Kripto test count, two new endpoints in the traceability table, result analysis, two residual-risk rows), `README.md` (key setup steps and env names, counts, signed reviews, `v0.3`/`sec-0.3`), `docs/kriptografi/tugas-3.md` (current registry key, operator setup evidence, counts, evidence file now inside the repo), `KEPUTUSAN.md` (`ADR-009`/`ADR-010` evidence), `security/data-classification.md` (sections 2–3 rewritten to the current state), `security/README.md`, `bcp.md`, `secrets.md`, `network-data-findings.md`, `network-scope.md`. Added `docs/kriptografi/bukti-pengujian.txt` (fresh verbose output: 28/28 unit, 12/12 database; local path replaced with `<repo>`).
+- Verification: gitleaks on pending files and on history both report no leaks after the redaction; grep finds no remaining "Brief NN"/"planner" wording in repository Markdown; raw evidence logs were left unchanged apart from the redaction.
