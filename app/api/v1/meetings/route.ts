@@ -13,6 +13,10 @@ import {
 } from "../../../../lib/api/problem";
 import { verifyActor } from "../../../../lib/auth/authorization";
 import {
+  KEYS_NOT_CONFIGURED,
+  newMeetingKey,
+} from "../../../../lib/crypto/transcript-encryption.server";
+import {
   meetingCreateApiSchema,
   meetingListQuerySchema,
 } from "../../../../lib/meetings/schema";
@@ -110,7 +114,7 @@ export async function POST(request: Request) {
   try {
     const created = await getPrisma().$transaction(async (tx) => {
       await verifyActor(tx, auth.actor);
-      return tx.meetingSession.create({
+      const row = await tx.meetingSession.create({
         data: {
           // The owner always comes from the session, never from the body.
           ownerId: auth.pengguna.id,
@@ -124,6 +128,13 @@ export async function POST(request: Request) {
           createdAt: true,
         },
       });
+      // Kripto Part B: same rule as the Server Action, every new meeting gets its
+      // own wrapped DEK in the same transaction (no key, no meeting).
+      await tx.meetingSession.update({
+        where: { id: row.id },
+        data: await newMeetingKey(row.id),
+      });
+      return row;
     });
 
     return Response.json(
@@ -152,6 +163,13 @@ export async function POST(request: Request) {
     if (isPrismaCode(error, "P2002")) {
       return problem(409, "Conflict", {
         detail: "Session code already exists in your library (case-sensitive).",
+        instance: COLLECTION_INSTANCE,
+      });
+    }
+    if (error instanceof Error && error.message === KEYS_NOT_CONFIGURED) {
+      console.error("POST /api/v1/meetings: meeting encryption keys missing.");
+      return problem(503, "Service Unavailable", {
+        detail: "Meeting encryption is not available. No meeting was created.",
         instance: COLLECTION_INSTANCE,
       });
     }

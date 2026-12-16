@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: PrivateSession REST API
-  version: 0.5.0
+  version: 0.6.0
   description: >-
     Core RESTful API (/api/v1) for MeetingSession and TranscriptSegment operations
     backed by PostgreSQL/Prisma, AES-256-GCM fail-closed decryption, Better Auth
@@ -90,6 +90,12 @@ paths:
           $ref: "#/components/responses/Problem"
         "500":
           $ref: "#/components/responses/Problem"
+        "503":
+          description: Meeting encryption keys are not configured; no meeting was created (Kripto Tugas 3)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /meetings/{id}/:
     parameters:
       - $ref: "#/components/parameters/MeetingId"
@@ -184,6 +190,41 @@ paths:
           $ref: "#/components/responses/Problem"
         "500":
           $ref: "#/components/responses/Problem"
+  /meetings/{id}/review/signed/:
+    parameters:
+      - $ref: "#/components/parameters/MeetingId"
+    get:
+      summary: Export the owner's review with its Ed25519 signature (Kripto Tugas 3)
+      description: >-
+        Owner-scoped download of the decrypted review plus its Ed25519
+        attestation, verifiable offline against `/review-keys/` (for example with
+        `npm run review:verify`). Only a review whose signature verifies right now
+        is exported; otherwise 409 (fail closed).
+      operationId: exportSignedReview
+      responses:
+        "200":
+          description: Signed review file
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+                example: attachment; filename="meeting-12-signed-review.json"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SignedReview"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        "500":
+          $ref: "#/components/responses/Problem"
   /cuaca/:
     get:
       summary: Current temperature near the Universitas Pertamina campus
@@ -210,6 +251,21 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+  /review-keys/:
+    get:
+      summary: Public Ed25519 review-signing key registry (Kripto Tugas 3)
+      description: >-
+        Public keys, SHA-256 fingerprints and status (active, retired, revoked)
+        used to verify signed reviews. Contains no secrets.
+      operationId: listReviewKeys
+      security: []
+      responses:
+        "200":
+          description: Key registry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewKeyRegistry"
   /templates/:
     get:
       summary: List shared agenda templates (public, served from the tagged cache)
@@ -558,6 +614,7 @@ components:
           required:
             - reviewStatus
             - review
+            - reviewSignature
           properties:
             reviewStatus:
               type: string
@@ -569,6 +626,133 @@ components:
               oneOf:
                 - $ref: "#/components/schemas/Review"
                 - type: "null"
+            reviewSignature:
+              description: >-
+                Ed25519 verification of the readable, non-empty review, re-checked on
+                every read; null when there is no readable review.
+              oneOf:
+                - $ref: "#/components/schemas/ReviewSignatureStatus"
+                - type: "null"
+    ReviewSignatureStatus:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - verified
+            - unsigned
+            - invalid
+            - unknown-key
+            - revoked-key
+        keyId:
+          type: string
+        signedAt:
+          type: string
+          format: date-time
+        fingerprint:
+          type: string
+          pattern: "^SHA256:[0-9a-f]{64}$"
+        keyStatus:
+          type: string
+          enum:
+            - active
+            - retired
+            - revoked
+    ReviewPayload:
+      type: object
+      description: The statement that is signed (domain-separated, fixed field order).
+      required: [v, purpose, meetingId, ownerId, reviewSha256, signedAt, keyId]
+      additionalProperties: false
+      properties:
+        v:
+          type: integer
+          const: 1
+        purpose:
+          type: string
+          const: privatesession.meeting-review
+        meetingId:
+          type: integer
+          minimum: 1
+        ownerId:
+          type: string
+        reviewSha256:
+          type: string
+          pattern: "^[0-9a-f]{64}$"
+        signedAt:
+          type: string
+          format: date-time
+        keyId:
+          type: string
+    SignedReview:
+      type: object
+      required: [format, review, attestation, verification]
+      properties:
+        format:
+          type: string
+          const: privatesession.signed-review.v1
+        review:
+          $ref: "#/components/schemas/Review"
+        attestation:
+          type: object
+          required: [payload, signature]
+          properties:
+            payload:
+              $ref: "#/components/schemas/ReviewPayload"
+            signature:
+              type: string
+              description: Ed25519 signature, base64url (64 bytes).
+              pattern: "^[A-Za-z0-9_-]{86}$"
+        verification:
+          type: object
+          properties:
+            algorithm:
+              type: string
+              const: Ed25519
+            keyId:
+              type: string
+            fingerprint:
+              type: string
+            registry:
+              type: string
+              const: /api/v1/review-keys/
+    ReviewKeyRegistry:
+      type: object
+      required: [version, keys]
+      properties:
+        version:
+          type: integer
+          const: 1
+        keys:
+          type: array
+          items:
+            type: object
+            required: [keyId, algorithm, publicKey, fingerprint, status, createdAt]
+            properties:
+              keyId:
+                type: string
+              algorithm:
+                type: string
+                const: Ed25519
+              publicKey:
+                type: string
+                description: Raw 32-byte public key, base64url.
+              fingerprint:
+                type: string
+                pattern: "^SHA256:[0-9a-f]{64}$"
+              status:
+                type: string
+                enum: [active, retired, revoked]
+              createdAt:
+                type: string
+                format: date-time
+              retiredAt:
+                type: string
+                format: date-time
+              revokedAt:
+                type: string
+                format: date-time
     MeetingList:
       type: object
       required:

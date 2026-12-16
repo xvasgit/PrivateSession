@@ -25,10 +25,8 @@ vi.mock("../../lib/prisma", () => ({ getPrisma: () => mocks.db }));
 vi.mock("../../lib/meetings/repository", () => ({
   mutateMeeting: mocks.mutate,
 }));
-vi.mock("../../lib/crypto/transcript-encryption.server", () => ({
-  sealTranscript: vi.fn(),
-  sealReview: vi.fn(),
-  openReview: vi.fn(),
+vi.mock("../../lib/crypto/meeting-crypto.server", () => ({
+  meetingCrypto: {},
 }));
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidate }));
 vi.mock("next/navigation", () => ({ redirect: mocks.redirect }));
@@ -215,9 +213,8 @@ describe("protected meeting actions", () => {
     expect(mocks.mutate).toHaveBeenCalledWith(
       mocks.db,
       { userId: "synthetic", sessionId: "session" },
-      expect.any(Function),
+      {}, // the (mocked) envelope meetingCrypto object, never the legacy seal function
       valid,
-      { seal: expect.any(Function), open: expect.any(Function) },
     );
     expect(mocks.mutate.mock.invocationCallOrder[0]).toBeLessThan(
       mocks.revalidate.mock.invocationCallOrder[0],

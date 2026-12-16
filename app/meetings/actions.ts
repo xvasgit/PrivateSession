@@ -5,11 +5,7 @@ import { redirect } from "next/navigation";
 import { ambilSesi } from "../../lib/dal";
 import { aktorDari, boleh, type Izin } from "../../lib/otorisasi";
 import { getPrisma } from "../../lib/prisma";
-import {
-  sealTranscript,
-  sealReview,
-  openReview,
-} from "../../lib/crypto/transcript-encryption.server";
+import { meetingCrypto } from "../../lib/crypto/meeting-crypto.server";
 import {
   commands,
   type MeetingCommand,
@@ -57,9 +53,8 @@ export async function saveMeetingCommand(
     destination = await mutateMeeting(
       getPrisma(),
       aktorDari(p),
-      sealTranscript,
+      meetingCrypto,
       parsed.data,
-      { seal: sealReview, open: openReview },
     );
   } catch (error) {
     const code =

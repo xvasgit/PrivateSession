@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "keys": [
+    {
+      "keyId": "rsk-20261216-938127",
+      "algorithm": "Ed25519",
+      "publicKey": "2_zcOW3gGmQ5dETRlhbrRwv233pz0oLMPVHnUMQbO-k",
+      "fingerprint": "SHA256:810abd378efe51a5529f6a5b28effa90234232ff4197c9d6ac0ae5a211ac18fb",
+      "status": "active",
+      "createdAt": "2026-12-16T15:08:38.133Z"
+    }
+  ]
+}

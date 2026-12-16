@@ -31,7 +31,9 @@
     "postinstall": "prisma generate",
     "check": "npm run lint && npm run typecheck && npm test && npm run format:check",
     "auth:bootstrap": "tsx scripts/bootstrap-accounts.ts",
-    "test:access": "tsx scripts/test-access.ts"
+    "test:access": "tsx scripts/test-access.ts",
+    "keys": "tsx scripts/keys.ts",
+    "review:verify": "tsx scripts/verify-review.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

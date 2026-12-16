@@ -1,0 +1,76 @@
+# Kriptografi Tugas 3: automated test output (captured 2026-12-16 23:06-23:08 WIB, Windows 11, Node.js 24)
+# Unit suites run in CI (npm test). The DB suite runs locally against the isolated privatesession_test database
+# (npm run test:db refuses any database not ending in _test). All keys are throwaway test keys; all data is synthetic.
+# The absolute checkout path in the RUN lines is replaced with <repo>.
+
+$ npm test -- --reporter=verbose tests/crypto/review-signature.test.ts tests/crypto/envelope.test.ts
+
+> private-session@0.0.0 test
+> vitest run --reporter=verbose tests/crypto/review-signature.test.ts tests/crypto/envelope.test.ts
+
+
+ RUN  v5.0.4 <repo>
+
+ ✓ tests/crypto/envelope.test.ts > KEK ring configuration (fail closed) > rejects missing ring 8ms
+ ✓ tests/crypto/envelope.test.ts > KEK ring configuration (fail closed) > rejects missing active id 1ms
+ ✓ tests/crypto/envelope.test.ts > KEK ring configuration (fail closed) > rejects active id not in ring 7ms
+ ✓ tests/crypto/envelope.test.ts > KEK ring configuration (fail closed) > rejects duplicate id 7ms
+ ✓ tests/crypto/envelope.test.ts > KEK ring configuration (fail closed) > rejects short key 0ms
+ ✓ tests/crypto/envelope.test.ts > KEK ring configuration (fail closed) > rejects non-canonical Base64 0ms
+ ✓ tests/crypto/envelope.test.ts > KEK ring configuration (fail closed) > rejects bad id 0ms
+ ✓ tests/crypto/envelope.test.ts > KEK ring configuration (fail closed) > rejects extra field 0ms
+ ✓ tests/crypto/envelope.test.ts > KEK ring configuration (fail closed) > generates well-formed, unique KEK material 15ms
+ ✓ tests/crypto/envelope.test.ts > DEK wrapping (KEK -> DEK) > wraps a fresh DEK per meeting and unwraps it as a non-extractable key 13ms
+ ✓ tests/crypto/envelope.test.ts > DEK wrapping (KEK -> DEK) > rejects a wrapped DEK moved to another meeting (associated data) 3ms
+ ✓ tests/crypto/envelope.test.ts > DEK wrapping (KEK -> DEK) > rejects a wrong KEK, a relabelled KEK id and tampered bytes 8ms
+ ✓ tests/crypto/envelope.test.ts > DEK wrapping (KEK -> DEK) > KEK rotation re-wraps under the new KEK; removing the old KEK then revokes old wraps 11ms
+ ✓ tests/crypto/envelope.test.ts > meeting cipher > encrypts transcripts and reviews under the meeting's own DEK 15ms
+ ✓ tests/crypto/envelope.test.ts > meeting cipher > isolates meetings: one meeting's DEK cannot open another meeting's data 3ms
+ ✓ tests/crypto/envelope.test.ts > meeting cipher > keeps legacy rows readable with the static key and rejects half-written key columns 2ms
+ ✓ tests/crypto/review-signature.test.ts > Ed25519 signed meeting reviews > S-A1 signs a saved review and verifies it with the registered public key 108ms
+ ✓ tests/crypto/review-signature.test.ts > Ed25519 signed meeting reviews > S-A2 (negative) rejects a review whose text changed after signing 5ms
+ ✓ tests/crypto/review-signature.test.ts > Ed25519 signed meeting reviews > S-A3 (negative) rejects a signature moved to another meeting or owner 10ms
+ ✓ tests/crypto/review-signature.test.ts > Ed25519 signed meeting reviews > S-A4 (negative) rejects a signature from another key presented under a registered key id 16ms
+ ✓ tests/crypto/review-signature.test.ts > Ed25519 signed meeting reviews > S-A5 (negative) reports unknown and revoked keys instead of trusting them 3ms
+ ✓ tests/crypto/review-signature.test.ts > Ed25519 signed meeting reviews > S-A6 keeps old signatures valid after rotation (retired key) but rejects signatures dated after retirement 4ms
+ ✓ tests/crypto/review-signature.test.ts > Ed25519 signed meeting reviews > S-A7 (fail closed) refuses to sign with a key that is not active in the registry 10ms
+ ✓ tests/crypto/review-signature.test.ts > Ed25519 signed meeting reviews > S-A8 (negative) treats a malformed attestation (missing) as invalid 2ms
+ ✓ tests/crypto/review-signature.test.ts > Ed25519 signed meeting reviews > S-A8 (negative) treats a malformed attestation (truncated signature) as invalid 2ms
+ ✓ tests/crypto/review-signature.test.ts > Ed25519 signed meeting reviews > S-A8 (negative) treats a malformed attestation (extra field) as invalid 2ms
+ ✓ tests/crypto/review-signature.test.ts > Ed25519 signed meeting reviews > S-A9 rejects a flipped signature bit 5ms
+ ✓ tests/crypto/review-signature.test.ts > Ed25519 signed meeting reviews > S-A10 rejects a misconfigured signing key 2ms
+
+ Test Files  2 passed (2)
+      Tests  28 passed (28)
+   Start at  23:06:52
+   Duration  780ms (import 60%, tests 30%, transform 7%, worker 3%)
+
+exit=0
+
+$ npm run test:db -- --reporter=verbose tests/api-db/kripto.test.ts
+
+> private-session@0.0.0 test:db
+> vitest run --config vitest.db.config.mts --reporter=verbose tests/api-db/kripto.test.ts
+
+
+ RUN  v5.0.4 <repo>
+
+ ✓ tests/api-db/kripto.test.ts > Kripto Part B: per-meeting DEK wrapped by the KEK > I-B1 gives every new meeting its own wrapped DEK under the active KEK 3629ms
+ ✓ tests/api-db/kripto.test.ts > Kripto Part B: per-meeting DEK wrapped by the KEK > I-B1b gives meetings created through POST /api/v1/meetings/ a wrapped DEK too 3897ms
+ ✓ tests/api-db/kripto.test.ts > Kripto Part B: per-meeting DEK wrapped by the KEK > I-B2 encrypts transcripts with the meeting DEK and decrypts them for the owner only 10239ms
+ ✓ tests/api-db/kripto.test.ts > Kripto Part B: per-meeting DEK wrapped by the KEK > I-B3 KEK rotation re-wraps DEKs without touching any transcript ciphertext 11529ms
+ ✓ tests/api-db/kripto.test.ts > Kripto Part B: per-meeting DEK wrapped by the KEK > I-B4 (negative) fails closed when the app no longer holds the KEK of a meeting 5432ms
+ ✓ tests/api-db/kripto.test.ts > Kripto Part B: per-meeting DEK wrapped by the KEK > I-B5 DEK rotation for one meeting re-encrypts it; signatures stay valid 5461ms
+ ✓ tests/api-db/kripto.test.ts > Kripto Part B: per-meeting DEK wrapped by the KEK > I-B6 migrates a legacy static-key meeting to its own DEK 4203ms
+ ✓ tests/api-db/kripto.test.ts > Kripto Part A: Ed25519-signed reviews in the main flow > I-A1 signs the review on save and reports it verified on read 4836ms
+ ✓ tests/api-db/kripto.test.ts > Kripto Part A: Ed25519-signed reviews in the main flow > I-A2 exports a signed review that verifies offline with the public registry 4198ms
+ ✓ tests/api-db/kripto.test.ts > Kripto Part A: Ed25519-signed reviews in the main flow > I-A3 (negative) flags a tampered stored signature and refuses to export it 6599ms
+ ✓ tests/api-db/kripto.test.ts > Kripto Part A: Ed25519-signed reviews in the main flow > I-A4 (negative) does not export another owner's review 4183ms
+ ✓ tests/api-db/kripto.test.ts > Kripto Part A: Ed25519-signed reviews in the main flow > I-A5 clears the signature together with the review 5405ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  23:06:57
+   Duration  70.94s (tests 99%, import 1%)
+
+exit=0

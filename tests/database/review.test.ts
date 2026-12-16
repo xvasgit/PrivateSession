@@ -3,6 +3,11 @@ import type { PrismaClient } from "../../generated/prisma/client";
 import { mutateMeeting } from "../../lib/meetings/repository";
 import { commands } from "../../lib/meetings/schema";
 const actor = { userId: "synthetic", sessionId: "session" };
+// Legacy single-key path (a function): envelope mode is covered in tests/api-db.
+const legacySeal = vi.fn(async () => ({
+  contentCiphertext: new Uint8Array(1),
+  iv: new Uint8Array(12),
+}));
 const command = {
   operation: "saveReview",
   id: 1,
@@ -48,7 +53,7 @@ describe("review mutation", () => {
     const { tx, db, crypto } = setup();
     crypto.open.mockRejectedValue(new Error("authentication"));
     await expect(
-      mutateMeeting(db, actor, vi.fn(), command, crypto),
+      mutateMeeting(db, actor, legacySeal, command, crypto),
     ).rejects.toThrow("authentication");
     expect(crypto.seal).not.toHaveBeenCalled();
     expect(tx.meetingSession.update).not.toHaveBeenCalled();
@@ -57,7 +62,7 @@ describe("review mutation", () => {
     const { tx, db, crypto } = setup();
     crypto.open.mockRejectedValue(new Error("authentication"));
     await expect(
-      mutateMeeting(db, actor, vi.fn(), { ...command, summary: "" }, crypto),
+      mutateMeeting(db, actor, legacySeal, { ...command, summary: "" }, crypto),
     ).rejects.toThrow();
     expect(tx.meetingSession.update).not.toHaveBeenCalled();
   });
@@ -66,7 +71,7 @@ describe("review mutation", () => {
     await mutateMeeting(
       db,
       actor,
-      vi.fn(),
+      legacySeal,
       { ...command, summary: "" },
       crypto,
     );
@@ -80,7 +85,7 @@ describe("review mutation", () => {
     const { tx, db, crypto } = setup(false);
     tx.meetingSession.findUniqueOrThrow.mockRejectedValue({ code: "P2025" });
     await expect(
-      mutateMeeting(db, actor, vi.fn(), command, crypto),
+      mutateMeeting(db, actor, legacySeal, command, crypto),
     ).rejects.toMatchObject({ code: "P2025" });
     expect(tx.meetingSession.update).not.toHaveBeenCalled();
   });

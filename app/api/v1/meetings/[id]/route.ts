@@ -13,7 +13,11 @@ import {
   validationProblem,
 } from "../../../../../lib/api/problem";
 import { verifyActor } from "../../../../../lib/auth/authorization";
-import { openReview } from "../../../../../lib/crypto/transcript-encryption.server";
+import { meetingCipher } from "../../../../../lib/crypto/transcript-encryption.server";
+import {
+  verifyStoredReview,
+  type ReviewSignatureStatus,
+} from "../../../../../lib/crypto/review-signing.server";
 import { emptyReview } from "../../../../../lib/meetings/review";
 import { meetingPatchApiSchema } from "../../../../../lib/meetings/schema";
 import { cakupanMeeting } from "../../../../../lib/otorisasi";
@@ -38,8 +42,15 @@ export async function GET(_request: Request, { params }: RouteCtx) {
         sessionCode: true,
         title: true,
         createdAt: true,
+        ownerId: true,
         reviewCiphertext: true,
         reviewIv: true,
+        dekWrapped: true,
+        dekIv: true,
+        dekKekId: true,
+        reviewSignature: true,
+        reviewSignedAt: true,
+        reviewSigningKeyId: true,
         _count: { select: { segments: true } },
       },
     });
@@ -53,10 +64,13 @@ export async function GET(_request: Request, { params }: RouteCtx) {
         review = null;
       } else {
         try {
-          review = await openReview(
-            { reviewCiphertext: row.reviewCiphertext, reviewIv: row.reviewIv },
-            row.id,
-          );
+          // The meeting's own DEK (KEK -> DEK) or, for unmigrated rows, the legacy key.
+          review = await (
+            await meetingCipher(row)
+          ).openReview({
+            reviewCiphertext: row.reviewCiphertext,
+            reviewIv: row.reviewIv,
+          });
           reviewStatus = "ok";
         } catch {
           reviewStatus = "unreadable";
@@ -64,6 +78,10 @@ export async function GET(_request: Request, { params }: RouteCtx) {
         }
       }
     }
+    // Kripto Part A: re-verify the Ed25519 signature on every read.
+    let reviewSignature: ReviewSignatureStatus | null = null;
+    if (reviewStatus === "ok" && review)
+      reviewSignature = await verifyStoredReview(row, review);
 
     return Response.json(
       {
@@ -74,6 +92,7 @@ export async function GET(_request: Request, { params }: RouteCtx) {
         segmentCount: row._count.segments,
         reviewStatus,
         review,
+        reviewSignature,
       },
       { status: 200, headers: NO_STORE_HEADERS },
     );

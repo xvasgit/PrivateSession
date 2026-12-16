@@ -7,6 +7,8 @@ const mocks = vi.hoisted(() => ({
   verifyActor: vi.fn(),
   openReview: vi.fn(),
   openTranscript: vi.fn(),
+  verifySignature: vi.fn(),
+  newMeetingKey: vi.fn(),
   prisma: {
     meetingSession: {
       findMany: vi.fn(),
@@ -41,9 +43,29 @@ vi.mock("../../lib/prisma", () => ({
   getPrisma: () => mocks.prisma,
 }));
 vi.mock("../../lib/crypto/transcript-encryption.server", () => ({
-  openReview: mocks.openReview,
-  openTranscript: mocks.openTranscript,
+  // Per-meeting cipher (Kripto Part B); the crypto itself is tested in tests/crypto.
+  meetingCipher: async () => ({
+    openReview: mocks.openReview,
+    openTranscript: mocks.openTranscript,
+  }),
+  newMeetingKey: mocks.newMeetingKey,
+  KEYS_NOT_CONFIGURED: "keys-not-configured",
 }));
+const WRAPPED = {
+  dekWrapped: new Uint8Array(48),
+  dekIv: new Uint8Array(12),
+  dekKekId: "kek-test-a",
+};
+vi.mock("../../lib/crypto/review-signing.server", () => ({
+  verifyStoredReview: mocks.verifySignature,
+}));
+const VERIFIED = {
+  status: "verified",
+  keyId: "rsk-test",
+  signedAt: "2026-12-16T00:00:00.000Z",
+  fingerprint: `SHA256:${"0".repeat(64)}`,
+  keyStatus: "active",
+};
 
 import {
   GET as listMeetings,
@@ -70,6 +92,8 @@ describe("REST API v1 /meetings", () => {
       actor: ACTOR,
     });
     mocks.verifyActor.mockResolvedValue({ id: ACTOR.userId });
+    mocks.verifySignature.mockResolvedValue(VERIFIED);
+    mocks.newMeetingKey.mockResolvedValue(WRAPPED);
     mocks.prisma.$queryRaw.mockResolvedValue([{ id: 1 }]);
     mocks.prisma.$transaction.mockImplementation(async (arg: unknown) => {
       if (typeof arg === "function") {
@@ -196,6 +220,34 @@ describe("REST API v1 /meetings", () => {
         createdAt: "2026-11-02T10:00:00.000Z",
         segmentCount: 0,
       });
+      // Kripto Part B: the new meeting's wrapped DEK is stored in the same transaction.
+      expect(mocks.newMeetingKey).toHaveBeenCalledWith(42);
+      expect(mocks.prisma.meetingSession.update).toHaveBeenCalledWith({
+        where: { id: 42 },
+        data: WRAPPED,
+      });
+    });
+
+    it("returns 503 and creates nothing when meeting encryption keys are missing", async () => {
+      mocks.prisma.meetingSession.create.mockResolvedValue({
+        id: 43,
+        sessionCode: "MTG-43",
+        title: "No keys",
+        createdAt: new Date(),
+      });
+      mocks.newMeetingKey.mockRejectedValue(new Error("keys-not-configured"));
+      const res = await createMeeting(
+        new Request("http://localhost:3000/api/v1/meetings/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sessionCode: "MTG-43", title: "No keys" }),
+        }),
+      );
+      expect(res.status).toBe(503);
+      expect((await res.json()).detail).toBe(
+        "Meeting encryption is not available. No meeting was created.",
+      );
+      expect(mocks.prisma.meetingSession.update).not.toHaveBeenCalled();
     });
 
     it("returns 400 Problem Details for malformed JSON body", async () => {
@@ -306,6 +358,7 @@ describe("REST API v1 /meetings", () => {
           insights: "Insight text",
           followUps: "",
         },
+        reviewSignature: VERIFIED,
       });
       expect(JSON.stringify(body)).not.toContain("reviewCiphertext");
     });

@@ -21,7 +21,7 @@ import {
   POST as buatMeeting,
 } from "../../app/api/v1/meetings/route";
 import { POST as buatTemplate } from "../../app/api/v1/templates/route";
-import { sealTranscript } from "../../lib/crypto/transcript-encryption.server";
+import { meetingCipher } from "../../lib/crypto/transcript-encryption.server";
 import { ambilSesi } from "../../lib/dal";
 import type { Pengguna } from "../../lib/otorisasi";
 import { getPrisma } from "../../lib/prisma";
@@ -96,7 +96,12 @@ describe("GET /api/v1/meetings/{id} and /segments/", () => {
     ["pengguna lain (IDOR)", "B", 404],
     ["pemilik", "A", 200],
   ])("segmen: %s (%s) menghasilkan %i", async (_nama, siapa, status) => {
-    const encrypted = await sealTranscript("Transkrip sintetis.", {
+    const meeting = await getPrisma().meetingSession.findUniqueOrThrow({
+      where: { id: Number(id) },
+    });
+    const encrypted = await (
+      await meetingCipher(meeting)
+    ).sealTranscript("Transkrip sintetis.", {
       sessionId: Number(id),
       sequence: 1,
     });

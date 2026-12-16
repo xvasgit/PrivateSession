@@ -20,7 +20,7 @@ import {
   PATCH,
 } from "../../app/api/v1/meetings/[id]/route";
 import { GET as list, POST } from "../../app/api/v1/meetings/route";
-import { sealTranscript } from "../../lib/crypto/transcript-encryption.server";
+import { meetingCipher } from "../../lib/crypto/transcript-encryption.server";
 import { getPrisma } from "../../lib/prisma";
 import {
   createIdentity,
@@ -35,7 +35,12 @@ let id = "";
 let ownerId = "";
 
 async function addSegment(sessionId: number, text: string) {
-  const encrypted = await sealTranscript(text, { sessionId, sequence: 1 });
+  const meeting = await getPrisma().meetingSession.findUniqueOrThrow({
+    where: { id: sessionId },
+  });
+  const encrypted = await (
+    await meetingCipher(meeting)
+  ).sealTranscript(text, { sessionId, sequence: 1 });
   await getPrisma().transcriptSegment.create({
     data: { sessionId, sequence: 1, ...encrypted },
   });
