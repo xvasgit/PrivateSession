@@ -1,6 +1,7 @@
 import "server-only";
 import { AccessDenied } from "../auth/authorization";
 import { ambilSesi } from "../dal";
+import { catatKejadian } from "../log-keamanan";
 import { aktorDari, boleh, type Izin } from "../otorisasi";
 import { problem } from "./problem";
 
@@ -24,6 +25,13 @@ export async function requireApiPermission(
     };
   }
   if (!boleh(pengguna, izin)) {
+    catatKejadian("akses_ditolak", {
+      userId: pengguna.id,
+      izin,
+      alasan: pengguna.wajibGantiSandi ? "sandi_awal" : "peran",
+      status: 403,
+      rute: instance,
+    });
     return {
       ok: false as const,
       response: problem(403, "Forbidden", {

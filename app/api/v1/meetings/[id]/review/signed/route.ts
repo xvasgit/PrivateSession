@@ -33,7 +33,11 @@ export async function GET(_request: Request, { params }: RouteCtx) {
     const row = await getPrisma().meetingSession.findUnique({
       where: { id, ...cakupanMeeting(auth.pengguna) },
     });
-    if (!row) return meetingNotFoundProblem(id, instance);
+    if (!row)
+      return meetingNotFoundProblem(id, instance, {
+        userId: auth.pengguna.id,
+        rute: "GET /api/v1/meetings/[id]/review/signed/",
+      });
     const unavailable = (detail: string) =>
       problem(409, "Conflict", { detail, instance });
     if (!row.reviewCiphertext || !row.reviewIv)

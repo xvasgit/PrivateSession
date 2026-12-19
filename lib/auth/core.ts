@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { createAuthMiddleware, APIError } from "better-auth/api";
 import type { PrismaClient } from "../../generated/prisma/client";
+import { catatKejadian, samarkanEmail } from "../log-keamanan";
 import { signInSchema, changePasswordSchema } from "./schemas";
 
 export function createAuthentication(
@@ -109,6 +110,18 @@ export function createAuthentication(
         }
       }),
       after: createAuthMiddleware(async (ctx) => {
+        if (
+          ctx.path === "/sign-in/email" &&
+          ctx.context.returned instanceof APIError
+        ) {
+          // OWASP A09: masked email and status only; never the password.
+          catatKejadian("login_gagal", {
+            email: samarkanEmail(String(ctx.body?.email ?? "")),
+            status: ctx.context.returned.statusCode,
+            rute: "POST /api/auth/sign-in/email/",
+          });
+          return;
+        }
         if (
           ctx.path !== "/change-password" ||
           ctx.context.returned instanceof APIError

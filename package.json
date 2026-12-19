@@ -20,6 +20,7 @@
     "test:run": "npm test && npm run test:db",
     "test:e2e": "playwright test",
     "audit:ui": "node scripts/audit-ui.mjs",
+    "security:headers": "node scripts/cek-header.mjs",
     "db:validate": "prisma validate",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",

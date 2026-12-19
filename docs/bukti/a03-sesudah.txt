@@ -1,0 +1,45 @@
+# A03 SESUDAH npm audit fix (tanpa --force) — 2026-12-19T17:21:27+07:00
+$ npm audit --omit=dev --audit-level=high
+# npm audit report
+
+effect  <=3.22.0
+Severity: high
+Effect: ReDoS in Schema.TemplateLiteral compiled regex - https://github.com/advisories/GHSA-7589-6fvf-x4pw
+fix available via `npm audit fix --force`
+Will install prisma@6.12.0, which is a breaking change
+node_modules/effect
+  @prisma/config  >=6.13.0-dev.1
+  Depends on vulnerable versions of effect
+  node_modules/@prisma/config
+    prisma  >=6.13.0-dev.1
+    Depends on vulnerable versions of @prisma/config
+    node_modules/prisma
+
+3 high severity vulnerabilities
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+(exit 1)
+
+$ npm audit signatures
+npm error code FETCH_ERROR
+npm error errno FETCH_ERROR
+npm error invalid json response body at https://registry.npmjs.org/-/npm/v1/attestations/import-in-the-middle@3.5.2 reason: Unexpected token 'O', "OK
+npm error " is not valid JSON
+npm error A complete log of this run can be found in: <npm-cache-log>
+
+$ npm ls next better-auth prisma @prisma/client cross-spawn fast-uri (ringkas)
+next@16.4.5, better-auth@1.7.18, prisma@7.10.1, @prisma/client@7.10.1, cross-spawn@7.1.2 (sebelumnya 7.1.0, critical), fast-uri@3.1.9 (sebelumnya rentan, moderate)
+
+$ npm explain effect
+effect@3.20.0
+node_modules/effect
+  effect@"3.20.0" from @prisma/config@7.10.1
+  node_modules/@prisma/config
+    @prisma/config@"7.10.1" from prisma@7.10.1
+    node_modules/prisma
+
+# Triase temuan tersisa (3 high, satu rantai: effect -> @prisma/config -> prisma)
+- Perbaikan yang ditawarkan hanya --force = turun ke prisma@6.12.0 (perubahan mayor, merusak Prisma 7 + adaptor PrismaPg). Tidak dijalankan.
+- effect dipakai @prisma/config untuk memuat prisma.config.ts saat CLI Prisma (generate/migrate), bukan pada jalur permintaan HTTP. Celahnya ReDoS pada Schema.TemplateLiteral dengan pola yang ditulis pengembang, bukan masukan pengguna.
+- Rencana: naikkan prisma/@prisma/config saat rilis 7.x memakai effect > 3.22.0; dipantau lewat npm audit di CI.

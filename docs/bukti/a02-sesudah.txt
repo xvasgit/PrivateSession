@@ -1,0 +1,57 @@
+# A02 SESUDAH (next.config.ts: securityHeaders() pada /:path*, poweredByHeader: false) — 2026-12-19T17:18:53+07:00
+$ TARGET=http://localhost:3000/ node scripts/cek-header.mjs
+TARGET http://localhost:3000/ -> HTTP 200
+OK     content-security-policy
+OK     x-content-type-options
+OK     referrer-policy
+OK     permissions-policy
+OK     x-frame-options
+OK     csp: default-src 'self'
+OK     csp: object-src 'none'
+OK     csp: frame-ancestors 'none'
+OK     csp: base-uri 'self'
+OK     csp: form-action 'self'
+LULUS  semua header ada
+(exit 0)
+
+$ TARGET=http://localhost:3000/sign-in/ node scripts/cek-header.mjs
+TARGET http://localhost:3000/sign-in/ -> HTTP 200
+OK     content-security-policy
+OK     x-content-type-options
+OK     referrer-policy
+OK     permissions-policy
+OK     x-frame-options
+OK     csp: default-src 'self'
+OK     csp: object-src 'none'
+OK     csp: frame-ancestors 'none'
+OK     csp: base-uri 'self'
+OK     csp: form-action 'self'
+LULUS  semua header ada
+(exit 0)
+
+$ TARGET=http://localhost:3000/api/v1/templates/ node scripts/cek-header.mjs
+TARGET http://localhost:3000/api/v1/templates/ -> HTTP 200
+OK     content-security-policy
+OK     x-content-type-options
+OK     referrer-policy
+OK     permissions-policy
+OK     x-frame-options
+OK     csp: default-src 'self'
+OK     csp: object-src 'none'
+OK     csp: frame-ancestors 'none'
+OK     csp: base-uri 'self'
+OK     csp: form-action 'self'
+LULUS  semua header ada
+(exit 0)
+
+$ curl -I http://localhost:3000/
+HTTP/1.1 200 OK
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Referrer-Policy: same-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), display-capture=(), browsing-topics=()
+Cross-Origin-Opener-Policy: same-origin
+Cache-Control: no-store
+Content-Type: text/html; charset=utf-8
+

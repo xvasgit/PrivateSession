@@ -1,0 +1,21 @@
+# A01 uji regresi Vitest — 2026-12-19T17:14:19+07:00
+$ vitest run tests/api/meeting-idor.test.ts --reporter=verbose   # kode aman
+ ✓ tests/api/meeting-idor.test.ts > PATCH /api/v1/meetings/[id]/ (IDOR, module 11) > returns 401 without a session and never touches the database
+ ✓ tests/api/meeting-idor.test.ts > PATCH /api/v1/meetings/[id]/ (IDOR, module 11) > Budi cannot rename Ani's meeting: 404, query scoped to Budi, event logged
+ ✓ tests/api/meeting-idor.test.ts > PATCH /api/v1/meetings/[id]/ (IDOR, module 11) > ADMIN is scoped to its own meetings too (no bypass)
+ ✓ tests/api/meeting-idor.test.ts > PATCH /api/v1/meetings/[id]/ (IDOR, module 11) > the owner Ani can still rename her meeting (control does not break legitimate access)
+ ✓ tests/api/meeting-idor.test.ts > PATCH /api/v1/meetings/[id]/ (IDOR, module 11) > rejects an ownerId smuggled into the body with 422 (mass assignment)
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+
+# Mutasi: ownerId dihapus sementara dari where PATCH (kode rentan dikembalikan), lalu dipulihkan
+ ✓ tests/api/meeting-idor.test.ts > PATCH /api/v1/meetings/[id]/ (IDOR, module 11) > returns 401 without a session and never touches the database
+ × tests/api/meeting-idor.test.ts > PATCH /api/v1/meetings/[id]/ (IDOR, module 11) > Budi cannot rename Ani's meeting: 404, query scoped to Budi, event logged
+ × tests/api/meeting-idor.test.ts > PATCH /api/v1/meetings/[id]/ (IDOR, module 11) > ADMIN is scoped to its own meetings too (no bypass)
+ × tests/api/meeting-idor.test.ts > PATCH /api/v1/meetings/[id]/ (IDOR, module 11) > the owner Ani can still rename her meeting (control does not break legitimate access)
+ ✓ tests/api/meeting-idor.test.ts > PATCH /api/v1/meetings/[id]/ (IDOR, module 11) > rejects an ownerId smuggled into the body with 422 (mass assignment)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  3 failed | 2 passed (5)
+
+# Setelah dipulihkan
+      Tests  5 passed (5)

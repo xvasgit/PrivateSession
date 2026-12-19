@@ -1,0 +1,17 @@
+# A09 SESUDAH — lib/log-keamanan.ts (satu baris JSON per kejadian, dibaca dari .next/dev/logs/next-development.log) — 2026-12-19T17:26:21+07:00
+## Pemicu
+PATCH /api/v1/meetings/436/ (milik Ani) sebagai Budi -> 404
+GET /api/v1/pengguna/ (khusus ADMIN) sebagai Budi -> 403
+POST /api/auth/sign-in/email/ budi@contoh.test, sandi salah -> 401
+POST /api/auth/sign-in/email/ tidakada@contoh.test -> 401
+
+## Baris log (level WARN)
+{"userId":"dac0f713-67cc-4b79-b213-2789cd0d2b4e","meetingId":436,"alasan":"bukan_pemilik_atau_tidak_ada","status":404,"rute":"PATCH /api/v1/meetings/[id]/","waktu":"2026-12-19T10:26:22.463Z","jenis":"akses_ditolak"}
+{"userId":"dac0f713-67cc-4b79-b213-2789cd0d2b4e","izin":"pengguna:lihat","alasan":"peran","status":403,"rute":"/api/v1/pengguna/","waktu":"2026-12-19T10:26:22.805Z","jenis":"akses_ditolak"}
+{"email":"b***@contoh.test","status":401,"rute":"POST /api/auth/sign-in/email/","waktu":"2026-12-19T10:26:23.299Z","jenis":"login_gagal"}
+{"email":"t***@contoh.test","status":401,"rute":"POST /api/auth/sign-in/email/","waktu":"2026-12-19T10:26:23.735Z","jenis":"login_gagal"}
+
+## Pemeriksaan data sensitif pada baris di atas
+kata sandi uji (salah-tebakan-a09): 0 kemunculan
+cookie/token/session_token: 0 kemunculan
+email lengkap (budi@ / tidakada@): 0 kemunculan

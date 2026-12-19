@@ -42,7 +42,11 @@ export async function GET(_request: Request, { params }: RouteCtx) {
         },
       },
     });
-    if (!meeting) return meetingNotFoundProblem(id, instance);
+    if (!meeting)
+      return meetingNotFoundProblem(id, instance, {
+        userId: auth.pengguna.id,
+        rute: "GET /api/v1/meetings/[id]/segments/",
+      });
 
     // One DEK per meeting; if it cannot be unwrapped, every segment fails closed.
     const cipher = await meetingCipher(meeting).catch(() => null);

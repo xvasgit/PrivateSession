@@ -1,0 +1,20 @@
+# A01 SESUDAH (where { id, ownerId } via cakupanMeeting) — 2026-12-19T17:14:04+07:00
+$ curl -i -b .lab/budi.txt -X PATCH -d {"title":"Diubah oleh Budi"} .../api/v1/meetings/436/   # Budi -> meeting Ani
+HTTP/1.1 404 Not Found
+cache-control: no-store
+content-type: application/problem+json
+
+{"type":"about:blank","title":"Not Found","status":404,"detail":"Meeting session 436 was not found.","instance":"/api/v1/meetings/436/"}
+
+
+$ curl -i -b .lab/budi.txt -X PATCH ... /api/v1/meetings/999999/   # id yang tidak ada (respons harus identik)
+HTTP/1.1 404 Not Found
+{"type":"about:blank","title":"Not Found","status":404,"detail":"Meeting session 999999 was not found.","instance":"/api/v1/meetings/999999/"}
+
+$ curl -i -b .lab/ani.txt -X PATCH -d {"title":"LAB XSS milik Ani"} .../api/v1/meetings/436/   # pemilik sah
+HTTP/1.1 200 OK
+cache-control: no-store
+content-type: application/json
+
+{"id":436,"sessionCode":"LAB-XSS","title":"LAB XSS milik Ani","createdAt":"2026-12-19T10:08:46.981Z","segmentCount":0}
+
