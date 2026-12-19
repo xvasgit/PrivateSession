@@ -1,0 +1,29 @@
+# Uji regresi Modul 11 — 2026-12-19T17:26:38+07:00
+$ npm run typecheck
+> tsc --noEmit
+
+(exit 0)
+
+$ npm run lint
+> eslint .
+
+(exit 0)
+
+$ npm test   # vitest run
+ Test Files  21 passed (21)
+      Tests  251 passed (251)
+(exit 0)
+
+$ npm run format:check
+All matched files use Prettier code style!
+
+$ node scripts/cek-header.mjs
+LULUS  semua header ada
+(exit 0)
+
+$ npm audit --omit=dev --audit-level=high
+3 high severity vulnerabilities
+(3 high tersisa: rantai effect -> @prisma/config -> prisma, ditriase di a03-sesudah.txt)
+
+$ git grep -n "dangerouslySetInnerHTML\|queryRawUnsafe\|executeRawUnsafe\|LAB, VULNERABLE" -- app components lib
+(exit 1 = kosong)

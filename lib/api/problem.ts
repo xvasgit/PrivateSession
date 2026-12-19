@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { catatKejadian } from "../log-keamanan";
 import { positiveId } from "../meetings/schema";
 
 export const NO_STORE_HEADERS = { "Cache-Control": "no-store" } as const;
@@ -58,7 +59,24 @@ export function invalidIdProblem(instance?: string) {
   });
 }
 
-export function meetingNotFoundProblem(id: number, instance?: string) {
+/**
+ * 404 for a meeting the caller does not own or that does not exist. With a
+ * caller, the miss is also logged as akses_ditolak (OWASP A09); the response
+ * stays identical either way so IDs cannot be enumerated.
+ */
+export function meetingNotFoundProblem(
+  id: number,
+  instance?: string,
+  caller?: { userId: string; rute: string },
+) {
+  if (caller)
+    catatKejadian("akses_ditolak", {
+      userId: caller.userId,
+      meetingId: id,
+      alasan: "bukan_pemilik_atau_tidak_ada",
+      status: 404,
+      rute: caller.rute,
+    });
   return problem(404, "Not Found", {
     detail: `Meeting session ${id} was not found.`,
     instance: instance ?? `/api/v1/meetings/${id}/`,

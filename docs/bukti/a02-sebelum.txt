@@ -1,0 +1,23 @@
+# A02 SEBELUM (kode LAB: headers() tanpa aturan, poweredByHeader: true) — 2026-12-19T17:18:20+07:00
+$ TARGET=http://localhost:3000/ node scripts/cek-header.mjs
+TARGET http://localhost:3000/ -> HTTP 200
+HILANG content-security-policy
+HILANG x-content-type-options
+HILANG referrer-policy
+HILANG permissions-policy
+HILANG x-frame-options
+HILANG csp: default-src 'self'
+HILANG csp: object-src 'none'
+HILANG csp: frame-ancestors 'none'
+HILANG csp: base-uri 'self'
+HILANG csp: form-action 'self'
+BOCOR  x-powered-by: Next.js
+GAGAL  11 masalah
+(exit 1)
+
+$ curl -I http://localhost:3000/
+HTTP/1.1 200 OK
+Cache-Control: no-store
+X-Powered-By: Next.js
+Content-Type: text/html; charset=utf-8
+

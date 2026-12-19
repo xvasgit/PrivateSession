@@ -426,3 +426,27 @@
 - Review: compared each rubric line with the working tree; ran `npm run check` (238/238) and gitleaks on the committed history (clean) and on all pending files (1 finding: an SSH key fingerprint in a log excerpt).
 - Changes: redacted the SSH client key fingerprint in `security/detection/evidence/central-log-excerpts.txt` (line numbers kept, note at the end of the file); updated stale text in `docs/keamanan.md` (revision header, Kripto test count, two new endpoints in the traceability table, result analysis, two residual-risk rows), `README.md` (key setup steps and env names, counts, signed reviews, `v0.3`/`sec-0.3`), `docs/kriptografi/tugas-3.md` (current registry key, operator setup evidence, counts, evidence file now inside the repo), `KEPUTUSAN.md` (`ADR-009`/`ADR-010` evidence), `security/data-classification.md` (sections 2–3 rewritten to the current state), `security/README.md`, `bcp.md`, `secrets.md`, `network-data-findings.md`, `network-scope.md`. Added `docs/kriptografi/bukti-pengujian.txt` (fresh verbose output: 28/28 unit, 12/12 database; local path replaced with `<repo>`).
 - Verification: gitleaks on pending files and on history both report no leaks after the redaction; grep finds no remaining "Brief NN"/"planner" wording in repository Markdown; raw evidence logs were left unchanged apart from the redaction.
+
+### 2026-12-17 — Practicum module 11 code changes (Claude Code)
+
+- Tool / Agent: Claude Code (Claude Opus 5.5), planner/engineer.
+- Purpose / prompt: The user asked for a feasibility check of practicum module 11 (OWASP lab) against PrivateSession, then for the code changes first.
+- Output used: `lib/log-keamanan.ts` (structured security events `akses_ditolak` and `login_gagal`), logging hooks in `lib/api/auth.server.ts`, `lib/api/problem.ts`, the three meeting `[id]` Route Handlers and `lib/auth/core.ts`; `scripts/cek-header.mjs` with `npm run security:headers`; tests `tests/api/meeting-idor.test.ts` and `tests/log-keamanan.test.ts`.
+- Verification: `npm run check` 251/251 (lint, types, Prettier clean). Mutation check: removing the owner scope from PATCH makes 3 of 5 IDOR tests fail; the file was restored.
+- Human verification / remaining scope: the student reviews the logging fields, decides on `npm audit fix` and triage, takes the XSS "before" screenshots, and handles the `praktikum/modul-11` branch, commit and PR.
+
+### 2026-12-19 — Practicum module 11 evidence and technical document draft (Claude Code)
+
+- Tool / Agent: Claude Code (Claude Opus 5.5), planner/engineer.
+- Purpose / prompt: "screenshots done. review it then rename it properly. then proceed": capture the remaining before/after evidence and draft `docs/praktikum/modul-11.md`.
+- Output used: `docs/bukti/*.txt`, `docs/praktikum/screenshoot/modul-11/a05-xss-sesudah.png`, `npm audit fix` lockfile update, `app/api/v1/pengguna/route.ts` switched to the shared gate, `scripts/cek-header.mjs` exit fix, `docs/keamanan.md` updates, `docs/praktikum/modul-11.md` draft.
+- Verification: every "before" was reproduced with temporary LAB code and every "after" with product code; `git grep` finds no LAB code or unsafe APIs; log lines contain no password, cookie or full email; `npm run check` 251/251.
+- Human verification / remaining scope: the student took the XSS "before" screenshots, reviews the draft, and handles the branch, commit and PR.
+
+### 2026-12-19 — PR #12 CI fix: lockfile out of sync on Linux (Claude Code)
+
+- Tool / Agent: Claude Code (Claude Opus 5.5).
+- Purpose / prompt: "fix this" with the failing GitHub Actions job link for PR #12.
+- Output used: regenerated `package-lock.json` (lockfile-only audit fix from the `v0.3` lockfile, two `@emnapi` entries restored); notes in `docs/bukti/a03-sesudah.txt`, `docs/praktikum/modul-11.md` and `docs/keamanan.md`.
+- Verification: Linux `npm ci` in Docker `node:24` reproduced the CI error on the old lockfile and passed on the new one; local `npm ci`, `npm run check` (251/251) and `npm run build` pass; `npm audit --omit=dev` shows only the triaged 3 high.
+- Human verification / remaining scope: the student commits and pushes the lockfile and checks that CI is green.

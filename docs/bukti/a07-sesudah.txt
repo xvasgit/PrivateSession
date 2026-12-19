@@ -1,0 +1,19 @@
+# A07 SESUDAH (rateLimit.enabled: true, storage database, /sign-in/email: 10 per 10 detik) — 2026-12-19T17:24:50+07:00
+$ 12x POST /api/auth/sign-in/email/ {"email":"budi@contoh.test","password":"salah-tebakan-$i"}
+percobaan 1: 401
+percobaan 2: 401
+percobaan 3: 401
+percobaan 4: 401
+percobaan 5: 401
+percobaan 6: 401
+percobaan 7: 401
+percobaan 8: 401
+percobaan 9: 401
+percobaan 10: 401
+percobaan 11: 429
+percobaan 12: 429
+
+$ curl -i ... (percobaan ke-13, header respons 429)
+HTTP/1.1 429 Too Many Requests
+x-retry-after: 9
+{"message":"Too many requests. Please try again later."}

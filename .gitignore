@@ -32,3 +32,5 @@ Thumbs.db
 /docs/tugas-1-checklist.md
 /docs/evidence/verification.md
 /docs/evidence/module-06-capture-guide.md
+.lab/
+*.dockerignore

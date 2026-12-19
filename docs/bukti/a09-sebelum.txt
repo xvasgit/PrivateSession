@@ -1,0 +1,6 @@
+# A09 SEBELUM — kode pada tag v0.3 (557ec0a) tidak memiliki log kejadian keamanan aplikasi — 2026-12-19T17:26:09+07:00
+$ git grep -n "catatKejadian\|akses_ditolak\|login_gagal" v0.3 -- app lib
+(exit 1 = tidak ada; PATCH Budi ke meeting Ani dan login gagal hanya menghasilkan 404/401 tanpa jejak di log server)
+
+$ git show v0.3:lib/auth/core.ts | grep -n "logger"
+137:    logger: { disabled: true },

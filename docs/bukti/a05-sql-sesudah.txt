@@ -1,0 +1,20 @@
+# A05 SQL SESUDAH (Prisma findMany: contains + mode insensitive, q dibatasi Zod max(80), cakupan ownerId) — 2026-12-19T17:15:10+07:00
+$ curl -s -G -b .lab/budi.txt --data-urlencode "q=%' OR 1=1 -- " http://localhost:3000/api/v1/meetings/
+HTTP/1.1 200 OK
+content-type: application/json
+jumlah baris: 0
+
+$ curl -s -G -b .lab/ani.txt --data-urlencode "q=LAB" ...   # pemilik sah tetap dapat mencari
+HTTP/1.1 200 OK
+content-type: application/json
+jumlah baris: 1
+{"id":436,"sessionCode":"LAB-XSS","title":"LAB XSS milik Ani","createdAt":"2026-12-19T10:08:46.981Z","segmentCount":0}
+
+$ q sepanjang 81 karakter   # batas panjang Zod
+HTTP/1.1 400 Bad Request
+content-type: application/problem+json
+jumlah baris: 0
+{"type":"about:blank","title":"Bad Request","status":400,"detail":"Query parameters are invalid.","instance":"/api/v1/meetings/","errors":{"q":["Too big: expected string to have <=80 characters"]}}
+
+$ git grep -n "queryRawUnsafe\|executeRawUnsafe\|dangerouslySetInnerHTML" -- app components lib
+(exit 1 = tidak ada temuan)

@@ -1,0 +1,14 @@
+# A07 SEBELUM (kode LAB: rateLimit.enabled = false, server dimulai ulang) — 2026-12-19T17:23:28+07:00
+$ 12x POST /api/auth/sign-in/email/ {"email":"budi@contoh.test","password":"salah-tebakan-$i"}
+percobaan 1: 401
+percobaan 2: 401
+percobaan 3: 401
+percobaan 4: 401
+percobaan 5: 401
+percobaan 6: 401
+percobaan 7: 401
+percobaan 8: 401
+percobaan 9: 401
+percobaan 10: 401
+percobaan 11: 401
+percobaan 12: 401

@@ -54,7 +54,11 @@ export async function GET(_request: Request, { params }: RouteCtx) {
         _count: { select: { segments: true } },
       },
     });
-    if (!row) return meetingNotFoundProblem(id, instance);
+    if (!row)
+      return meetingNotFoundProblem(id, instance, {
+        userId: auth.pengguna.id,
+        rute: "GET /api/v1/meetings/[id]/",
+      });
 
     let reviewStatus: "empty" | "ok" | "unreadable" = "empty";
     let review: typeof emptyReview | null = emptyReview;
@@ -154,7 +158,10 @@ export async function PATCH(request: Request, { params }: RouteCtx) {
       });
     }
     if (isPrismaCode(error, "P2025")) {
-      return meetingNotFoundProblem(id, instance);
+      return meetingNotFoundProblem(id, instance, {
+        userId: auth.pengguna.id,
+        rute: "PATCH /api/v1/meetings/[id]/",
+      });
     }
     if (isPrismaCode(error, "P2002")) {
       return problem(409, "Conflict", {
@@ -203,7 +210,10 @@ export async function DELETE(_request: Request, { params }: RouteCtx) {
     });
 
     if (result.outcome === "not_found") {
-      return meetingNotFoundProblem(id, instance);
+      return meetingNotFoundProblem(id, instance, {
+        userId: auth.pengguna.id,
+        rute: "DELETE /api/v1/meetings/[id]/",
+      });
     }
     if (result.outcome === "conflict") {
       return problem(409, "Conflict", {
@@ -220,7 +230,10 @@ export async function DELETE(_request: Request, { params }: RouteCtx) {
       });
     }
     if (isPrismaCode(error, "P2025")) {
-      return meetingNotFoundProblem(id, instance);
+      return meetingNotFoundProblem(id, instance, {
+        userId: auth.pengguna.id,
+        rute: "DELETE /api/v1/meetings/[id]/",
+      });
     }
     if (isPrismaCode(error, "P2003")) {
       return problem(409, "Conflict", {
