@@ -442,3 +442,11 @@
 - Output used: `docs/bukti/*.txt`, `docs/praktikum/screenshoot/modul-11/a05-xss-sesudah.png`, `npm audit fix` lockfile update, `app/api/v1/pengguna/route.ts` switched to the shared gate, `scripts/cek-header.mjs` exit fix, `docs/keamanan.md` updates, `docs/praktikum/modul-11.md` draft.
 - Verification: every "before" was reproduced with temporary LAB code and every "after" with product code; `git grep` finds no LAB code or unsafe APIs; log lines contain no password, cookie or full email; `npm run check` 251/251.
 - Human verification / remaining scope: the student took the XSS "before" screenshots, reviews the draft, and handles the branch, commit and PR.
+
+### 2026-12-19 — PR #12 CI fix: lockfile out of sync on Linux (Claude Code)
+
+- Tool / Agent: Claude Code (Claude Opus 5.5).
+- Purpose / prompt: "fix this" with the failing GitHub Actions job link for PR #12.
+- Output used: regenerated `package-lock.json` (lockfile-only audit fix from the `v0.3` lockfile, two `@emnapi` entries restored); notes in `docs/bukti/a03-sesudah.txt`, `docs/praktikum/modul-11.md` and `docs/keamanan.md`.
+- Verification: Linux `npm ci` in Docker `node:24` reproduced the CI error on the old lockfile and passed on the new one; local `npm ci`, `npm run check` (251/251) and `npm run build` pass; `npm audit --omit=dev` shows only the triaged 3 high.
+- Human verification / remaining scope: the student commits and pushes the lockfile and checks that CI is green.

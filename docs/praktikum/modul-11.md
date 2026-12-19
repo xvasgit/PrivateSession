@@ -231,15 +231,17 @@ Riwayat Git juga dipindai gitleaks pada CI (job `secrets-scan`, Tugas 3 KKS; lih
 
 ### 4.3 Audit Dependensi dan Triase
 
-| Tahap                                                   | Hasil `npm audit --omit=dev --audit-level=high`                                                                                                      |
-| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sebelum ([`a03-sebelum.txt`](../bukti/a03-sebelum.txt)) | 6 temuan: 1 critical (`cross-spawn` 7.1.0), 3 high (`effect` → `@prisma/config` → `prisma`), 2 moderate (`fast-uri`, `semver` di bawah `sharp`)      |
-| `npm audit fix` (tanpa `--force`)                       | Hanya `package-lock.json` berubah: `cross-spawn` 7.1.2, `fast-uri` 3.1.9, `semver` diperbarui. Versi Next.js, Better Auth, dan Prisma tidak berubah. |
-| Sesudah ([`a03-sesudah.txt`](../bukti/a03-sesudah.txt)) | 3 high, satu rantai: `effect@3.20.0` ← `@prisma/config@7.10.1` ← `prisma@7.10.1`                                                                     |
+| Tahap                                                   | Hasil `npm audit --omit=dev --audit-level=high`                                                                                                                        |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sebelum ([`a03-sebelum.txt`](../bukti/a03-sebelum.txt)) | 6 temuan: 1 critical (`cross-spawn` 7.1.0), 3 high (`effect` → `@prisma/config` → `prisma`), 2 moderate (`fast-uri`, `semver` di bawah `sharp`)                        |
+| `npm audit fix` (tanpa `--force`)                       | Hanya `package-lock.json` berubah: `cross-spawn` 7.1.2, `fast-uri` 3.1.9, `semver`, dan `vite` 8.4.4 diperbarui. Versi Next.js, Better Auth, dan Prisma tidak berubah. |
+| Sesudah ([`a03-sesudah.txt`](../bukti/a03-sesudah.txt)) | 3 high, satu rantai: `effect@3.20.0` ← `@prisma/config@7.10.1` ← `prisma@7.10.1`                                                                                       |
 
 **Triase temuan tersisa.** Satu-satunya perbaikan yang ditawarkan adalah `npm audit fix --force`, yang menurunkan Prisma ke 6.12.0 (perubahan mayor yang merusak Prisma 7 dan adaptor PrismaPg), jadi tidak dijalankan. `effect` dipakai `@prisma/config` untuk memuat `prisma.config.ts` saat CLI Prisma (`generate`, `migrate`), bukan pada jalur permintaan HTTP. Celahnya berupa ReDoS pada `Schema.TemplateLiteral` dengan pola yang ditulis pengembang, bukan masukan pengguna. Rencana: naikkan Prisma ketika rilis 7.x memakai `effect` > 3.22.0, dipantau lewat `npm audit` di CI.
 
-`npm ci` dijalankan oleh workflow CI (`.github/workflows/ci.yml`) pada setiap push, sehingga lockfile baru terpasang persis. `npm audit signatures` gagal dua kali karena registry mengembalikan JSON tidak valid untuk atestasi `import-in-the-middle@3.5.2` (`FETCH_ERROR`); kegagalan ini tercatat apa adanya di `a03-sesudah.txt`.
+`npm ci` di CI langsung menangkap masalah rantai pasok yang nyata. Lockfile hasil `npm audit fix` pertama dibuat di Windows, dan npm memangkas entri opsional lintas platform (`@emnapi/core`, `@emnapi/runtime`, dependensi paket WASM `sharp` dan Tailwind). Akibatnya job `verify` pada PR #12 gagal di langkah `npm ci` dengan `Missing: @emnapi/runtime@1.11.3 from lock file`. Perbaikannya: `npm audit fix --package-lock-only` dijalankan dari lockfile `v0.3` di folder bersih tanpa `node_modules`, lalu dua entri `@emnapi` dikembalikan apa adanya dari lockfile `v0.3`. Hasilnya diverifikasi dengan `npm ci` di Linux (`node:24` di Docker, sama seperti GitHub Actions): exit 0. Advisori baru `vite` 8.3.x (critical, terbit setelah audit awal) ikut tertutup karena vite naik ke 8.4.4. Rincian ada di bagian akhir `a03-sesudah.txt`.
+
+`npm audit signatures` gagal dua kali karena registry mengembalikan JSON tidak valid untuk atestasi `import-in-the-middle@3.5.2` (`FETCH_ERROR`); kegagalan ini tercatat apa adanya di `a03-sesudah.txt`.
 
 ## 5. Autentikasi dan Log (A07, A09)
 

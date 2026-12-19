@@ -43,3 +43,18 @@ node_modules/effect
 - Perbaikan yang ditawarkan hanya --force = turun ke prisma@6.12.0 (perubahan mayor, merusak Prisma 7 + adaptor PrismaPg). Tidak dijalankan.
 - effect dipakai @prisma/config untuk memuat prisma.config.ts saat CLI Prisma (generate/migrate), bukan pada jalur permintaan HTTP. Celahnya ReDoS pada Schema.TemplateLiteral dengan pola yang ditulis pengembang, bukan masukan pengguna.
 - Rencana: naikkan prisma/@prisma/config saat rilis 7.x memakai effect > 3.22.0; dipantau lewat npm audit di CI.
+
+# Koreksi lockfile setelah CI gagal (PR #12, job verify, langkah "npm ci") — 2026-12-19
+# npm audit fix dijalankan di Windows dan memangkas entri opsional lintas platform dari package-lock.json:
+$ npm ci   # Linux (node:24 di Docker, sama seperti GitHub Actions), lockfile commit 61b819f
+npm error Missing: @emnapi/runtime@1.11.3 from lock file
+npm error Missing: @emnapi/core@1.11.3 from lock file
+npm ci exit: 1
+# Perbaikan: npm audit fix --package-lock-only dari lockfile v0.3 di folder bersih (tanpa node_modules),
+# lalu entri @emnapi/core dan @emnapi/runtime 1.11.3 dari lockfile v0.3 dikembalikan apa adanya.
+$ npm ci   # Linux (node:24 di Docker), lockfile perbaikan
+added 736 packages
+npm ci exit: 0
+$ npm audit --omit=dev --audit-level=high
+3 high severity vulnerabilities   # rantai effect -> @prisma/config -> prisma (triase di atas)
+# Advisori baru vite 8.3.0-8.3.6 (critical, GHSA-p4f5-76q4-ffq7, terbit setelah audit awal) ikut tertutup: vite 8.4.4.
