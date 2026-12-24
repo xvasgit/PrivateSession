@@ -1,0 +1,27 @@
+# Modul 12, 23 Desember 2026. Keluaran asli; kode warna dan jalur lokal dihapus.
+$ npm audit --omit=dev --audit-level=high     # SEBELUM, ringkasan (package-lock.json hasil Modul 11)
+4 high severity vulnerabilities: effect <=3.22.0 (GHSA-7589-6fvf-x4pw, lewat @prisma/config -> prisma)
+                                 mysql2 <=3.24.6 (GHSA-f763-mv98-7rv9, lewat prisma)
+Satu-satunya perbaikan otomatis: "npm audit fix --force" -> prisma@8.0.1 (perubahan mayor).
+$ npm audit                                   # SEBELUM, ringkasan, termasuk devDependencies
+9 vulnerabilities (1 moderate, 8 high)
+
+--- Tindak lanjut: "overrides" untuk effect 3.22.6 dan mysql2 3.27.0, serve 14.2.5 -> 14.2.8 ---
+
+$ npm audit --omit=dev --audit-level=high     # SESUDAH
+found 0 vulnerabilities
+kode keluar: 0
+$ npm audit                                   # SESUDAH, termasuk devDependencies
+found 0 vulnerabilities
+kode keluar: 0
+
+$ npm ls effect mysql2
++-- better-auth@1.7.18
+| `-- mysql2@3.27.0 overridden
+`-- prisma@7.10.1
+  +-- @prisma/config@7.10.1
+  | `-- effect@3.22.6 overridden
+  `-- mysql2@3.27.0 deduped
+
+# Lockfile diuji di Linux (WSL Ubuntu, Node 24.24.0), karena npm di Windows membuang entri @emnapi/*:
+new lock: npm ci exit 0 on Linux, node v24.24.0

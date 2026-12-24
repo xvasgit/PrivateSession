@@ -450,3 +450,12 @@
 - Output used: regenerated `package-lock.json` (lockfile-only audit fix from the `v0.3` lockfile, two `@emnapi` entries restored); notes in `docs/bukti/a03-sesudah.txt`, `docs/praktikum/modul-11.md` and `docs/keamanan.md`.
 - Verification: Linux `npm ci` in Docker `node:24` reproduced the CI error on the old lockfile and passed on the new one; local `npm ci`, `npm run check` (251/251) and `npm run build` pass; `npm audit --omit=dev` shows only the triaged 3 high.
 - Human verification / remaining scope: the student commits and pushes the lockfile and checks that CI is green.
+
+### 2026-12-23 — Practicum module 12: automated tests and technical document draft (Claude Code)
+
+- Tool / Agent: Claude Code (Claude Opus 5.6).
+- Purpose / prompt: feasibility check of the module 12 PDF, then "branch sudah dibuat. kerjakan hingga modul-12.md siap" (no screenshots).
+- Output used: `vitest.config.mts` (projects `unit` and `integrasi`, coverage thresholds), `playwright.config.ts` (setup project, `*_test` database, port 3100), `tests/support/{env-uji,e2e,data-e2e}.ts`, `prisma/seed-uji.ts`, new specs (`akses-tidak-sah`, `alur-inti`, `auth.setup`), new Vitest files (`meetings/schema`, `env-uji`, `api-db/sesi`) and cases in two existing ones, npm scripts, `.env.test.example`, `.github/dependabot.yml`, `overrides` for `effect` and `mysql2`, `serve` 14.2.8, `docs/bukti/m12-*.txt`, `docs/bukti/audit-modul-12.txt`, `docs/praktikum/modul-12.md`, README and `docs/keamanan.md` updates.
+- Verification: `CI=1 npm run uji:semua` exit 0 (282 unit, 375 with integration, 91.96% lines, 99 E2E, no retries); six deliberate control breakages each turned the intended tests red; `npm audit` 0 findings; `npm ci` with the new lockfile passes on Linux.
+- Corrected AI mistake: the module 12 preliminary assignment listed HTTP 404 for the `/admin/accounts/` page; the page renders the not-found UI with status 200.
+- Human verification / remaining scope: the student reviews the document, commits, opens the pull request and checks CI.
