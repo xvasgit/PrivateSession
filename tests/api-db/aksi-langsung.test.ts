@@ -93,6 +93,81 @@ describe("Server Action saveMeetingCommand called directly", () => {
   });
 });
 
+describe("transcript segments: only the meeting owner can change them", () => {
+  const segmen = () =>
+    getPrisma().transcriptSegment.findMany({ orderBy: { id: "asc" } });
+  const kirim = (values: Record<string, string>) =>
+    saveMeetingCommand({}, form(values));
+  let segmenA = "";
+  let meetingB = "";
+
+  beforeEach(async () => {
+    sebagai("A");
+    await expect(
+      kirim({
+        operation: "createSegment",
+        sessionId: id,
+        sequence: "1",
+        content: "Transkrip sintetis A.",
+      }),
+    ).rejects.toThrow(`REDIRECT:/meetings/${id}/`);
+    segmenA = String((await segmen())[0].id);
+    const milikB = await getPrisma().meetingSession.create({
+      data: {
+        ownerId: data.B.id,
+        sessionCode: "UJI-B",
+        title: "Rapat sintetis B",
+      },
+    });
+    meetingB = String(milikB.id);
+  });
+
+  // B tries A's meeting id, then B's own meeting id with A's segment id.
+  it.each(["A", "B"])(
+    "B cannot edit or delete A's segment through meeting %s",
+    async (lewat) => {
+      const sessionId = lewat === "A" ? id : meetingB;
+      const sebelum = await segmen();
+      sebagai("B");
+      const perintahB: Record<string, string>[] = [
+        { operation: "updateSegment", content: "Diubah oleh B." },
+        { operation: "deleteSegment", confirmation: "true" },
+      ];
+      for (const perintah of perintahB)
+        expect(
+          (await kirim({ ...perintah, id: segmenA, sessionId })).message,
+        ).toContain("no longer available");
+      expect(await segmen()).toEqual(sebelum);
+    },
+  );
+
+  it("the owner edits (new IV, still ciphertext) and deletes a segment", async () => {
+    const [sebelum] = await segmen();
+    await expect(
+      kirim({
+        operation: "updateSegment",
+        id: segmenA,
+        sessionId: id,
+        content: "Transkrip sintetis baru.",
+      }),
+    ).rejects.toThrow(`REDIRECT:/meetings/${id}/`);
+    const [sesudah] = await segmen();
+    expect(sesudah.iv).not.toEqual(sebelum.iv);
+    expect(
+      Buffer.from(sesudah.contentCiphertext).includes("Transkrip sintetis"),
+    ).toBe(false);
+    await expect(
+      kirim({
+        operation: "deleteSegment",
+        id: segmenA,
+        sessionId: id,
+        confirmation: "true",
+      }),
+    ).rejects.toThrow(`REDIRECT:/meetings/${id}/`);
+    expect(await segmen()).toEqual([]);
+  });
+});
+
 describe("Server Action accountCommand called directly", () => {
   const status = (target: string, value: "ACTIVE" | "DISABLED") =>
     accountCommand(
@@ -128,6 +203,27 @@ describe("Server Action accountCommand called directly", () => {
     });
     expect(b.status).toBe(statusB);
     expect(b._count.sessions).toBe(sesiB);
+  });
+
+  it("ADMIN creates a MEMBER with a hashed, initial password", async () => {
+    sebagai("ADMIN");
+    const hasil = await accountCommand(
+      {},
+      form({
+        operation: "createMember",
+        name: "Anggota Sintetis",
+        email: "anggota@example.invalid",
+        password: "kata-sandi-sintetis-123",
+      }),
+    );
+    expect(hasil.success).toBe(true);
+    const baru = await getPrisma().user.findUniqueOrThrow({
+      where: { email: "anggota@example.invalid" },
+      include: { accounts: true },
+    });
+    expect(baru).toMatchObject({ role: "MEMBER", mustChangePassword: true });
+    expect(baru.accounts).toHaveLength(1);
+    expect(baru.accounts[0].password).not.toContain("kata-sandi-sintetis-123");
   });
 
   it("role injection through the profile form is rejected", async () => {

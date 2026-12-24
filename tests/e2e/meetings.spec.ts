@@ -2,32 +2,21 @@ import { fixtureUser, removeFixtureUser } from "../support/auth-fixtures";
 import { expect, test, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import type { PrismaClient } from "../../generated/prisma/client";
+import {
+  ALASAN_LEWATI,
+  bukaDbUji,
+  kirimFormMasuk,
+  TANPA_DATABASE,
+} from "../support/e2e";
 
-test.skip(
-  process.env.PLAYWRIGHT_DATABASE !== "1",
-  "Opt in to the owned local database lab with PLAYWRIGHT_DATABASE=1.",
-);
+test.skip(TANPA_DATABASE, ALASAN_LEWATI);
 const prefix = `M06-BROWSER-${randomUUID()}`;
 let db: PrismaClient;
 let account: Awaited<ReturnType<typeof fixtureUser>>;
 
 test.beforeAll(async () => {
-  if (process.env.PLAYWRIGHT_DATABASE !== "1") return;
-  await import("../../scripts/load-lab-env");
-  const { localDatabaseUrl } = await import("../../lib/database/lab-config");
-  const url = localDatabaseUrl(process.env.DATABASE_URL);
-  if (decodeURIComponent(new URL(url).pathname) !== "/privatesession_dev")
-    throw new Error("Use the dedicated local development lab database.");
-  const { PrismaPg } = await import("@prisma/adapter-pg");
-  const { PrismaClient } = await import("../../generated/prisma/client");
-  db = new PrismaClient({
-    adapter: new PrismaPg({
-      connectionString: url,
-      connectionTimeoutMillis: 5000,
-    }),
-    log: [],
-    errorFormat: "minimal",
-  });
+  if (TANPA_DATABASE) return;
+  db = bukaDbUji();
   account = await fixtureUser(db);
 });
 test.afterAll(async () => {
@@ -56,17 +45,7 @@ test.afterAll(async () => {
 });
 
 async function signIn(page: Page) {
-  await page.goto("/sign-in/");
-  await page.getByLabel("Email", { exact: true }).fill(account.email);
-  await page.getByLabel("Password", { exact: true }).fill(account.password);
-  const response = page.waitForResponse((r) =>
-    r.url().includes("/api/auth/sign-in/email"),
-  );
-  await page.getByRole("button", { name: "Sign in" }).click();
-  if ((await response).status() === 429) {
-    await new Promise((resolve) => setTimeout(resolve, 11000));
-    await page.getByRole("button", { name: "Sign in" }).click();
-  }
+  await kirimFormMasuk(page, account);
   await expect(page).toHaveURL(/\/meetings\/$/);
   await expect(
     page.getByRole("heading", { name: "Meetings", exact: true }),

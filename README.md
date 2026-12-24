@@ -91,38 +91,33 @@ No microphone/screen capture, media storage, AI requests, MCP, or client-side st
 
 ## Verification commands
 
-| Command                             | Purpose                                                                              |
-| ----------------------------------- | ------------------------------------------------------------------------------------ |
-| `npm run check`                     | Lint, types, unit tests, formatting                                                  |
-| `npm test -- tests/crypto`          | Current crypto and retained historical adapter regression tests                      |
-| `npm run build`                     | Default production build (Turbopack, Cache Components); needs no database            |
-| `npm run build -- --webpack`        | Webpack production build fallback                                                    |
-| `npm start`                         | Serve the production build on loopback                                               |
-| `npm run db:test`                   | Real CRUD, relationship and transaction checks using isolated synthetic fixtures     |
-| `npm run db:verify`                 | Verify expected seed content with the original key in a fresh process                |
-| `npm run db:verify -- --seed-twice` | Compare existing fixture records across repeated seed runs                           |
-| `npm run test:e2e`                  | Public navigation, persistent accounts, ownership and metadata tests at three widths |
-| `npm run test:db`                   | Module 9-10 Route Handler and access tests on the separate `*_test` database         |
-| `npm run test:run`                  | `npm test` followed by `npm run test:db`                                             |
-| `npm run db:test:migrate`           | Apply migrations to the database named in `.env.test`                                |
+| Command                             | Purpose                                                                            |
+| ----------------------------------- | ---------------------------------------------------------------------------------- |
+| `npm run check`                     | Lint, types, unit tests, formatting                                                |
+| `npm test -- tests/crypto`          | Current crypto and retained historical adapter regression tests                    |
+| `npm run build`                     | Default production build (Turbopack, Cache Components); needs no database          |
+| `npm run build -- --webpack`        | Webpack production build fallback                                                  |
+| `npm start`                         | Serve the production build on loopback                                             |
+| `npm run db:test`                   | Real CRUD, relationship and transaction checks using isolated synthetic fixtures   |
+| `npm run db:verify`                 | Verify expected seed content with the original key in a fresh process              |
+| `npm run db:verify -- --seed-twice` | Compare existing fixture records across repeated seed runs                         |
+| `npm run test:e2e`                  | Playwright without a database: public pages only, at three widths (used by CI)     |
+| `npm run e2e`                       | Seed the test database, build, then the full Playwright suite incl. access denials |
+| `npm run test:cakupan`              | Unit and database projects with v8 coverage (thresholds: 70% lines, 60% branches)  |
+| `npm run uji:semua`                 | Everything: check, test migrations, coverage, build and E2E                        |
+| `npm run test:db`                   | Vitest project `integrasi` on the separate `*_test` database (= `test:integrasi`)  |
+| `npm run test:run`                  | `npm test` followed by `npm run test:db`                                           |
+| `npm run db:test:migrate`           | Apply migrations to the database named in `.env.test`                              |
 
-After building and installing Chromium with `npx playwright install chromium`, enable database browser cases:
+Install Chromium once with `npx playwright install chromium`, then run `npm run e2e` (module 12). It never touches the development database: `playwright.config.ts` loads only `.env.test`, refuses database names that do not end in `_test`, and starts the production build on port 3100 with throwaway data and session keys. The review-signing key is the exception: a production build accepts only the public keys in `lib/crypto/review-keys.json`, so the matching private key still comes from `.env.local`. `npm run db:uji` empties the test database and seeds the synthetic `@uji.local` accounts. Do not run `npm run e2e` and `npm run test:db` at the same time; they share that database.
 
-```powershell
-$env:PLAYWRIGHT_DATABASE='1'
-$env:PLAYWRIGHT_PORT='3101'
-npm run test:e2e -- --workers 2
-Remove-Item Env:PLAYWRIGHT_DATABASE
-Remove-Item Env:PLAYWRIGHT_PORT
-```
-
-Use a free port; tests never reuse an occupied server. Database tests create uniquely identified synthetic records and clean up only their own fixtures. Run `node scripts/test-meeting-restart.mjs` after building to verify persistence across a restart using its own loopback server and synthetic fixture; it verifies the session and saved text survive restart, then checks that logout/replay remains rejected after another restart and cleans up. See [actual results and limitations](EVALUASI.md). The earlier Next.js 16.4.0 framework vulnerability was resolved by upgrading to Next.js `16.4.5` (`npm audit` on 2026-12-16 reports 0 advisories for `next`); remaining transitive dependency advisories and deployment limitations are tracked in [docs/keamanan.md#limitations-and-residual-risk](docs/keamanan.md#limitations-and-residual-risk).
+Run `node scripts/test-meeting-restart.mjs` after building to verify persistence across a restart using its own loopback server and synthetic fixture; it verifies the session and saved text survive restart, then checks that logout/replay remains rejected after another restart and cleans up. See [actual results and limitations](EVALUASI.md). The earlier Next.js 16.4.0 framework vulnerability was resolved by upgrading to Next.js `16.4.5` (`npm audit` on 2026-12-16 reports 0 advisories for `next`); remaining transitive dependency advisories and deployment limitations are tracked in [docs/keamanan.md#limitations-and-residual-risk](docs/keamanan.md#limitations-and-residual-risk).
 
 Run `npm run test:access` for the paired access-control matrix. It uses the owned, separately created `privatesession_auth_rehearsal` database (same local role/connection, separate database name) with current migrations. The user initially creates it in pgAdmin; tests never reset a database. It creates and removes only its own synthetic accounts/meetings. For manual account/cookie evidence, follow [the access test document](security/access-tests.md).
 
-### Module 9 API test database
+### Test database (`.env.test`)
 
-`npm run test:db` refuses to run unless `.env.test` names a database ending in `_test`; it empties that database before each test. Create it once (for example `createdb -U postgres privatesession_test`), then create the ignored `.env.test` with `DATABASE_URL` for that database and `CUACA_API_URL=https://api.open-meteo.invalid/v1/forecast`, and run `npm run db:test:migrate`. A random test-only encryption key is generated when `DATA_ENCRYPTION_KEY` is absent. CI runs only `npm test`, which excludes `tests/api-db/`.
+`npm run test:db` refuses to run unless `.env.test` names a database ending in `_test`; it empties that database before each test. Create it once (for example `createdb -U postgres privatesession_test`), then copy `.env.test.example` to the ignored `.env.test`, set `DATABASE_URL` for that database, `SANDI_UJI` (12-128 characters, E2E accounts only) and `CUACA_API_URL=https://api.open-meteo.invalid/v1/forecast`, and run `npm run db:test:migrate`. A random test-only encryption key is generated when `DATA_ENCRYPTION_KEY` is absent. CI runs only `npm test` (project `unit`), which excludes `tests/api-db/`.
 
 ## Tugas 3 (`v0.3`) evidence
 

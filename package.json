@@ -12,13 +12,18 @@
     "start": "next start --hostname 127.0.0.1 --port 3000",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "format": "prettier --write app components lib tests scripts prisma/*.ts *.json *.mjs *.ts .github/workflows/*.yml",
-    "format:check": "prettier --check app components lib tests scripts prisma/*.ts *.json *.mjs *.ts .github/workflows/*.yml",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "test:db": "vitest run --config vitest.db.config.mts",
+    "format": "prettier --write app components lib tests scripts prisma/*.ts *.json *.mjs *.mts *.ts .github/*.yml .github/workflows/*.yml",
+    "format:check": "prettier --check app components lib tests scripts prisma/*.ts *.json *.mjs *.mts *.ts .github/*.yml .github/workflows/*.yml",
+    "test": "vitest run --project unit",
+    "test:unit": "vitest run --project unit",
+    "test:integrasi": "vitest run --project integrasi",
+    "test:cakupan": "vitest run --coverage",
+    "test:watch": "vitest --project unit",
+    "test:db": "vitest run --project integrasi",
     "test:run": "npm test && npm run test:db",
     "test:e2e": "playwright test",
+    "e2e": "npm run db:uji && npm run build && node node_modules/dotenv-cli/cli.js -v PLAYWRIGHT_DATABASE=1 -- playwright test",
+    "uji:semua": "npm run check && npm run db:test:migrate && npm run test:cakupan && npm run e2e",
     "audit:ui": "node scripts/audit-ui.mjs",
     "security:headers": "node scripts/cek-header.mjs",
     "db:validate": "prisma validate",
@@ -28,7 +33,8 @@
     "db:seed": "prisma db seed",
     "db:verify": "tsx scripts/verify-lab-db.ts",
     "db:test": "tsx scripts/test-meeting-db.ts",
-    "db:test:migrate": "dotenv -e .env.test -o -- prisma migrate deploy",
+    "db:test:migrate": "node node_modules/dotenv-cli/cli.js -e .env.test -o -- prisma migrate deploy",
+    "db:uji": "npm run db:test:migrate && tsx prisma/seed-uji.ts",
     "postinstall": "prisma generate",
     "check": "npm run lint && npm run typecheck && npm test && npm run format:check",
     "auth:bootstrap": "tsx scripts/bootstrap-accounts.ts",
@@ -55,6 +61,7 @@
     "@types/pg": "^8.23.1",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@vitest/coverage-v8": "5.0.4",
     "dotenv-cli": "^11.1.0",
     "eslint": "9.39.5",
     "eslint-config-next": "16.4.5",
@@ -62,10 +69,18 @@
     "postcss": "^8.5.6",
     "prettier": "3.9.10",
     "prisma": "^7.10.1",
-    "serve": "14.2.5",
+    "serve": "14.2.8",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
     "typescript": "5.9.3",
     "vitest": "5.0.4"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.6"
+    },
+    "prisma": {
+      "mysql2": "3.27.0"
+    }
   }
 }

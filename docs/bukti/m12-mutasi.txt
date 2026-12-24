@@ -1,0 +1,204 @@
+# Modul 12, 23 Desember 2026. Keluaran asli; kode warna dan jalur lokal dihapus.
+# Setiap mutasi merusak satu kontrol, menjalankan uji, lalu kode dikembalikan (git status lib/ app/ bersih).
+
+================ A. UNIT: PEMILIK DIAMBIL DARI FORMULIR ================
+### MUTASI: pemilik diambil dari formulir
+# app/meetings/actions.ts: - aktorDari(p),
+# app/meetings/actions.ts: + { ...aktorDari(p), userId: String(form.get("userId") ?? p.id) },
+ RUN  v5.0.4 <repo>
+ ❯ |unit| tests/database/meetings.test.ts (36 tests | 1 failed) 90ms
+   ❯ protected meeting actions (19)
+     × takes the owner from the session, never from the form (module 12) 12ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |unit| tests/database/meetings.test.ts > protected meeting actions > takes the owner from the session, never from the form (module 12)
+AssertionError: expected "vi.fn()" to be called with arguments: [ {}, …(3) ]
+Received:
+  1st vi.fn() call:
+@@ -1,10 +1,10 @@
+  [
+    {},
+    {
+      "sessionId": "session",
+-     "userId": "synthetic",
++     "userId": "u-lain",
+    },
+    {},
+    {
+      "operation": "createMeeting",
+      "sessionCode": "lab",
+Number of calls: 1
+ ❯ tests/database/meetings.test.ts:233:26
+    231|       ),
+    232|     ).rejects.toThrow("REDIRECT:/meetings/1/");
+    233|     expect(mocks.mutate).toHaveBeenCalledWith(
+       |                          ^
+    234|       mocks.db,
+    235|       { userId: "synthetic", sessionId: "session" },
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ Test Files  1 failed (1)
+      Tests  1 failed | 35 passed (36)
+   Start at  17:34:06
+   Duration  1.47s (import 44%, transform 40%, tests 14%, worker 2%)
+
+================ B. UNIT: trim() DIHAPUS ================
+### MUTASI: trim() dihapus
+# lib/meetings/schema.ts: - title: z.string().trim().min(3).max(80)
+# lib/meetings/schema.ts: + title: z.string().min(3).max(80)
+ RUN  v5.0.4 <repo>
+ ❯ |unit| tests/meetings/schema.test.ts (25 tests | 1 failed) 65ms
+   ❯ meetingCreateApiSchema (12)
+     × menolak judul 2 karakter + spasi pada field yang tepat 8ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |unit| tests/meetings/schema.test.ts > meetingCreateApiSchema > menolak judul 2 karakter + spasi pada field yang tepat
+AssertionError: Target cannot be null or undefined.
+ ❯ tests/meetings/schema.test.ts:48:20
+     46|   ])("menolak %s pada field yang tepat", (_, data, field, code) => {
+     47|     const issues = meetingCreateApiSchema.safeParse(data).error?.issue…
+     48|     expect(issues).toHaveLength(1);
+       |                    ^
+     49|     expect(issues![0]).toMatchObject({ path: [field], code });
+     50|   });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ Test Files  1 failed (1)
+      Tests  1 failed | 24 passed (25)
+   Start at  17:34:16
+   Duration  1.69s (import 58%, transform 32%, tests 8%, worker 2%)
+
+================ C. UNIT: strict() DIHAPUS ================
+### MUTASI: strict() dihapus
+# lib/meetings/schema.ts: - meetingSchema.strict()
+# lib/meetings/schema.ts: + meetingSchema
+ RUN  v5.0.4 <repo>
+ ❯ |unit| tests/meetings/schema.test.ts (25 tests | 1 failed) 37ms
+   ❯ meetingCreateApiSchema (12)
+     × menolak field tambahan ownerId (mass assignment) 7ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |unit| tests/meetings/schema.test.ts > meetingCreateApiSchema > menolak field tambahan ownerId (mass assignment)
+AssertionError: Target cannot be null or undefined.
+ ❯ tests/meetings/schema.test.ts:57:20
+     55|       ownerId: "u-lain",
+     56|     }).error?.issues;
+     57|     expect(issues).toHaveLength(1);
+       |                    ^
+     58|     expect(issues![0]).toMatchObject({
+     59|       code: "unrecognized_keys",
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ Test Files  1 failed (1)
+      Tests  1 failed | 24 passed (25)
+   Start at  17:34:24
+   Duration  3.40s (import 56%, transform 39%, tests 3%, worker 2%)
+
+================ D. UNIT: IZIN DILONGGARKAN ================
+### MUTASI: izin pengguna:lihat dilonggarkan
+# lib/otorisasi.ts: - "pengguna:lihat": ADMIN_SAJA
+# lib/otorisasi.ts: + "pengguna:lihat": SEMUA_PERAN
+ RUN  v5.0.4 <repo>
+ ❯ |unit| tests/otorisasi.test.ts (21 tests | 1 failed) 42ms
+   ❯ access matrix (lib/otorisasi.ts) (21)
+     × pengguna:lihat: guest false, MEMBER false, ADMIN true 19ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |unit| tests/otorisasi.test.ts > access matrix (lib/otorisasi.ts) > pengguna:lihat: guest false, MEMBER false, ADMIN true
+AssertionError: expected true to be false // Object.is equality
+- Expected
++ Received
+- false
++ true
+ ❯ tests/otorisasi.test.ts:54:33
+     52|   it.each(MATRIKS)("%s: guest %s, MEMBER %s, ADMIN %s", (izin, t, m, a…
+     53|     expect(boleh(null, izin)).toBe(t);
+     54|     expect(boleh(MEMBER, izin)).toBe(m);
+       |                                 ^
+     55|     expect(boleh(ADMIN, izin)).toBe(a);
+     56|   });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ Test Files  1 failed (1)
+      Tests  1 failed | 20 passed (21)
+   Start at  17:34:37
+   Duration  1.30s (transform 56%, import 25%, tests 10%, worker 7%, environment 2%)
+
+================ E. INTEGRASI: FILTER PEMILIK DIHAPUS ================
+### MUTASI: lib/otorisasi.ts cakupanMeeting(): "return { ownerId: p.id }" -> "return {} as { ownerId: string }"
+$ vitest run --project integrasi akses-tidak-sah aksi-langsung   (baris ringkas)
+ ❯ |integrasi| tests/api-db/akses-tidak-sah.test.ts (27 tests | 9 failed) 10174ms
+   ❯ DELETE /api/v1/meetings/{id} (5)
+     × pengguna lain (IDOR) (B) menghasilkan 404 423ms
+     × ADMIN bukan pemilik (ADMIN) menghasilkan 404 378ms
+   ❯ PATCH /api/v1/meetings/{id} (4)
+     × pengguna lain (IDOR) (B) menghasilkan 404 360ms
+     × ADMIN bukan pemilik (ADMIN) menghasilkan 404 336ms
+   ❯ GET /api/v1/meetings/{id} and /segments/ (8)
+     × meeting: pengguna lain (IDOR) (B) menghasilkan 404 340ms
+     × meeting: ADMIN bukan pemilik (ADMIN) menghasilkan 404 405ms
+     × segmen: pengguna lain (IDOR) (B) menghasilkan 404 385ms
+     × 404 for someone else's meeting is indistinguishable from a missing id 365ms
+   ❯ GET and POST /api/v1/meetings/ (2)
+     × lists only the caller's meetings 379ms
+ ❯ |integrasi| tests/api-db/aksi-langsung.test.ts (14 tests | 5 failed) 5845ms
+   ❯ Server Action saveMeetingCommand called directly (6)
+     × updateMeeting: pengguna lain (IDOR) (B) 369ms
+     × updateMeeting: ADMIN bukan pemilik (ADMIN) 354ms
+     × B cannot add a transcript segment to A's meeting 387ms
+     × B cannot delete A's meeting; the row stays 429ms
+   ❯ transcript segments: only the meeting owner can change them (3)
+     × B cannot edit or delete A's segment through meeting A 437ms
+AssertionError: expected 204 to be 404 // Object.is equality
+ ❯ tests/api-db/akses-tidak-sah.test.ts:57:24
+AssertionError: expected 200 to be 404 // Object.is equality
+ ❯ tests/api-db/akses-tidak-sah.test.ts:78:24
+AssertionError: expected 200 to be 404 // Object.is equality
+ ❯ tests/api-db/akses-tidak-sah.test.ts:91:67
+AssertionError: expected 200 to be 404 // Object.is equality
+ ❯ tests/api-db/akses-tidak-sah.test.ts:113:24
+AssertionError: expected 200 to be 404 // Object.is equality
+ ❯ tests/api-db/akses-tidak-sah.test.ts:125:35
+AssertionError: expected [ { id: 74, …(4) } ] to deeply equal []
+ ❯ tests/api-db/akses-tidak-sah.test.ts:133:67
+AssertionError: expected 'Meeting changes saved.' to contain 'no longer available'
+ ❯ tests/api-db/aksi-langsung.test.ts:65:36
+ ❯ tests/api-db/aksi-langsung.test.ts:7:11
+ ❯ Module.saveMeetingCommand app/meetings/actions.ts:82:3
+ ❯ tests/api-db/aksi-langsung.test.ts:71:19
+AssertionError: expected [Function] to throw error including 'could not be deleted' but got 'REDIRECT:/meetings/'
+ ❯ tests/api-db/aksi-langsung.test.ts:91:6
+ ❯ tests/api-db/aksi-langsung.test.ts:7:11
+ ❯ Module.saveMeetingCommand app/meetings/actions.ts:82:3
+ ❯ tests/api-db/aksi-langsung.test.ts:138:12
+ Test Files  2 failed (2)
+      Tests  14 failed | 27 passed (41)
+
+================ F. E2E: MUTASI E, APLIKASI DIBANGUN ULANG ================
+$ playwright test akses-tidak-sah --project=desktop   (baris ringkas)
+  ok  3 [setup] › tests\e2e\auth.setup.ts:8:3 › masuk sebagai pengguna1 (3.5s)
+  ok  1 [setup] › tests\e2e\auth.setup.ts:8:3 › masuk sebagai pengguna2 (3.6s)
+  ok  2 [setup] › tests\e2e\auth.setup.ts:8:3 › masuk sebagai admin (4.1s)
+  ok  4 [desktop] › tests\e2e\akses-tidak-sah.spec.ts:55:3 › tanpa login › PATCH dengan cookie sesi palsu ditolak 401 (364ms)
+  ok  5 [desktop] › tests\e2e\akses-tidak-sah.spec.ts:158:5 › kontrol positif › admin › GET /api/v1/pengguna/ menghasilkan 200 (753ms)
+  ok  7 [desktop] › tests\e2e\akses-tidak-sah.spec.ts:32:5 › tanpa login › halaman /meetings/new/ dialihkan ke /sign-in/ (869ms)
+  ok  8 [desktop] › tests\e2e\akses-tidak-sah.spec.ts:69:3 › sebagai pengguna1 (MEMBER) › peran salah: GET /api/v1/pengguna/ ditolak 403 tanpa daftar email (441ms)
+  x   6 [desktop] › tests\e2e\akses-tidak-sah.spec.ts:100:5 › sebagai pengguna1 (MEMBER) › objek pengguna2: halaman /meetings/9002/ menampilkan "not found" tanpa data (962ms)
+  x   9 [desktop] › tests\e2e\akses-tidak-sah.spec.ts:164:5 › kontrol positif › admin › tetap 404 untuk meeting milik pengguna2 (ADMIN tidak melewati kepemilikan) (234ms)
+  ok 11 [desktop] › tests\e2e\akses-tidak-sah.spec.ts:77:3 › sebagai pengguna1 (MEMBER) › peran salah: POST /api/v1/templates/ ditolak 403 dan tidak menyimpan apa pun (143ms)
+  ok 10 [desktop] › tests\e2e\akses-tidak-sah.spec.ts:32:5 › tanpa login › halaman /meetings/9002/ dialihkan ke /sign-in/ (349ms)
+  ok 13 [desktop] › tests\e2e\akses-tidak-sah.spec.ts:38:3 › tanpa login › GET /api/v1/meetings/ ditolak 401 (244ms)
+  ok 12 [desktop] › tests\e2e\akses-tidak-sah.spec.ts:100:5 › sebagai pengguna1 (MEMBER) › peran salah: halaman /admin/accounts/ menampilkan "not found" tanpa data (946ms)
+  ok 14 [desktop] › tests\e2e\akses-tidak-sah.spec.ts:44:3 › tanpa login › POST /api/v1/meetings/ ditolak 401 dan tidak menyimpan apa pun (792ms)
+  ok 15 [desktop] › tests\e2e\akses-tidak-sah.spec.ts:176:5 › kontrol positif › pengguna2 › pemilik membaca meeting miliknya: 200 (662ms)
+  x  16 [desktop] › tests\e2e\akses-tidak-sah.spec.ts:112:3 › sebagai pengguna1 (MEMBER) › objek pengguna2: GET meeting dan segmen menghasilkan 404 tanpa data (689ms)
+  x  17 [desktop] › tests\e2e\akses-tidak-sah.spec.ts:124:3 › sebagai pengguna1 (MEMBER) › objek pengguna2: 404 tidak dapat dibedakan dari id yang tidak ada (504ms)
+  x  18 [desktop] › tests\e2e\akses-tidak-sah.spec.ts:140:3 › sebagai pengguna1 (MEMBER) › objek pengguna2: PATCH dan DELETE menghasilkan 404 dan data tetap (4.0s)
+    Error: expect(received).not.toContain(expected) // indexOf
+    Expected substring: not "Rapat rahasia pengguna2"
+    Error: expect(received).toBe(expected) // Object.is equality
+    Expected: 404
+    Received: 200
+    Error: expect(received).toBe(expected) // Object.is equality
+    Expected: 404
+    Received: 200
+    Error: expect(received).toBe(expected) // Object.is equality
+    Expected: 404
+    Received: 200
+    Error: expect(received).toBe(expected) // Object.is equality
+    Expected: 404
+    Received: 200
+  5 failed
+  13 passed (1.7m)

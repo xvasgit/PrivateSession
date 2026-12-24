@@ -223,6 +223,20 @@ describe("protected meeting actions", () => {
       mocks.redirect.mock.invocationCallOrder[0],
     );
   });
+  it("takes the owner from the session, never from the form (module 12)", async () => {
+    await expect(
+      saveMeetingCommand(
+        {},
+        data({ ...valid, ownerId: "u-lain", userId: "u-lain" }),
+      ),
+    ).rejects.toThrow("REDIRECT:/meetings/1/");
+    expect(mocks.mutate).toHaveBeenCalledWith(
+      mocks.db,
+      { userId: "synthetic", sessionId: "session" },
+      {},
+      valid, // the smuggled keys are stripped by the schema
+    );
+  });
   it.each(["P2002", "P2003", "P2025", "unknown"])(
     "returns safe %s without revalidation/redirect",
     async (code) => {

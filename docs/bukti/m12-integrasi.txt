@@ -1,0 +1,166 @@
+# Modul 12, 23 Desember 2026. Keluaran asli; kode warna dan jalur lokal dihapus.
+$ npm run test:integrasi -- --reporter=verbose   # basis data privatesession_test
+
+> private-session@0.0.0 test:integrasi
+> vitest run --project integrasi --reporter=verbose
+
+ RUN  v5.0.4 <repo>
+
+ ✓ |integrasi| tests/api-db/akses-tidak-sah.test.ts > DELETE /api/v1/meetings/{id} > tanpa sesi (tamu) menghasilkan 401 694ms
+stderr | tests/api-db/akses-tidak-sah.test.ts > DELETE /api/v1/meetings/{id} > sandi awal belum diganti (SANDI_AWAL) menghasilkan 403
+{"userId":"a87f1e3b-de84-47d7-a98d-70c5e82c108c","izin":"meeting:hapus","alasan":"sandi_awal","status":403,"rute":"/api/v1/meetings/","waktu":"2026-12-23T11:01:22.662Z","jenis":"akses_ditolak"}
+
+ ✓ |integrasi| tests/api-db/akses-tidak-sah.test.ts > DELETE /api/v1/meetings/{id} > sandi awal belum diganti (SANDI_AWAL) menghasilkan 403 340ms
+stderr | tests/api-db/akses-tidak-sah.test.ts > DELETE /api/v1/meetings/{id} > pengguna lain (IDOR) (B) menghasilkan 404
+{"userId":"0a0252d5-bf18-403e-af10-ff4222aaaf4f","meetingId":104,"alasan":"bukan_pemilik_atau_tidak_ada","status":404,"rute":"DELETE /api/v1/meetings/[id]/","waktu":"2026-12-23T11:01:23.024Z","jenis":"akses_ditolak"}
+
+ ✓ |integrasi| tests/api-db/akses-tidak-sah.test.ts > DELETE /api/v1/meetings/{id} > pengguna lain (IDOR) (B) menghasilkan 404 362ms
+stderr | tests/api-db/akses-tidak-sah.test.ts > DELETE /api/v1/meetings/{id} > ADMIN bukan pemilik (ADMIN) menghasilkan 404
+{"userId":"52fb4804-5776-4499-8114-06e6a58ed221","meetingId":105,"alasan":"bukan_pemilik_atau_tidak_ada","status":404,"rute":"DELETE /api/v1/meetings/[id]/","waktu":"2026-12-23T11:01:23.356Z","jenis":"akses_ditolak"}
+
+ ✓ |integrasi| tests/api-db/akses-tidak-sah.test.ts > DELETE /api/v1/meetings/{id} > ADMIN bukan pemilik (ADMIN) menghasilkan 404 331ms
+ ✓ |integrasi| tests/api-db/akses-tidak-sah.test.ts > DELETE /api/v1/meetings/{id} > pemilik (A) menghasilkan 204 356ms
+ ✓ |integrasi| tests/api-db/akses-tidak-sah.test.ts > PATCH /api/v1/meetings/{id} > tanpa sesi (tamu) menghasilkan 401 365ms
+stderr | tests/api-db/akses-tidak-sah.test.ts > PATCH /api/v1/meetings/{id} > pengguna lain (IDOR) (B) menghasilkan 404
+{"userId":"afb02c61-442d-4c4e-a79e-23c3bbc953ec","meetingId":108,"alasan":"bukan_pemilik_atau_tidak_ada","status":404,"rute":"PATCH /api/v1/meetings/[id]/","waktu":"2026-12-23T11:01:24.473Z","jenis":"akses_ditolak"}
+
+ ✓ |integrasi| tests/api-db/akses-tidak-sah.test.ts > PATCH /api/v1/meetings/{id} > pengguna lain (IDOR) (B) menghasilkan 404 397ms
+stderr | tests/api-db/akses-tidak-sah.test.ts > PATCH /api/v1/meetings/{id} > ADMIN bukan pemilik (ADMIN) menghasilkan 404
+{"userId":"0b2ae0a5-f42c-4bcd-9c67-5d937b109cd9","meetingId":109,"alasan":"bukan_pemilik_atau_tidak_ada","status":404,"rute":"PATCH /api/v1/meetings/[id]/","waktu":"2026-12-23T11:01:24.834Z","jenis":"akses_ditolak"}
+
+ ✓ |integrasi| tests/api-db/akses-tidak-sah.test.ts > PATCH /api/v1/meetings/{id} > ADMIN bukan pemilik (ADMIN) menghasilkan 404 361ms
+ ✓ |integrasi| tests/api-db/akses-tidak-sah.test.ts > PATCH /api/v1/meetings/{id} > pemilik (A) menghasilkan 200 381ms
+ ✓ |integrasi| tests/api-db/akses-tidak-sah.test.ts > GET /api/v1/meetings/{id} and /segments/ > meeting: tanpa sesi (tamu) menghasilkan 401 365ms
+stderr | tests/api-db/akses-tidak-sah.test.ts > GET /api/v1/meetings/{id} and /segments/ > meeting: pengguna lain (IDOR) (B) menghasilkan 404
+{"userId":"a0d9a962-b536-4ed8-ba11-018db8087773","meetingId":112,"alasan":"bukan_pemilik_atau_tidak_ada","status":404,"rute":"GET /api/v1/meetings/[id]/","waktu":"2026-12-23T11:01:25.920Z","jenis":"akses_ditolak"}
+
+ ✓ |integrasi| tests/api-db/akses-tidak-sah.test.ts > GET /api/v1/meetings/{id} and /segments/ > meeting: pengguna lain (IDOR) (B) menghasilkan 404 338ms
+stderr | tests/api-db/akses-tidak-sah.test.ts > GET /api/v1/meetings/{id} and /segments/ > meeting: ADMIN bukan pemilik (ADMIN) menghasilkan 404
+{"userId":"062d55c5-6aab-4b8c-aaba-b3e1685ee4c4","meetingId":113,"alasan":"bukan_pemilik_atau_tidak_ada","status":404,"rute":"GET /api/v1/meetings/[id]/","waktu":"2026-12-23T11:01:26.286Z","jenis":"akses_ditolak"}
+
+ ✓ |integrasi| tests/api-db/akses-tidak-sah.test.ts > GET /api/v1/meetings/{id} and /segments/ > meeting: ADMIN bukan pemilik (ADMIN) menghasilkan 404 366ms
+ ✓ |integrasi| tests/api-db/akses-tidak-sah.test.ts > GET /api/v1/meetings/{id} and /segments/ > meeting: pemilik (A) menghasilkan 200 359ms
+ ✓ |integrasi| tests/api-db/akses-tidak-sah.test.ts > GET /api/v1/meetings/{id} and /segments/ > segmen: tanpa sesi (tamu) menghasilkan 401 378ms
+stderr | tests/api-db/akses-tidak-sah.test.ts > GET /api/v1/meetings/{id} and /segments/ > segmen: pengguna lain (IDOR) (B) menghasilkan 404
+{"userId":"204c4fc2-ccd2-47c0-96ad-69f8c98276b8","meetingId":116,"alasan":"bukan_pemilik_atau_tidak_ada","status":404,"rute":"GET /api/v1/meetings/[id]/segments/","waktu":"2026-12-23T11:01:27.370Z","jenis":"akses_ditolak"}
+
+ ✓ |integrasi| tests/api-db/akses-tidak-sah.test.ts > GET /api/v1/meetings/{id} and /segments/ > segmen: pengguna lain (IDOR) (B) menghasilkan 404 348ms
+ ✓ |integrasi| tests/api-db/akses-tidak-sah.test.ts > GET /api/v1/meetings/{id} and /segments/ > segmen: pemilik (A) menghasilkan 200 359ms
+stderr | tests/api-db/akses-tidak-sah.test.ts > GET /api/v1/meetings/{id} and /segments/ > 404 for someone else's meeting is indistinguishable from a missing id
+{"userId":"cce981af-d9b9-4a1f-88b7-68b114651c92","meetingId":118,"alasan":"bukan_pemilik_atau_tidak_ada","status":404,"rute":"GET /api/v1/meetings/[id]/","waktu":"2026-12-23T11:01:28.065Z","jenis":"akses_ditolak"}
+
+stderr | tests/api-db/akses-tidak-sah.test.ts > GET /api/v1/meetings/{id} and /segments/ > 404 for someone else's meeting is indistinguishable from a missing id
+{"userId":"cce981af-d9b9-4a1f-88b7-68b114651c92","meetingId":118,"alasan":"bukan_pemilik_atau_tidak_ada","status":404,"rute":"GET /api/v1/meetings/[id]/","waktu":"2026-12-23T11:01:28.068Z","jenis":"akses_ditolak"}
+
+ ✓ |integrasi| tests/api-db/akses-tidak-sah.test.ts > GET /api/v1/meetings/{id} and /segments/ > 404 for someone else's meeting is indistinguishable from a missing id 340ms
+ ✓ |integrasi| tests/api-db/akses-tidak-sah.test.ts > GET and POST /api/v1/meetings/ > lists only the caller's meetings 345ms
+ ✓ |integrasi| tests/api-db/akses-tidak-sah.test.ts > GET and POST /api/v1/meetings/ > rejects an ownerId injected into the body (mass assignment) 348ms
+ ✓ |integrasi| tests/api-db/akses-tidak-sah.test.ts > GET /api/v1/pengguna/ (ADMIN only) > sesi tamu menghasilkan 401 373ms
+stderr | tests/api-db/akses-tidak-sah.test.ts > GET /api/v1/pengguna/ (ADMIN only) > sesi A menghasilkan 403
+{"userId":"5462122c-4985-49c7-978b-12af677f6fb7","izin":"pengguna:lihat","alasan":"peran","status":403,"rute":"/api/v1/pengguna/","waktu":"2026-12-23T11:01:29.529Z","jenis":"akses_ditolak"}
+
+ ✓ |integrasi| tests/api-db/akses-tidak-sah.test.ts > GET /api/v1/pengguna/ (ADMIN only) > sesi A menghasilkan 403 394ms
+stderr | tests/api-db/akses-tidak-sah.test.ts > GET /api/v1/pengguna/ (ADMIN only) > sesi SANDI_AWAL menghasilkan 403
+{"userId":"ef3075ad-ed9b-4181-8734-12e9ea02c7ac","izin":"pengguna:lihat","alasan":"sandi_awal","status":403,"rute":"/api/v1/pengguna/","waktu":"2026-12-23T11:01:29.939Z","jenis":"akses_ditolak"}
+
+ ✓ |integrasi| tests/api-db/akses-tidak-sah.test.ts > GET /api/v1/pengguna/ (ADMIN only) > sesi SANDI_AWAL menghasilkan 403 410ms
+ ✓ |integrasi| tests/api-db/akses-tidak-sah.test.ts > GET /api/v1/pengguna/ (ADMIN only) > sesi ADMIN menghasilkan 200 445ms
+ ✓ |integrasi| tests/api-db/akses-tidak-sah.test.ts > GET /api/v1/pengguna/ (ADMIN only) > returns a minimal DTO without password hashes or session tokens 492ms
+ ✓ |integrasi| tests/api-db/akses-tidak-sah.test.ts > POST /api/v1/templates/ (ADMIN only) > sesi tamu menghasilkan 401 402ms
+stderr | tests/api-db/akses-tidak-sah.test.ts > POST /api/v1/templates/ (ADMIN only) > sesi A menghasilkan 403
+{"userId":"108771b7-f7c0-4e08-8307-2864c51e6980","izin":"template:buat","alasan":"peran","status":403,"rute":"/api/v1/templates/","waktu":"2026-12-23T11:01:31.681Z","jenis":"akses_ditolak"}
+
+ ✓ |integrasi| tests/api-db/akses-tidak-sah.test.ts > POST /api/v1/templates/ (ADMIN only) > sesi A menghasilkan 403 404ms
+ ✓ |integrasi| tests/api-db/akses-tidak-sah.test.ts > POST /api/v1/templates/ (ADMIN only) > sesi ADMIN menghasilkan 201 393ms
+ ✓ |integrasi| tests/api-db/aksi-langsung.test.ts > Server Action saveMeetingCommand called directly > updateMeeting: tanpa sesi (tamu) 736ms
+ ✓ |integrasi| tests/api-db/aksi-langsung.test.ts > Server Action saveMeetingCommand called directly > updateMeeting: pengguna lain (IDOR) (B) 418ms
+ ✓ |integrasi| tests/api-db/aksi-langsung.test.ts > Server Action saveMeetingCommand called directly > updateMeeting: ADMIN bukan pemilik (ADMIN) 344ms
+ ✓ |integrasi| tests/api-db/aksi-langsung.test.ts > Server Action saveMeetingCommand called directly > updateMeeting: pemilik (A) 349ms
+ ✓ |integrasi| tests/api-db/aksi-langsung.test.ts > Server Action saveMeetingCommand called directly > B cannot add a transcript segment to A's meeting 359ms
+stderr | tests/api-db/aksi-langsung.test.ts > Server Action saveMeetingCommand called directly > B cannot delete A's meeting; the row stays
+Meeting deletion failed: P2025 (record not found).
+
+ ✓ |integrasi| tests/api-db/aksi-langsung.test.ts > Server Action saveMeetingCommand called directly > B cannot delete A's meeting; the row stays 338ms
+ ✓ |integrasi| tests/api-db/aksi-langsung.test.ts > transcript segments: only the meeting owner can change them > B cannot edit or delete A's segment through meeting A 394ms
+ ✓ |integrasi| tests/api-db/aksi-langsung.test.ts > transcript segments: only the meeting owner can change them > B cannot edit or delete A's segment through meeting B 352ms
+ ✓ |integrasi| tests/api-db/aksi-langsung.test.ts > transcript segments: only the meeting owner can change them > the owner edits (new IV, still ciphertext) and deletes a segment 389ms
+ ✓ |integrasi| tests/api-db/aksi-langsung.test.ts > Server Action accountCommand called directly > MEMBER cannot create a member account 355ms
+ ✓ |integrasi| tests/api-db/aksi-langsung.test.ts > Server Action accountCommand called directly > MEMBER menonaktifkan anggota lain 338ms
+ ✓ |integrasi| tests/api-db/aksi-langsung.test.ts > Server Action accountCommand called directly > ADMIN menonaktifkan anggota 364ms
+ ✓ |integrasi| tests/api-db/aksi-langsung.test.ts > Server Action accountCommand called directly > ADMIN creates a MEMBER with a hashed, initial password 470ms
+ ✓ |integrasi| tests/api-db/aksi-langsung.test.ts > Server Action accountCommand called directly > role injection through the profile form is rejected 343ms
+ ✓ |integrasi| tests/api-db/sesi.test.ts > masuk dan membaca sesi > login sah memberi cookie HttpOnly dan identitas dari basis data 860ms
+ ✓ |integrasi| tests/api-db/sesi.test.ts > masuk dan membaca sesi > sandi salah dan email tidak terdaftar dijawab 401 yang sama 286ms
+ ✓ |integrasi| tests/api-db/sesi.test.ts > masuk dan membaca sesi > akun DISABLED tidak dapat masuk walaupun sandinya benar 182ms
+ ✓ |integrasi| tests/api-db/sesi.test.ts > masuk dan membaca sesi > percobaan ke-11 dalam 10 detik dibatasi 429 1009ms
+ ✓ |integrasi| tests/api-db/sesi.test.ts > masuk dan membaca sesi > Origin asing ditolak 105ms
+ ✓ |integrasi| tests/api-db/sesi.test.ts > masuk dan membaca sesi > pendaftaran publik ditolak 95ms
+ ✓ |integrasi| tests/api-db/sesi.test.ts > sesi yang tidak sah dibaca sebagai tamu > tanpa cookie dan cookie palsu 190ms
+ ✓ |integrasi| tests/api-db/sesi.test.ts > sesi yang tidak sah dibaca sebagai tamu > sesi kedaluwarsa 224ms
+ ✓ |integrasi| tests/api-db/sesi.test.ts > sesi yang tidak sah dibaca sebagai tamu > akun dinonaktifkan setelah masuk 228ms
+ ✓ |integrasi| tests/api-db/sesi.test.ts > sesi yang tidak sah dibaca sebagai tamu > cookie lama setelah keluar 232ms
+ ✓ |integrasi| tests/api-db/sesi.test.ts > sesiWajib dan kata sandi awal > tamu dialihkan ke /sign-in/ 103ms
+ ✓ |integrasi| tests/api-db/sesi.test.ts > sesiWajib dan kata sandi awal > sandi awal wajib diganti; setelah itu semua sesi lama dicabut 1003ms
+ ✓ |integrasi| tests/api-db/kripto.test.ts > Kripto Part B: per-meeting DEK wrapped by the KEK > I-B1 gives every new meeting its own wrapped DEK under the active KEK 676ms
+ ✓ |integrasi| tests/api-db/kripto.test.ts > Kripto Part B: per-meeting DEK wrapped by the KEK > I-B1b gives meetings created through POST /api/v1/meetings/ a wrapped DEK too 198ms
+stderr | tests/api-db/kripto.test.ts > Kripto Part B: per-meeting DEK wrapped by the KEK > I-B2 encrypts transcripts with the meeting DEK and decrypts them for the owner only
+{"userId":"1de6a317-025d-4ebc-a377-c7343fe26d5e","meetingId":150,"alasan":"bukan_pemilik_atau_tidak_ada","status":404,"rute":"GET /api/v1/meetings/[id]/segments/","waktu":"2026-12-23T11:01:46.822Z","jenis":"akses_ditolak"}
+
+ ✓ |integrasi| tests/api-db/kripto.test.ts > Kripto Part B: per-meeting DEK wrapped by the KEK > I-B2 encrypts transcripts with the meeting DEK and decrypts them for the owner only 224ms
+ ✓ |integrasi| tests/api-db/kripto.test.ts > Kripto Part B: per-meeting DEK wrapped by the KEK > I-B3 KEK rotation re-wraps DEKs without touching any transcript ciphertext 286ms
+ ✓ |integrasi| tests/api-db/kripto.test.ts > Kripto Part B: per-meeting DEK wrapped by the KEK > I-B4 (negative) fails closed when the app no longer holds the KEK of a meeting 215ms
+ ✓ |integrasi| tests/api-db/kripto.test.ts > Kripto Part B: per-meeting DEK wrapped by the KEK > I-B5 DEK rotation for one meeting re-encrypts it; signatures stay valid 238ms
+ ✓ |integrasi| tests/api-db/kripto.test.ts > Kripto Part B: per-meeting DEK wrapped by the KEK > I-B6 migrates a legacy static-key meeting to its own DEK 216ms
+ ✓ |integrasi| tests/api-db/kripto.test.ts > Kripto Part A: Ed25519-signed reviews in the main flow > I-A1 signs the review on save and reports it verified on read 208ms
+ ✓ |integrasi| tests/api-db/kripto.test.ts > Kripto Part A: Ed25519-signed reviews in the main flow > I-A2 exports a signed review that verifies offline with the public registry 189ms
+ ✓ |integrasi| tests/api-db/kripto.test.ts > Kripto Part A: Ed25519-signed reviews in the main flow > I-A3 (negative) flags a tampered stored signature and refuses to export it 223ms
+stderr | tests/api-db/kripto.test.ts > Kripto Part A: Ed25519-signed reviews in the main flow > I-A4 (negative) does not export another owner's review
+{"userId":"a73bb85d-5fdf-4d95-ace3-3d45038ddc46","meetingId":158,"alasan":"bukan_pemilik_atau_tidak_ada","status":404,"rute":"GET /api/v1/meetings/[id]/review/signed/","waktu":"2026-12-23T11:01:48.584Z","jenis":"akses_ditolak"}
+
+ ✓ |integrasi| tests/api-db/kripto.test.ts > Kripto Part A: Ed25519-signed reviews in the main flow > I-A4 (negative) does not export another owner's review 184ms
+ ✓ |integrasi| tests/api-db/kripto.test.ts > Kripto Part A: Ed25519-signed reviews in the main flow > I-A5 clears the signature together with the review 192ms
+ ✓ |integrasi| tests/api-db/meetings.test.ts > GET and POST /api/v1/meetings/ > GET 200 returns only the owner's meetings with meta 649ms
+ ✓ |integrasi| tests/api-db/meetings.test.ts > GET and POST /api/v1/meetings/ > GET 400 when limit exceeds 50 86ms
+ ✓ |integrasi| tests/api-db/meetings.test.ts > GET and POST /api/v1/meetings/ > GET 401 without a session 83ms
+ ✓ |integrasi| tests/api-db/meetings.test.ts > GET and POST /api/v1/meetings/ > POST 201 with a Location header 114ms
+ ✓ |integrasi| tests/api-db/meetings.test.ts > GET and POST /api/v1/meetings/ > POST 422 when the title is shorter than 3 characters 95ms
+ ✓ |integrasi| tests/api-db/meetings.test.ts > /api/v1/meetings/{id}/ > GET 200 for an owned meeting 91ms
+stderr | tests/api-db/meetings.test.ts > /api/v1/meetings/{id}/ > GET 404 for a missing meeting
+{"userId":"52132189-9f27-4500-8823-d0c6987af750","meetingId":999999,"alasan":"bukan_pemilik_atau_tidak_ada","status":404,"rute":"GET /api/v1/meetings/[id]/","waktu":"2026-12-23T11:01:50.981Z","jenis":"akses_ditolak"}
+
+ ✓ |integrasi| tests/api-db/meetings.test.ts > /api/v1/meetings/{id}/ > GET 404 for a missing meeting 89ms
+stderr | tests/api-db/meetings.test.ts > /api/v1/meetings/{id}/ > GET 404 for another user's meeting (no existence leak)
+{"userId":"767b126f-6840-4d8f-b475-2839316b555d","meetingId":168,"alasan":"bukan_pemilik_atau_tidak_ada","status":404,"rute":"GET /api/v1/meetings/[id]/","waktu":"2026-12-23T11:01:51.170Z","jenis":"akses_ditolak"}
+
+ ✓ |integrasi| tests/api-db/meetings.test.ts > /api/v1/meetings/{id}/ > GET 404 for another user's meeting (no existence leak) 189ms
+ ✓ |integrasi| tests/api-db/meetings.test.ts > /api/v1/meetings/{id}/ > PATCH 200 updates the title 101ms
+stderr | tests/api-db/meetings.test.ts > /api/v1/meetings/{id}/ > DELETE 204 for an empty meeting, then GET 404
+{"userId":"8cfe7289-83b9-427d-909f-57672a4b263c","meetingId":171,"alasan":"bukan_pemilik_atau_tidak_ada","status":404,"rute":"GET /api/v1/meetings/[id]/","waktu":"2026-12-23T11:01:51.463Z","jenis":"akses_ditolak"}
+
+ ✓ |integrasi| tests/api-db/meetings.test.ts > /api/v1/meetings/{id}/ > PATCH 422 for an empty object 91ms
+ ✓ |integrasi| tests/api-db/meetings.test.ts > /api/v1/meetings/{id}/ > DELETE 204 for an empty meeting, then GET 404 101ms
+ ✓ |integrasi| tests/api-db/meetings.test.ts > /api/v1/meetings/{id}/ > DELETE 409 while transcript segments exist 114ms
+ ✓ |integrasi| tests/api-db/meetings.test.ts > GET /api/v1/meetings/{id}/segments/ > 200 returns decrypted segments 109ms
+ ✓ |integrasi| tests/api-db/meetings.test.ts > GET /api/v1/meetings/{id}/segments/ > 400 for a non-numeric id 82ms
+ ✓ |integrasi| tests/api-db/templates.test.ts > GET /api/v1/templates/ (public, cached) > 200 lists the shared catalogue without a session 868ms
+ ✓ |integrasi| tests/api-db/templates.test.ts > GET /api/v1/templates/ (public, cached) > 400 for a category outside the enum 104ms
+ ✓ |integrasi| tests/api-db/templates.test.ts > POST /api/v1/templates/ (ADMIN) > 201 with Location, and the catalogue cache is marked stale 119ms
+ ✓ |integrasi| tests/api-db/templates.test.ts > POST /api/v1/templates/ (ADMIN) > rejects malformed JSON 99ms
+ ✓ |integrasi| tests/api-db/templates.test.ts > POST /api/v1/templates/ (ADMIN) > rejects empty title 109ms
+ ✓ |integrasi| tests/api-db/templates.test.ts > POST /api/v1/templates/ (ADMIN) > rejects category outside the enum 99ms
+ ✓ |integrasi| tests/api-db/templates.test.ts > POST /api/v1/templates/ (ADMIN) > 409 for a duplicate title 118ms
+stderr | tests/api-db/templates.test.ts > POST /api/v1/templates/ (ADMIN) > 403 for a MEMBER
+{"userId":"fb6ca504-085e-45c5-9e6a-3f7739cf6d00","izin":"template:buat","alasan":"peran","status":403,"rute":"/api/v1/templates/","waktu":"2026-12-23T11:01:54.572Z","jenis":"akses_ditolak"}
+
+ ✓ |integrasi| tests/api-db/templates.test.ts > POST /api/v1/templates/ (ADMIN) > 403 for a MEMBER 195ms
+ ✓ |integrasi| tests/api-db/templates.test.ts > POST /api/v1/templates/ (ADMIN) > 401 without a session 96ms
+ ✓ |integrasi| tests/api-db/templates.test.ts > /api/v1/templates/{id}/ (ADMIN) > PATCH 200 updates the title and marks the cache stale 102ms
+ ✓ |integrasi| tests/api-db/templates.test.ts > /api/v1/templates/{id}/ (ADMIN) > PATCH 422 for an empty object 82ms
+ ✓ |integrasi| tests/api-db/templates.test.ts > /api/v1/templates/{id}/ (ADMIN) > PATCH 404 for a missing template 84ms
+ ✓ |integrasi| tests/api-db/templates.test.ts > /api/v1/templates/{id}/ (ADMIN) > PATCH 400 for a non-numeric id 81ms
+ ✓ |integrasi| tests/api-db/templates.test.ts > /api/v1/templates/{id}/ (ADMIN) > DELETE 204, then DELETE 404 98ms
+
+ Test Files  6 passed (6)
+      Tests  93 passed (93)
+   Start at  18:01:20
+   Duration  34.63s (tests 86%, import 12%, transform 1%)

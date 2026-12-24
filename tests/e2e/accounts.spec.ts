@@ -1,14 +1,15 @@
 import { test, expect, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "../../generated/prisma/client";
+import type { PrismaClient } from "../../generated/prisma/client";
 import { fixtureUser, removeFixtureUser } from "../support/auth-fixtures";
-import { localDatabaseUrl } from "../../lib/database/lab-config";
+import {
+  ALASAN_LEWATI,
+  bukaDbUji,
+  kirimFormMasuk,
+  TANPA_DATABASE,
+} from "../support/e2e";
 
-test.skip(
-  process.env.PLAYWRIGHT_DATABASE !== "1",
-  "Requires the owned local database.",
-);
+test.skip(TANPA_DATABASE, ALASAN_LEWATI);
 let db: PrismaClient;
 const users: string[] = [];
 async function user(role = "MEMBER", initial = false) {
@@ -16,14 +17,8 @@ async function user(role = "MEMBER", initial = false) {
   users.push(value.id);
   return value;
 }
-test.beforeAll(async () => {
-  await import("../../scripts/load-lab-env");
-  db = new PrismaClient({
-    adapter: new PrismaPg({
-      connectionString: localDatabaseUrl(process.env.DATABASE_URL),
-    }),
-    log: [],
-  });
+test.beforeAll(() => {
+  db = bukaDbUji();
 });
 test.afterAll(async () => {
   if (db) {
@@ -36,18 +31,7 @@ async function login(
   account: { email: string; password: string },
   initial = false,
 ) {
-  await page.goto("/sign-in/");
-  await page.getByLabel("Email", { exact: true }).fill(account.email);
-  await page.getByLabel("Password", { exact: true }).fill(account.password);
-  const response = page.waitForResponse((r) =>
-    r.url().includes("/api/auth/sign-in/email"),
-  );
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  const received = await response;
-  if (received.status() === 429) {
-    await new Promise((resolve) => setTimeout(resolve, 11000));
-    await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  }
+  await kirimFormMasuk(page, account);
   await expect(page).toHaveURL(
     initial ? /\/account\/change-password\/$/ : /\/meetings\/$/,
   );

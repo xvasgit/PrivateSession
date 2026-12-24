@@ -1,0 +1,30 @@
+# Modul 12, 23 Desember 2026. Keluaran asli; kode warna dan jalur lokal dihapus.
+# Ringkasan setiap langkah; rincian ada di m12-cakupan.txt dan m12-e2e.txt.
+$ CI=1 npm run uji:semua
+> npm run check && npm run db:test:migrate && npm run test:cakupan && npm run e2e
+> npm run lint && npm run typecheck && npm test && npm run format:check
+> eslint .
+> tsc --noEmit
+> vitest run --project unit
+ Test Files  23 passed (23)
+      Tests  282 passed (282)
+> prettier --check app components lib tests scripts prisma/*.ts *.json *.mjs *.mts *.ts .github/*.yml .github/workflows/*.yml
+All matched files use Prettier code style!
+> node node_modules/dotenv-cli/cli.js -e .env.test -o -- prisma migrate deploy
+No pending migrations to apply.
+> vitest run --coverage
+ Test Files  29 passed (29)
+      Tests  375 passed (375)
+Statements   : 90.12% ( 867/962 )
+Branches     : 85.37% ( 537/629 )
+Functions    : 98.76% ( 160/162 )
+Lines        : 91.96% ( 824/896 )
+> npm run db:uji && npm run build && node node_modules/dotenv-cli/cli.js -v PLAYWRIGHT_DATABASE=1 -- playwright test
+> npm run db:test:migrate && tsx prisma/seed-uji.ts
+> node node_modules/dotenv-cli/cli.js -e .env.test -o -- prisma migrate deploy
+No pending migrations to apply.
+Seed uji selesai: 3 akun, 2 meeting, dan 4 template sintetis.
+> next build
+✓ Compiled successfully in 4.8s
+  99 passed (3.6m)
+kode keluar: 0 (353 detik)

@@ -1,0 +1,325 @@
+# Modul 12, 23 Desember 2026. Keluaran asli; kode warna dan jalur lokal dihapus.
+$ npm run test:unit -- --reporter=verbose
+
+> private-session@0.0.0 test:unit
+> vitest run --project unit --reporter=verbose
+
+ RUN  v5.0.4 <repo>
+
+ ✓ |unit| tests/otorisasi.test.ts > access matrix (lib/otorisasi.ts) > covers every permission in the code exactly once 3ms
+ ✓ |unit| tests/otorisasi.test.ts > access matrix (lib/otorisasi.ts) > cuaca:baca: guest true, MEMBER true, ADMIN true 1ms
+ ✓ |unit| tests/otorisasi.test.ts > access matrix (lib/otorisasi.ts) > template:baca: guest true, MEMBER true, ADMIN true 0ms
+ ✓ |unit| tests/otorisasi.test.ts > access matrix (lib/otorisasi.ts) > template:buat: guest false, MEMBER false, ADMIN true 0ms
+ ✓ |unit| tests/otorisasi.test.ts > access matrix (lib/otorisasi.ts) > template:ubah: guest false, MEMBER false, ADMIN true 0ms
+ ✓ |unit| tests/otorisasi.test.ts > access matrix (lib/otorisasi.ts) > template:hapus: guest false, MEMBER false, ADMIN true 0ms
+ ✓ |unit| tests/otorisasi.test.ts > access matrix (lib/otorisasi.ts) > meeting:daftar: guest false, MEMBER true, ADMIN true 0ms
+ ✓ |unit| tests/otorisasi.test.ts > access matrix (lib/otorisasi.ts) > meeting:buat: guest false, MEMBER true, ADMIN true 0ms
+ ✓ |unit| tests/otorisasi.test.ts > access matrix (lib/otorisasi.ts) > meeting:baca: guest false, MEMBER true, ADMIN true 0ms
+ ✓ |unit| tests/otorisasi.test.ts > access matrix (lib/otorisasi.ts) > meeting:ubah: guest false, MEMBER true, ADMIN true 0ms
+ ✓ |unit| tests/otorisasi.test.ts > access matrix (lib/otorisasi.ts) > meeting:hapus: guest false, MEMBER true, ADMIN true 0ms
+ ✓ |unit| tests/otorisasi.test.ts > access matrix (lib/otorisasi.ts) > segmen:baca: guest false, MEMBER true, ADMIN true 0ms
+ ✓ |unit| tests/otorisasi.test.ts > access matrix (lib/otorisasi.ts) > segmen:kelola: guest false, MEMBER true, ADMIN true 0ms
+ ✓ |unit| tests/otorisasi.test.ts > access matrix (lib/otorisasi.ts) > profil:ubah: guest false, MEMBER true, ADMIN true 0ms
+ ✓ |unit| tests/otorisasi.test.ts > access matrix (lib/otorisasi.ts) > akun:buat-anggota: guest false, MEMBER false, ADMIN true 0ms
+ ✓ |unit| tests/otorisasi.test.ts > access matrix (lib/otorisasi.ts) > akun:ubah-status-anggota: guest false, MEMBER false, ADMIN true 0ms
+ ✓ |unit| tests/otorisasi.test.ts > access matrix (lib/otorisasi.ts) > pengguna:lihat: guest false, MEMBER false, ADMIN true 0ms
+ ✓ |unit| tests/otorisasi.test.ts > access matrix (lib/otorisasi.ts) > treats an initial-password account like a guest, even an ADMIN 0ms
+ ✓ |unit| tests/otorisasi.test.ts > access matrix (lib/otorisasi.ts) > denies unknown permissions by default (deny by default) 0ms
+ ✓ |unit| tests/otorisasi.test.ts > access matrix (lib/otorisasi.ts) > maps unknown role values to the least-privileged role 0ms
+ ✓ |unit| tests/otorisasi.test.ts > access matrix (lib/otorisasi.ts) > scopes meetings to the owner for every role, ADMIN included 0ms
+ ✓ |unit| tests/crypto/workflow-encryption.test.ts > workflow encryption integration > W-01 verifies the exact prepared draft and returns no plaintext or key 35ms
+ ✓ |unit| tests/crypto/workflow-encryption.test.ts > workflow encryption integration > W-02 seals only the fixed synthetic review with a distinct context kind 4ms
+ ✓ |unit| tests/crypto/workflow-encryption.test.ts > workflow encryption integration > W-03 uses fresh keys, artifact contexts and nonces for repeated operations 2ms
+ ✓ |unit| tests/crypto/workflow-encryption.test.ts > workflow encryption integration > W-04 rejects invalid drafts before creating a key 2ms
+ ✓ |unit| tests/crypto/workflow-encryption.test.ts > workflow encryption integration > W-05 propagates createSessionKey failure instead of returning a verified envelope 1ms
+ ✓ |unit| tests/crypto/workflow-encryption.test.ts > workflow encryption integration > W-05 propagates encryptSession failure instead of returning a verified envelope 1ms
+ ✓ |unit| tests/crypto/workflow-encryption.test.ts > workflow encryption integration > W-05 propagates decryptSession failure instead of returning a verified envelope 1ms
+ ✓ |unit| tests/crypto/workflow-encryption.test.ts > workflow encryption integration > W-06 rejects decoded text that does not match the input 1ms
+ ✓ |unit| tests/crypto/workflow-encryption.test.ts > workflow encryption integration > W-07 reports unavailable Web Crypto 1ms
+ ✓ |unit| tests/crypto/workflow-encryption.test.ts > workflow encryption integration > W-08 snapshots the draft before asynchronous work 3ms
+ ✓ |unit| tests/crypto/review-signature.test.ts > Ed25519 signed meeting reviews > S-A1 signs a saved review and verifies it with the registered public key 55ms
+ ✓ |unit| tests/crypto/review-signature.test.ts > Ed25519 signed meeting reviews > S-A2 (negative) rejects a review whose text changed after signing 3ms
+ ✓ |unit| tests/crypto/review-signature.test.ts > Ed25519 signed meeting reviews > S-A3 (negative) rejects a signature moved to another meeting or owner 4ms
+ ✓ |unit| tests/crypto/review-signature.test.ts > Ed25519 signed meeting reviews > S-A4 (negative) rejects a signature from another key presented under a registered key id 4ms
+ ✓ |unit| tests/crypto/review-signature.test.ts > Ed25519 signed meeting reviews > S-A5 (negative) reports unknown and revoked keys instead of trusting them 2ms
+ ✓ |unit| tests/crypto/review-signature.test.ts > Ed25519 signed meeting reviews > S-A6 keeps old signatures valid after rotation (retired key) but rejects signatures dated after retirement 4ms
+ ✓ |unit| tests/crypto/review-signature.test.ts > Ed25519 signed meeting reviews > S-A7 (fail closed) refuses to sign with a key that is not active in the registry 4ms
+ ✓ |unit| tests/crypto/review-signature.test.ts > Ed25519 signed meeting reviews > S-A8 (negative) treats a malformed attestation (missing) as invalid 2ms
+ ✓ |unit| tests/crypto/review-signature.test.ts > Ed25519 signed meeting reviews > S-A8 (negative) treats a malformed attestation (truncated signature) as invalid 2ms
+ ✓ |unit| tests/crypto/review-signature.test.ts > Ed25519 signed meeting reviews > S-A8 (negative) treats a malformed attestation (extra field) as invalid 1ms
+ ✓ |unit| tests/crypto/review-signature.test.ts > Ed25519 signed meeting reviews > S-A9 rejects a flipped signature bit 2ms
+ ✓ |unit| tests/crypto/review-signature.test.ts > Ed25519 signed meeting reviews > S-A10 rejects a misconfigured signing key 1ms
+ ✓ |unit| tests/meetings/schema.test.ts > meetingCreateApiSchema > menerima data lengkap 5ms
+ ✓ |unit| tests/meetings/schema.test.ts > meetingCreateApiSchema > menerima judul tepat 3 karakter 1ms
+ ✓ |unit| tests/meetings/schema.test.ts > meetingCreateApiSchema > menerima judul tepat 80 karakter 0ms
+ ✓ |unit| tests/meetings/schema.test.ts > meetingCreateApiSchema > menerima kode tepat 64 karakter 0ms
+ ✓ |unit| tests/meetings/schema.test.ts > meetingCreateApiSchema > menolak judul 2 karakter pada field yang tepat 4ms
+ ✓ |unit| tests/meetings/schema.test.ts > meetingCreateApiSchema > menolak judul 81 karakter pada field yang tepat 1ms
+ ✓ |unit| tests/meetings/schema.test.ts > meetingCreateApiSchema > menolak judul 2 karakter + spasi pada field yang tepat 1ms
+ ✓ |unit| tests/meetings/schema.test.ts > meetingCreateApiSchema > menolak judul bukan string pada field yang tepat 1ms
+ ✓ |unit| tests/meetings/schema.test.ts > meetingCreateApiSchema > menolak kode kosong pada field yang tepat 1ms
+ ✓ |unit| tests/meetings/schema.test.ts > meetingCreateApiSchema > menolak kode 65 karakter pada field yang tepat 1ms
+ ✓ |unit| tests/meetings/schema.test.ts > meetingCreateApiSchema > menolak kode tidak dikirim pada field yang tepat 1ms
+ ✓ |unit| tests/meetings/schema.test.ts > meetingCreateApiSchema > menolak field tambahan ownerId (mass assignment) 1ms
+ ✓ |unit| tests/meetings/schema.test.ts > meetingPatchApiSchema > menerima satu field saja 1ms
+ ✓ |unit| tests/meetings/schema.test.ts > meetingPatchApiSchema > menolak objek kosong 1ms
+ ✓ |unit| tests/meetings/schema.test.ts > meetingPatchApiSchema > menolak field tambahan ownerId 0ms
+ ✓ |unit| tests/meetings/schema.test.ts > id dan query > id 1: true 1ms
+ ✓ |unit| tests/meetings/schema.test.ts > id dan query > id 2147483647: true 0ms
+ ✓ |unit| tests/meetings/schema.test.ts > id dan query > id 2147483648: false 0ms
+ ✓ |unit| tests/meetings/schema.test.ts > id dan query > id 0: false 0ms
+ ✓ |unit| tests/meetings/schema.test.ts > id dan query > id 01: false 0ms
+ ✓ |unit| tests/meetings/schema.test.ts > id dan query > id 1.5: false 0ms
+ ✓ |unit| tests/meetings/schema.test.ts > id dan query > limit=1: true 1ms
+ ✓ |unit| tests/meetings/schema.test.ts > id dan query > limit=50: true 0ms
+ ✓ |unit| tests/meetings/schema.test.ts > id dan query > limit=51: false 0ms
+ ✓ |unit| tests/meetings/schema.test.ts > id dan query > limit=0: false 0ms
+ ✓ |unit| tests/crypto/review-encryption.test.ts > encrypted manual review > round-trips Unicode, uses fresh IVs, and exposes no plaintext 63ms
+ ✓ |unit| tests/crypto/review-encryption.test.ts > encrypted manual review > rejects wrong keys, meeting identities, changed ciphertext, tags and IVs 18ms
+ ✓ |unit| tests/crypto/review-encryption.test.ts > encrypted manual review > rejects authenticated but malformed review payloads 10ms
+ ✓ |unit| tests/crypto/review-encryption.test.ts > encrypted manual review > validates all field limits, permits clearing and preserves nonblank spacing 2ms
+ ✓ |unit| tests/crypto/envelope.test.ts > KEK ring configuration (fail closed) > rejects missing ring 4ms
+ ✓ |unit| tests/crypto/envelope.test.ts > KEK ring configuration (fail closed) > rejects missing active id 1ms
+ ✓ |unit| tests/crypto/envelope.test.ts > KEK ring configuration (fail closed) > rejects active id not in ring 2ms
+ ✓ |unit| tests/crypto/envelope.test.ts > KEK ring configuration (fail closed) > rejects duplicate id 1ms
+ ✓ |unit| tests/crypto/envelope.test.ts > KEK ring configuration (fail closed) > rejects short key 0ms
+ ✓ |unit| tests/crypto/envelope.test.ts > KEK ring configuration (fail closed) > rejects non-canonical Base64 0ms
+ ✓ |unit| tests/crypto/envelope.test.ts > KEK ring configuration (fail closed) > rejects bad id 1ms
+ ✓ |unit| tests/crypto/envelope.test.ts > KEK ring configuration (fail closed) > rejects extra field 0ms
+ ✓ |unit| tests/crypto/envelope.test.ts > KEK ring configuration (fail closed) > generates well-formed, unique KEK material 3ms
+ ✓ |unit| tests/crypto/envelope.test.ts > DEK wrapping (KEK -> DEK) > wraps a fresh DEK per meeting and unwraps it as a non-extractable key 38ms
+ ✓ |unit| tests/crypto/envelope.test.ts > DEK wrapping (KEK -> DEK) > rejects a wrapped DEK moved to another meeting (associated data) 12ms
+ ✓ |unit| tests/crypto/envelope.test.ts > DEK wrapping (KEK -> DEK) > rejects a wrong KEK, a relabelled KEK id and tampered bytes 4ms
+ ✓ |unit| tests/crypto/envelope.test.ts > DEK wrapping (KEK -> DEK) > KEK rotation re-wraps under the new KEK; removing the old KEK then revokes old wraps 9ms
+ ✓ |unit| tests/crypto/envelope.test.ts > meeting cipher > encrypts transcripts and reviews under the meeting's own DEK 11ms
+ ✓ |unit| tests/crypto/envelope.test.ts > meeting cipher > isolates meetings: one meeting's DEK cannot open another meeting's data 3ms
+ ✓ |unit| tests/crypto/envelope.test.ts > meeting cipher > keeps legacy rows readable with the static key and rejects half-written key columns 1ms
+ ✓ |unit| tests/database/meetings.test.ts > meeting lab validation > rejects non-positive/non-canonical database integer undefined 3ms
+ ✓ |unit| tests/database/meetings.test.ts > meeting lab validation > rejects non-positive/non-canonical database integer  0ms
+ ✓ |unit| tests/database/meetings.test.ts > meeting lab validation > rejects non-positive/non-canonical database integer   0ms
+ ✓ |unit| tests/database/meetings.test.ts > meeting lab validation > rejects non-positive/non-canonical database integer 0 0ms
+ ✓ |unit| tests/database/meetings.test.ts > meeting lab validation > rejects non-positive/non-canonical database integer -1 0ms
+ ✓ |unit| tests/database/meetings.test.ts > meeting lab validation > rejects non-positive/non-canonical database integer 1.5 0ms
+ ✓ |unit| tests/database/meetings.test.ts > meeting lab validation > rejects non-positive/non-canonical database integer 1e2 0ms
+ ✓ |unit| tests/database/meetings.test.ts > meeting lab validation > rejects non-positive/non-canonical database integer NaN 0ms
+ ✓ |unit| tests/database/meetings.test.ts > meeting lab validation > rejects non-positive/non-canonical database integer 01 0ms
+ ✓ |unit| tests/database/meetings.test.ts > meeting lab validation > rejects non-positive/non-canonical database integer 2147483648 1ms
+ ✓ |unit| tests/database/meetings.test.ts > meeting lab validation > rejects non-positive/non-canonical database integer 0 0ms
+ ✓ |unit| tests/database/meetings.test.ts > meeting lab validation > rejects non-positive/non-canonical database integer -1 0ms
+ ✓ |unit| tests/database/meetings.test.ts > meeting lab validation > rejects non-positive/non-canonical database integer 1.5 0ms
+ ✓ |unit| tests/database/meetings.test.ts > meeting lab validation > accepts PostgreSQL integer boundaries and preserves text 5ms
+ ✓ |unit| tests/database/meetings.test.ts > meeting lab validation > checks both metadata boundaries 1ms
+ ✓ |unit| tests/database/meetings.test.ts > meeting lab validation > checks content boundaries without silently trimming it 1ms
+ ✓ |unit| tests/database/meetings.test.ts > meeting lab validation > requires explicit confirmation and strips sequence changes on edits 5ms
+ ✓ |unit| tests/database/meetings.test.ts > protected meeting actions > rejects unauthenticated mutation before validation and database access 29ms
+ ✓ |unit| tests/database/meetings.test.ts > protected meeting actions > rejects accounts that must replace their initial password before database access 1ms
+ ✓ |unit| tests/database/meetings.test.ts > protected meeting actions > denies operations that are not in the access matrix 1ms
+ ✓ |unit| tests/database/meetings.test.ts > protected meeting actions > rejects direct invalid action submission 0 40ms
+stderr | tests/database/meetings.test.ts > protected meeting actions > rethrows P2025 on delete operations so the route error boundary handles stale deletion
+Meeting deletion failed: P2025 (record not found).
+
+ ✓ |unit| tests/database/meetings.test.ts > protected meeting actions > rejects direct invalid action submission 1 46ms
+ ✓ |unit| tests/database/meetings.test.ts > protected meeting actions > rejects direct invalid action submission 2 12ms
+ ✓ |unit| tests/database/meetings.test.ts > protected meeting actions > rejects direct invalid action submission 3 1ms
+ ✓ |unit| tests/database/meetings.test.ts > protected meeting actions > rejects direct invalid action submission 4 1ms
+ ✓ |unit| tests/database/meetings.test.ts > protected meeting actions > rejects direct invalid action submission 5 0ms
+ ✓ |unit| tests/database/meetings.test.ts > protected meeting actions > mutates before revalidation and lets redirect escape 2ms
+ ✓ |unit| tests/database/meetings.test.ts > protected meeting actions > takes the owner from the session, never from the form (module 12) 1ms
+ ✓ |unit| tests/database/meetings.test.ts > protected meeting actions > returns safe P2002 without revalidation/redirect 1ms
+ ✓ |unit| tests/database/meetings.test.ts > protected meeting actions > returns safe P2003 without revalidation/redirect 0ms
+ ✓ |unit| tests/database/meetings.test.ts > protected meeting actions > returns safe P2025 without revalidation/redirect 0ms
+ ✓ |unit| tests/database/meetings.test.ts > protected meeting actions > returns safe unknown without revalidation/redirect 0ms
+ ✓ |unit| tests/database/meetings.test.ts > protected meeting actions > maps segment uniqueness to sequence 0ms
+ ✓ |unit| tests/database/meetings.test.ts > protected meeting actions > returns review save success only after persistence and revalidation 0ms
+ ✓ |unit| tests/database/meetings.test.ts > protected meeting actions > stays on edit page without redirecting when returnToDetail is false 0ms
+ ✓ |unit| tests/database/meetings.test.ts > protected meeting actions > rethrows P2025 on delete operations so the route error boundary handles stale deletion 2ms
+ ✓ |unit| tests/workflows/media-action.test.ts > server metadata validation independently of the picker > rejects no selection 32ms
+ ✓ |unit| tests/workflows/media-action.test.ts > server metadata validation independently of the picker > rejects empty filename 1ms
+ ✓ |unit| tests/workflows/media-action.test.ts > server metadata validation independently of the picker > rejects unsupported extension 0ms
+ ✓ |unit| tests/workflows/media-action.test.ts > server metadata validation independently of the picker > rejects disguised extension 0ms
+ ✓ |unit| tests/workflows/media-action.test.ts > server metadata validation independently of the picker > rejects missing size 0ms
+ ✓ |unit| tests/workflows/media-action.test.ts > server metadata validation independently of the picker > rejects blank size 0ms
+ ✓ |unit| tests/workflows/media-action.test.ts > server metadata validation independently of the picker > rejects whitespace size 0ms
+ ✓ |unit| tests/workflows/media-action.test.ts > server metadata validation independently of the picker > rejects zero size 0ms
+ ✓ |unit| tests/workflows/media-action.test.ts > server metadata validation independently of the picker > rejects negative size 0ms
+ ✓ |unit| tests/workflows/media-action.test.ts > server metadata validation independently of the picker > rejects fractional size 1ms
+ ✓ |unit| tests/workflows/media-action.test.ts > server metadata validation independently of the picker > rejects malformed size 1ms
+ ✓ |unit| tests/workflows/media-action.test.ts > server metadata validation independently of the picker > rejects infinite size 0ms
+ ✓ |unit| tests/workflows/media-action.test.ts > server metadata validation independently of the picker > rejects unsafe size 0ms
+ ✓ |unit| tests/workflows/media-action.test.ts > server metadata validation independently of the picker > rejects hex size 0ms
+ ✓ |unit| tests/workflows/media-action.test.ts > server metadata validation independently of the picker > derives category and discards unrelated client fields 1ms
+ ✓ |unit| tests/workflows/media-action.test.ts > server metadata validation independently of the picker > rejects File values instead of coercing them to strings 4ms
+ ✓ |unit| tests/workflows/media-action.test.ts > server metadata validation independently of the picker > shares strict numeric validation without an arbitrary file size cap 1ms
+stderr | tests/eksternal/cuaca.test.ts > ambilCuaca with a stubbed fetch > returns null when the provider answers 503
+cuaca: status 503
+
+stderr | tests/eksternal/cuaca.test.ts > ambilCuaca with a stubbed fetch > returns null when the response format changes
+cuaca: format respons berubah
+
+stderr | tests/eksternal/cuaca.test.ts > ambilCuaca with a stubbed fetch > returns null when the request times out
+cuaca: gagal TimeoutError
+
+ ✓ |unit| tests/eksternal/cuaca.test.ts > ambilCuaca with a stubbed fetch > returns the temperature from a valid response 122ms
+ ✓ |unit| tests/eksternal/cuaca.test.ts > ambilCuaca with a stubbed fetch > returns null when the provider answers 503 2ms
+ ✓ |unit| tests/eksternal/cuaca.test.ts > ambilCuaca with a stubbed fetch > returns null when the response format changes 2ms
+ ✓ |unit| tests/eksternal/cuaca.test.ts > ambilCuaca with a stubbed fetch > returns null when the request times out 30ms
+ ✓ |unit| tests/auth.test.ts > persistent account rules > normalizes email but preserves password whitespace 5ms
+ ✓ |unit| tests/auth.test.ts > persistent account rules > rejects password boundary  1ms
+ ✓ |unit| tests/auth.test.ts > persistent account rules > rejects password boundary aaaaaaaaaaa 0ms
+ ✓ |unit| tests/auth.test.ts > persistent account rules > rejects password boundary aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 0ms
+ ✓ |unit| tests/auth.test.ts > persistent account rules > accepts password length 12 1ms
+ ✓ |unit| tests/auth.test.ts > persistent account rules > accepts password length 128 0ms
+ ✓ |unit| tests/auth.test.ts > persistent account rules > does not accept role, status, identity or email changes through profile/provisioning 2ms
+ ✓ |unit| tests/auth.test.ts > persistent account rules > requires distinct matching replacement passwords 9ms
+stderr | tests/api/meetings-api.test.ts > REST API v1 /meetings > authentication boundary > returns 403 Problem Details when initial password change is required
+{"userId":"user-1","izin":"meeting:baca","alasan":"sandi_awal","status":403,"rute":"/api/v1/meetings/","waktu":"2026-12-23T10:53:30.043Z","jenis":"akses_ditolak"}
+
+stderr | tests/api/meetings-api.test.ts > REST API v1 /meetings > POST /api/v1/meetings/ > returns 503 and creates nothing when meeting encryption keys are missing
+POST /api/v1/meetings: meeting encryption keys missing.
+
+ ✓ |unit| tests/crypto/session-encryption.test.ts > local meeting-session encryption > C-01 round-trips synthetic meeting data 40ms
+ ✓ |unit| tests/crypto/session-encryption.test.ts > local meeting-session encryption > C-02 preserves Unicode text and empty payloads 4ms
+ ✓ |unit| tests/crypto/session-encryption.test.ts > local meeting-session encryption > C-03 produces fresh nonces for repeated content 2ms
+ ✓ |unit| tests/crypto/session-encryption.test.ts > local meeting-session encryption > C-04 rejects a changed ciphertext byte (critical) 3ms
+ ✓ |unit| tests/crypto/session-encryption.test.ts > local meeting-session encryption > C-05 rejects a changed authentication tag (critical) 2ms
+ ✓ |unit| tests/crypto/session-encryption.test.ts > local meeting-session encryption > C-06 rejects a different key (critical) 3ms
+ ✓ |unit| tests/crypto/session-encryption.test.ts > local meeting-session encryption > C-07 rejects moving an envelope to a different session (critical) 3ms
+ ✓ |unit| tests/crypto/session-encryption.test.ts > local meeting-session encryption > C-08 rejects a changed nonce 1ms
+ ✓ |unit| tests/crypto/session-encryption.test.ts > local meeting-session encryption > C-09 rejects malformed and truncated envelopes 9ms
+ ✓ |unit| tests/crypto/session-encryption.test.ts > local meeting-session encryption > C-10 keeps AES-256 keys non-exportable 2ms
+ ✓ |unit| tests/crypto/session-encryption.test.ts > local meeting-session encryption > C-11 rejects missing session context 1ms
+stderr | tests/api/meetings-api.test.ts > REST API v1 /meetings > GET /api/v1/meetings/[id]/ > returns 404 Problem Details when meeting is absent
+{"userId":"user-1","meetingId":99999,"alasan":"bukan_pemilik_atau_tidak_ada","status":404,"rute":"GET /api/v1/meetings/[id]/","waktu":"2026-12-23T10:53:30.072Z","jenis":"akses_ditolak"}
+
+stderr | tests/api/meetings-api.test.ts > REST API v1 /meetings > PATCH /api/v1/meetings/[id]/ > returns 404 when Prisma update throws P2025
+{"userId":"user-1","meetingId":999,"alasan":"bukan_pemilik_atau_tidak_ada","status":404,"rute":"PATCH /api/v1/meetings/[id]/","waktu":"2026-12-23T10:53:30.076Z","jenis":"akses_ditolak"}
+
+stderr | tests/api/meetings-api.test.ts > REST API v1 /meetings > DELETE /api/v1/meetings/[id]/ > returns 404 Not Found when meeting does not exist
+{"userId":"user-1","meetingId":999,"alasan":"bukan_pemilik_atau_tidak_ada","status":404,"rute":"DELETE /api/v1/meetings/[id]/","waktu":"2026-12-23T10:53:30.079Z","jenis":"akses_ditolak"}
+
+stderr | tests/api/meetings-api.test.ts > REST API v1 /meetings > GET /api/v1/meetings/[id]/segments/ > returns 404 when parent meeting does not exist
+{"userId":"user-1","meetingId":999,"alasan":"bukan_pemilik_atau_tidak_ada","status":404,"rute":"GET /api/v1/meetings/[id]/segments/","waktu":"2026-12-23T10:53:30.081Z","jenis":"akses_ditolak"}
+
+ ✓ |unit| tests/api/meetings-api.test.ts > REST API v1 /meetings > authentication boundary > returns 401 Problem Details when unauthenticated 13ms
+ ✓ |unit| tests/api/meetings-api.test.ts > REST API v1 /meetings > authentication boundary > returns 403 Problem Details when initial password change is required 4ms
+ ✓ |unit| tests/api/meetings-api.test.ts > REST API v1 /meetings > GET /api/v1/meetings/ > returns paginated owner-scoped meetings without raw ciphertext 5ms
+ ✓ |unit| tests/api/meetings-api.test.ts > REST API v1 /meetings > GET /api/v1/meetings/ > returns 400 Problem Details when query limits are invalid 3ms
+ ✓ |unit| tests/api/meetings-api.test.ts > REST API v1 /meetings > POST /api/v1/meetings/ > creates a meeting and returns 201 with Location header 3ms
+ ✓ |unit| tests/api/meetings-api.test.ts > REST API v1 /meetings > POST /api/v1/meetings/ > returns 503 and creates nothing when meeting encryption keys are missing 4ms
+ ✓ |unit| tests/api/meetings-api.test.ts > REST API v1 /meetings > POST /api/v1/meetings/ > returns 400 Problem Details for malformed JSON body 1ms
+ ✓ |unit| tests/api/meetings-api.test.ts > REST API v1 /meetings > POST /api/v1/meetings/ > returns 422 Problem Details for invalid fields or unknown keys 2ms
+ ✓ |unit| tests/api/meetings-api.test.ts > REST API v1 /meetings > POST /api/v1/meetings/ > returns 409 Conflict when Prisma raises P2002 on duplicate sessionCode 1ms
+ ✓ |unit| tests/api/meetings-api.test.ts > REST API v1 /meetings > POST /api/v1/meetings/ > returns 401 when verifyActor throws AccessDenied 1ms
+ ✓ |unit| tests/api/meetings-api.test.ts > REST API v1 /meetings > GET /api/v1/meetings/[id]/ > returns meeting with decrypted review when ciphertext is valid 2ms
+ ✓ |unit| tests/api/meetings-api.test.ts > REST API v1 /meetings > GET /api/v1/meetings/[id]/ > fails closed without leaking ciphertext when review decryption fails 1ms
+ ✓ |unit| tests/api/meetings-api.test.ts > REST API v1 /meetings > GET /api/v1/meetings/[id]/ > returns 400 Problem Details for invalid id abc 1ms
+ ✓ |unit| tests/api/meetings-api.test.ts > REST API v1 /meetings > GET /api/v1/meetings/[id]/ > returns 400 Problem Details for invalid id 0 1ms
+ ✓ |unit| tests/api/meetings-api.test.ts > REST API v1 /meetings > GET /api/v1/meetings/[id]/ > returns 400 Problem Details for invalid id -3 0ms
+ ✓ |unit| tests/api/meetings-api.test.ts > REST API v1 /meetings > GET /api/v1/meetings/[id]/ > returns 400 Problem Details for invalid id 1.5 0ms
+ ✓ |unit| tests/api/meetings-api.test.ts > REST API v1 /meetings > GET /api/v1/meetings/[id]/ > returns 404 Problem Details when meeting is absent 1ms
+ ✓ |unit| tests/api/meetings-api.test.ts > REST API v1 /meetings > PATCH /api/v1/meetings/[id]/ > updates partial fields and returns 200 2ms
+ ✓ |unit| tests/api/meetings-api.test.ts > REST API v1 /meetings > PATCH /api/v1/meetings/[id]/ > returns 422 when PATCH body is empty object {} 1ms
+ ✓ |unit| tests/api/meetings-api.test.ts > REST API v1 /meetings > PATCH /api/v1/meetings/[id]/ > returns 404 when Prisma update throws P2025 1ms
+ ✓ |unit| tests/api/meetings-api.test.ts > REST API v1 /meetings > PATCH /api/v1/meetings/[id]/ > returns 409 when Prisma update throws P2002 1ms
+ ✓ |unit| tests/api/meetings-api.test.ts > REST API v1 /meetings > DELETE /api/v1/meetings/[id]/ > deletes an empty meeting and returns 204 No Content 1ms
+ ✓ |unit| tests/api/meetings-api.test.ts > REST API v1 /meetings > DELETE /api/v1/meetings/[id]/ > returns 409 Conflict when meeting still has transcript segments 1ms
+ ✓ |unit| tests/api/meetings-api.test.ts > REST API v1 /meetings > DELETE /api/v1/meetings/[id]/ > returns 404 Not Found when meeting does not exist 1ms
+ ✓ |unit| tests/api/meetings-api.test.ts > REST API v1 /meetings > GET /api/v1/meetings/[id]/segments/ > returns decrypted segments and fails closed on corrupted segments 1ms
+ ✓ |unit| tests/api/meetings-api.test.ts > REST API v1 /meetings > GET /api/v1/meetings/[id]/segments/ > returns 404 when parent meeting does not exist 1ms
+ ✓ |unit| tests/api/meeting-idor.test.ts > PATCH /api/v1/meetings/[id]/ (IDOR, module 11) > returns 401 without a session and never touches the database 35ms
+ ✓ |unit| tests/api/meeting-idor.test.ts > PATCH /api/v1/meetings/[id]/ (IDOR, module 11) > Budi cannot rename Ani's meeting: 404, query scoped to Budi, event logged 12ms
+ ✓ |unit| tests/api/meeting-idor.test.ts > PATCH /api/v1/meetings/[id]/ (IDOR, module 11) > ADMIN is scoped to its own meetings too (no bypass) 2ms
+ ✓ |unit| tests/api/meeting-idor.test.ts > PATCH /api/v1/meetings/[id]/ (IDOR, module 11) > the owner Ani can still rename her meeting (control does not break legitimate access) 2ms
+ ✓ |unit| tests/api/meeting-idor.test.ts > PATCH /api/v1/meetings/[id]/ (IDOR, module 11) > rejects an ownerId smuggled into the body with 422 (mass assignment) 2ms
+ ✓ |unit| tests/api/cuaca.test.ts > GET /api/v1/cuaca > returns 200 with no-store when data is available 41ms
+ ✓ |unit| tests/api/cuaca.test.ts > GET /api/v1/cuaca > returns 503 Problem Details when the service fails 2ms
+ ✓ |unit| tests/workflows/media.test.ts > local media metadata validation > accepts .mp3 regardless of case 5ms
+ ✓ |unit| tests/workflows/media.test.ts > local media metadata validation > accepts .wav regardless of case 1ms
+ ✓ |unit| tests/workflows/media.test.ts > local media metadata validation > accepts .mp4 regardless of case 0ms
+ ✓ |unit| tests/workflows/media.test.ts > local media metadata validation > accepts .m4v regardless of case 0ms
+ ✓ |unit| tests/workflows/media.test.ts > local media metadata validation > accepts .mov regardless of case 0ms
+ ✓ |unit| tests/workflows/media.test.ts > local media metadata validation > rejects sample.txt 1ms
+ ✓ |unit| tests/workflows/media.test.ts > local media metadata validation > rejects mp3 0ms
+ ✓ |unit| tests/workflows/media.test.ts > local media metadata validation > rejects sample.mp3.exe 0ms
+ ✓ |unit| tests/workflows/media.test.ts > local media metadata validation > rejects sample.mp3. 0ms
+ ✓ |unit| tests/workflows/media.test.ts > local media metadata validation > rejects zero bytes 1ms
+ ✓ |unit| tests/workflows/media.test.ts > local media metadata validation > classifies audio and video using metadata only 1ms
+ ✓ |unit| tests/workflows/media.test.ts > local media metadata validation > formats bytes, kilobytes, and megabytes 0ms
+ ✓ |unit| tests/crypto/transcript-encryption.test.ts > persistent transcript encryption adapter > reopens binary ciphertext after importing the same raw key again 12ms
+ ✓ |unit| tests/crypto/transcript-encryption.test.ts > persistent transcript encryption adapter > rejects missing or malformed key input 1ms
+ ✓ |unit| tests/crypto/transcript-encryption.test.ts > persistent transcript encryption adapter > rejects missing or malformed key input 0ms
+ ✓ |unit| tests/crypto/transcript-encryption.test.ts > persistent transcript encryption adapter > rejects missing or malformed key input 0ms
+ ✓ |unit| tests/crypto/transcript-encryption.test.ts > persistent transcript encryption adapter > rejects missing or malformed key input 0ms
+ ✓ |unit| tests/crypto/transcript-encryption.test.ts > persistent transcript encryption adapter > rejects missing or malformed key input 0ms
+ ✓ |unit| tests/crypto/transcript-encryption.test.ts > persistent transcript encryption adapter > rejects missing or malformed key input 0ms
+ ✓ |unit| tests/crypto/transcript-encryption.test.ts > persistent transcript encryption adapter > uses fresh IVs on edits and authenticates the session and sequence 4ms
+ ✓ |unit| tests/crypto/transcript-encryption.test.ts > persistent transcript encryption adapter > rejects wrong keys, tampering and short binary fields with a generic error 3ms
+ ✓ |unit| tests/crypto/transcript-encryption.test.ts > persistent transcript encryption adapter > rejects invalid record identities 1ms
+ ✓ |unit| tests/crypto/transcript-encryption.test.ts > persistent transcript encryption adapter > rejects invalid record identities 1ms
+ ✓ |unit| tests/crypto/transcript-encryption.test.ts > persistent transcript encryption adapter > rejects invalid record identities 1ms
+ ✓ |unit| tests/crypto/transcript-encryption.test.ts > persistent transcript encryption adapter > rejects invalid record identities 1ms
+ ✓ |unit| tests/crypto/transcript-encryption.test.ts > persistent transcript encryption adapter > rejects invalid record identities 0ms
+ ✓ |unit| tests/log-keamanan.test.ts > security event log > writes one JSON line with the event type and an ISO 8601 time 6ms
+ ✓ |unit| tests/log-keamanan.test.ts > security event log > escapes newlines so input cannot forge a second log line 2ms
+ ✓ |unit| tests/log-keamanan.test.ts > security event log > drops secret-looking keys and cannot have its type or time overridden 1ms
+ ✓ |unit| tests/log-keamanan.test.ts > security event log > masks "ani@contoh.test" as "a***@contoh.test" 1ms
+ ✓ |unit| tests/log-keamanan.test.ts > security event log > masks "b@contoh.test" as "b***@contoh.test" 0ms
+ ✓ |unit| tests/log-keamanan.test.ts > security event log > masks "not-an-email" as "***" 1ms
+ ✓ |unit| tests/log-keamanan.test.ts > security event log > masks "@contoh.test" as "***" 0ms
+ ✓ |unit| tests/log-keamanan.test.ts > security event log > masks "" as "***" 0ms
+ ✓ |unit| tests/auth.test.ts > persistent account rules > uses independently salted slow password hashes and rejects wrong passwords 467ms
+ ✓ |unit| tests/auth.test.ts > persistent account rules > fails closed for disabled 4ms
+ ✓ |unit| tests/auth.test.ts > persistent account rules > fails closed for expired 1ms
+ ✓ |unit| tests/auth.test.ts > persistent account rules > fails closed for initial 2ms
+ ✓ |unit| tests/auth.test.ts > persistent account rules > fails closed for member-admin 1ms
+ ✓ |unit| tests/auth.test.ts > persistent account rules > fails closed for missing 0ms
+ ✓ |unit| tests/auth.test.ts > persistent account rules > fails closed for invalid-role 0ms
+ ✓ |unit| tests/security-headers.test.ts > HTTP security headers (Tugas 3, OWASP A02/A05) > applies the header set to every route 4ms
+ ✓ |unit| tests/security-headers.test.ts > HTTP security headers (Tugas 3, OWASP A02/A05) > sends X-Frame-Options: DENY 0ms
+ ✓ |unit| tests/security-headers.test.ts > HTTP security headers (Tugas 3, OWASP A02/A05) > sends X-Content-Type-Options: nosniff 0ms
+ ✓ |unit| tests/security-headers.test.ts > HTTP security headers (Tugas 3, OWASP A02/A05) > sends Referrer-Policy: same-origin 0ms
+ ✓ |unit| tests/security-headers.test.ts > HTTP security headers (Tugas 3, OWASP A02/A05) > sends Cross-Origin-Opener-Policy: same-origin 0ms
+ ✓ |unit| tests/security-headers.test.ts > HTTP security headers (Tugas 3, OWASP A02/A05) > denies camera, microphone, geolocation and screen capture 1ms
+ ✓ |unit| tests/security-headers.test.ts > HTTP security headers (Tugas 3, OWASP A02/A05) > restricts the CSP to the app's own origin and blocks framing and plugins 1ms
+ ✓ |unit| tests/security-headers.test.ts > HTTP security headers (Tugas 3, OWASP A02/A05) > allows 'unsafe-eval' only in development 1ms
+ ✓ |unit| tests/sessions/validation.test.ts > session setup validation > V-01 accepts a valid consented draft 3ms
+ ✓ |unit| tests/sessions/validation.test.ts > session setup validation > V-02 rejects empty and oversized titles 1ms
+ ✓ |unit| tests/sessions/validation.test.ts > session setup validation > V-03 rejects missing consent and all disabled sources 1ms
+ ✓ |unit| tests/sessions/validation.test.ts > session setup validation > V-04 checks purpose length boundaries 0ms
+ ✓ |unit| tests/database/lab-config.test.ts > local database boundary > accepts dedicated loopback databases 3ms
+ ✓ |unit| tests/database/lab-config.test.ts > local database boundary > accepts dedicated loopback databases 0ms
+ ✓ |unit| tests/database/lab-config.test.ts > local database boundary > accepts dedicated loopback databases 0ms
+ ✓ |unit| tests/database/lab-config.test.ts > local database boundary > rejects remote, missing, or system-database configuration without echoing credentials 1ms
+ ✓ |unit| tests/database/lab-config.test.ts > local database boundary > rejects remote, missing, or system-database configuration without echoing credentials 0ms
+ ✓ |unit| tests/database/lab-config.test.ts > local database boundary > rejects remote, missing, or system-database configuration without echoing credentials 0ms
+ ✓ |unit| tests/database/lab-config.test.ts > local database boundary > rejects remote, missing, or system-database configuration without echoing credentials 0ms
+ ✓ |unit| tests/database/lab-config.test.ts > local database boundary > rejects remote, missing, or system-database configuration without echoing credentials 0ms
+ ✓ |unit| tests/database/lab-config.test.ts > local database boundary > rejects remote, missing, or system-database configuration without echoing credentials 0ms
+ ✓ |unit| tests/database/lab-config.test.ts > local database boundary > rejects remote, missing, or system-database configuration without echoing credentials 0ms
+ ✓ |unit| tests/database/lab-config.test.ts > local database boundary > rejects remote, missing, or system-database configuration without echoing credentials 0ms
+ ✓ |unit| tests/database/lab-config.test.ts > local database boundary > rejects remote, missing, or system-database configuration without echoing credentials 0ms
+ ✓ |unit| tests/database/lab-config.test.ts > local database boundary > rejects remote, missing, or system-database configuration without echoing credentials 0ms
+ ✓ |unit| tests/database/lab-config.test.ts > local database boundary > rejects remote, missing, or system-database configuration without echoing credentials 0ms
+ ✓ |unit| tests/database/lab-config.test.ts > local database boundary > rejects remote, missing, or system-database configuration without echoing credentials 0ms
+ ✓ |unit| tests/database/review.test.ts > review mutation > does not encrypt or write when existing review authentication fails 11ms
+ ✓ |unit| tests/database/review.test.ts > review mutation > also rejects clearing an unreadable review without a write 1ms
+ ✓ |unit| tests/database/review.test.ts > review mutation > clears authenticated notes atomically 2ms
+ ✓ |unit| tests/database/review.test.ts > review mutation > does not upsert a deleted meeting 2ms
+ ✓ |unit| tests/database/review.test.ts > review mutation > validates review commands and rejects unconfirmed deletes 8ms
+ ✓ |unit| tests/workflows/live.test.ts > live setup > defaults online to all sources and recording to microphone only 3ms
+ ✓ |unit| tests/workflows/live.test.ts > live setup > accepts optional empty context and title boundaries 0ms
+ ✓ |unit| tests/workflows/live.test.ts > live setup > rejects blank, short, and oversized titles after trimming 0ms
+ ✓ |unit| tests/workflows/live.test.ts > live setup > checks the optional context length boundary 0ms
+ ✓ |unit| tests/workflows/live.test.ts > live setup > requires consent 0ms
+ ✓ |unit| tests/workflows/live.test.ts > live setup > requires audio, not just screen snapshots, online 0ms
+ ✓ |unit| tests/workflows/live.test.ts > live setup > enforces recording source restrictions and allows optional screen context 0ms
+ ✓ |unit| tests/env-uji.test.ts > pastikanBasisDataUji > menerima basis data *_test di loopback 2ms
+ ✓ |unit| tests/env-uji.test.ts > pastikanBasisDataUji > menolak basis data pengembangan 1ms
+ ✓ |unit| tests/env-uji.test.ts > pastikanBasisDataUji > menolak _test di tengah nama 0ms
+ ✓ |unit| tests/env-uji.test.ts > pastikanBasisDataUji > menolak host bukan loopback 0ms
+ ✓ |unit| tests/env-uji.test.ts > pastikanBasisDataUji > menolak DATABASE_URL kosong 0ms
+
+ Test Files  23 passed (23)
+      Tests  282 passed (282)
+   Start at  17:53:22
+   Duration  8.23s (import 50%, transform 33%, tests 15%, worker 2%)
