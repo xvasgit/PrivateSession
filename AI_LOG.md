@@ -468,3 +468,11 @@
 - Verification: every step of `ci.yml` run locally in a clean copy without `.env` files (309 unit, 97 integration, 92.62% lines, 99 E2E); image built from Git-tracked files only; Compose health check 200/503/200; sign-in inside the container; KKS Compose stack still healthy; four broken controls all caught; gitleaks reports only the known allow-listed example.
 - Corrected AI mistake: a Compose evidence label claimed three failed health checks while the service was still shown as healthy; the evidence was taken again.
 - Human verification / remaining scope: the student commits and pushes, runs the deliberate red CI run, sets the `main` ruleset, creates the Vercel and Neon projects, and enters the production secrets. The document still has `@@` placeholders for those results.
+
+### 2026-12-28 — Practicum module 13: production evidence and final document (Claude Code)
+
+- Tool / Agent: Claude Code (Claude Opus 5.6).
+- Purpose / prompt: "saya ingin modul-13.md di push versi final"; guide the CI evidence, `main` ruleset, Vercel and Neon steps, then complete the document.
+- Output used: final `docs/praktikum/modul-13.md`, `docs/bukti/m13-produksi.txt`, environment table and version corrections in `docs/keamanan.md` and `README.md`, a local ignored script that prints the session cookie with its value censored.
+- Verification: CI green, deliberately red, then green again; required checks read back with `gh api` (the first save had an empty list and was corrected); preview migrated its own Neon branch; read-only production smoke test; cookie has Secure, HttpOnly and SameSite=Lax; `npm audit` reports 0.
+- Human verification / remaining scope: the student did all Git writes, account setup, secret entry, the first sign-in and the removal of the bootstrap variables. The AI never received a production password or connection string.

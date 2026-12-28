@@ -1,0 +1,66 @@
+Modul 13 - bukti CI, aturan main, dan produksi (2026-12-28)
+
+== Run CI ==
+hijau  https://github.com/xvasgit/PrivateSession/actions/runs/52217321942  (PR 20, pertama)
+merah  https://github.com/xvasgit/PrivateSession/actions/runs/52217971319  (asersi sengaja disalahkan)
+       AssertionError: expected 503 to be 200
+       Tests 1 failed | 308 passed (309)
+hijau  https://github.com/xvasgit/PrivateSession/actions/runs/52222998740  (asersi dikembalikan)
+hijau  https://github.com/xvasgit/PrivateSession/actions/runs/52229898569  (push ke main setelah merge)
+
+== Aturan main ==
+$ gh api repos/xvasgit/PrivateSession/rules/branches/main \
+    --jq '.[] | select(.type=="required_status_checks") | .parameters.required_status_checks'
+[{"context":"uji","integration_id":15368},{"context":"secrets-scan","integration_id":15368}]
+
+$ gh pr view 20 --json mergeStateStatus --jq .mergeStateStatus     # uji hijau
+CLEAN
+$ gh pr view 16 --json mergeStateStatus --jq .mergeStateStatus     # belum ada uji yang hijau
+BLOCKED
+
+== Log build Vercel, produksi (baris migrasi dan rilis) ==
+Applying migration `20261102152914_init_meeting_transcripts`
+Applying migration `20261105143000_add_meeting_review`
+Applying migration `20261106010000_add_accounts_ownership`
+Applying migration `20261205014229_add_agenda_templates`
+Applying migration `20261216142756_kripto_envelope_and_review_signature`
+All migrations have been successfully applied.
+Release: 4 agenda templates added.
+Release: first accounts ready; remove BOOTSTRAP_* now.
+
+== Uji asap produksi tanpa login ==
+2026-12-28T05:18:00Z
+$ curl -sI http://privatesession-three.vercel.app/
+HTTP/1.0 308 Permanent Redirect
+Location: https://privatesession-three.vercel.app/
+$ curl -sI https://privatesession-three.vercel.app/
+HTTP/1.1 200 OK
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+Permissions-Policy: camera=(), microphone=(), geolocation=(), display-capture=(), browsing-topics=()
+Referrer-Policy: same-origin
+Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+$ curl -s -i https://privatesession-three.vercel.app/api/health/
+HTTP/1.1 200 OK
+Cache-Control: no-store
+{"status":"ok","waktu":"2026-12-28T05:18:07.996Z"}
+
+/katalog/ 200 
+/sign-in/ 200 
+/meetings/ 307 
+/account/ 307 
+/admin/accounts/ 307 
+/api/v1/templates/ 200 
+/api/v1/meetings/ 401 
+/api/v1/pengguna/ 401 
+/.env 404 
+$ curl -s https://privatesession-three.vercel.app/api/v1/meetings/
+{"type":"about:blank","title":"Unauthorized","status":401,"detail":"Authentication is required to access this resource.","instance":"/api/v1/meetings/"}
+
+Catatan: 307 pada halaman privat membawa "Location: /sign-in/" (relatif, sehingga tidak ditampilkan redirect_url curl).
+
+== Cookie sesi (nilai disensor, skrip meminta kata sandi langsung dari pengguna) ==
+POST /api/auth/sign-in/email/ -> 200
+Set-Cookie: __Secure-private-session.session_token=<disensor>; Max-Age=28800; Path=/; HttpOnly; Secure; SameSite=Lax
+POST /api/auth/sign-out/ -> 200
