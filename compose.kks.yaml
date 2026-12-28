@@ -40,7 +40,9 @@ services:
         condition: service_healthy
     # Keep the existing loopback-only DB guard; only these lab services share loopback.
     network_mode: "service:db"
-    environment: *app-env
+    environment:
+      <<: *app-env
+      HOSTNAME: 127.0.0.1
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     read_only: true
@@ -64,7 +66,7 @@ services:
     image: privatesession-kks:lab-tools
     build:
       context: .
-      target: build
+      target: builder
     user: "1000:1000"
     network_mode: "service:db"
     depends_on:

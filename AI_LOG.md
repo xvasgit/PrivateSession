@@ -459,3 +459,12 @@
 - Verification: `CI=1 npm run uji:semua` exit 0 (282 unit, 375 with integration, 91.96% lines, 99 E2E, no retries); six deliberate control breakages each turned the intended tests red; `npm audit` 0 findings; `npm ci` with the new lockfile passes on Linux.
 - Corrected AI mistake: the module 12 preliminary assignment listed HTTP 404 for the `/admin/accounts/` page; the page renders the not-found UI with status 200.
 - Human verification / remaining scope: the student reviews the document, commits, opens the pull request and checks CI.
+
+### 2026-12-28 — Practicum module 13: container, CI and deployment preparation (Claude Code)
+
+- Tool / Agent: Claude Code (Claude Opus 5.6).
+- Purpose / prompt: feasibility check of the module 13 PDF, Dependabot PR review, then "oke, urutan kerja 1 sebelumnya sudah. lanjut" (Vercel + Neon, text evidence only).
+- Output used: three-stage `Dockerfile`, `compose.yaml`, `.dockerignore`, `vercel.json`, `ci.yml` with PostgreSQL 18, Dependabot groups, `/api/health/`, per-command database policy (`lib/database/lab-config.ts`, `prisma.config.ts`, ADR-011), `scripts/prepare-release.ts`, `lib/auth/bootstrap.ts`, session prerender fix, per-environment signing keys in `scripts/keys.ts`, trusted client IP on Vercel, new tests, `docs/bukti/m13-*.txt`, draft `docs/praktikum/modul-13.md`, OpenAPI 0.7.0.
+- Verification: every step of `ci.yml` run locally in a clean copy without `.env` files (309 unit, 97 integration, 92.62% lines, 99 E2E); image built from Git-tracked files only; Compose health check 200/503/200; sign-in inside the container; KKS Compose stack still healthy; four broken controls all caught; gitleaks reports only the known allow-listed example.
+- Corrected AI mistake: a Compose evidence label claimed three failed health checks while the service was still shown as healthy; the evidence was taken again.
+- Human verification / remaining scope: the student commits and pushes, runs the deliberate red CI run, sets the `main` ruleset, creates the Vercel and Neon projects, and enters the production secrets. The document still has `@@` placeholders for those results.

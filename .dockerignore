@@ -18,9 +18,14 @@
 !prisma/
 prisma/**
 !prisma/schema.prisma
+# The Compose `migrate` service applies these with `prisma migrate deploy`.
+!prisma/migrations/
+!prisma/migrations/**
+!prisma/data-awal.ts
 !scripts/
 scripts/**
 !scripts/load-lab-env.ts
+!scripts/prepare-release.ts
 
 # Guard allowed directories against accidentally added credentials.
 **/.env

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: PrivateSession REST API
-  version: 0.6.0
+  version: 0.7.0
   description: >-
     Core RESTful API (/api/v1) for MeetingSession and TranscriptSegment operations
     backed by PostgreSQL/Prisma, AES-256-GCM fail-closed decryption, Better Auth
@@ -225,6 +225,50 @@ paths:
           $ref: "#/components/responses/Problem"
         "500":
           $ref: "#/components/responses/Problem"
+  /health/:
+    servers:
+      - url: http://localhost:3000/api
+    get:
+      summary: Readiness check that queries the database
+      description: >-
+        Public. Used by Docker Compose, the hosting platform and smoke tests.
+        Never cached, and never says why the database is unreachable.
+      operationId: healthCheck
+      security: []
+      responses:
+        "200":
+          description: The application and its database are ready
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, waktu]
+                properties:
+                  status:
+                    type: string
+                    const: ok
+                  waktu:
+                    type: string
+                    format: date-time
+        "503":
+          description: The database does not answer
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, komponen]
+                properties:
+                  status:
+                    type: string
+                    const: gagal
+                  komponen:
+                    type: string
+                    const: database
   /cuaca/:
     get:
       summary: Current temperature near the Universitas Pertamina campus

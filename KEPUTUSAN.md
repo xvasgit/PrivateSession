@@ -105,3 +105,15 @@ Consequences: adds three key-wrapping columns (and three review-signature column
 Review triggers: availability of a managed KMS/HSM, growth to multi-tenant or high-user-count deployment where env-held KEKs are insufficient, or any suspected KEK or DEK compromise.
 
 Evidence: `tests/crypto/envelope.test.ts` (16/16 passed: strict ring parsing, AAD cross-meeting rejection, wrong-KEK/tamper rejection, KEK rotation + revocation by removal, meeting isolation, legacy compatibility) and `tests/api-db/kripto.test.ts` (`I-B1`, `I-B1b` and `I-B2` through `I-B6`, 7/7 passed: `I-B1b` verifies that the REST creation path also stores a wrapped DEK; `I-B3` verifies **0 transcript ciphertext bytes rewritten** on KEK rotation while only the 48-byte `dekWrapped`, 12-byte `dekIv`, and `dekKekId` change; `I-B4` verifies fail-closed unreadable response when the KEK is absent; `I-B5` verifies single-meeting DEK rotation re-encrypts that meeting while keeping its review signature `verified`; and `I-B6` verifies legacy static-key migration).
+
+## ADR-011 — Hosted Database Policy and Vercel + Neon Deployment (2026-12-28)
+
+Context: since ADR-006 every database connection had to be on loopback, so the lab could never touch a remote server by accident. The final project needs a public HTTPS deployment, and Docker Compose reaches PostgreSQL by service name.
+
+Decision: deploy on Vercel Hobby with Neon Free. Keep the loopback rule for everything that can delete or rewrite data, and add a second rule for the running application and `prisma migrate deploy`: a remote host is accepted only with TLS. The rule is chosen per Prisma command in `lib/database/lab-config.ts`, so `migrate dev`, `migrate reset` and `db push` are refused on a hosted database by code, not only by habit.
+
+Alternatives: Render with Docker was rejected because the free service sleeps after 15 minutes and migrations would need a separate job. An `ALLOW_REMOTE_DB` switch was rejected because it could stay enabled and would also open the destructive commands.
+
+Consequences: accounts are bootstrapped during the hosted build, so the production connection string is never stored on a laptop. The function region must stay next to the database (`sin1`). Neon suspends after 5 idle minutes, so the first request afterwards is slower. Production keys exist only in Vercel and the student's own backup; losing `DATA_KEKS` makes stored transcripts unreadable.
+
+Evidence: `tests/database/lab-config.test.ts`, `docs/bukti/m13-mutasi.txt`.

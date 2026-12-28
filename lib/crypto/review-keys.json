@@ -8,6 +8,14 @@
       "fingerprint": "SHA256:810abd378efe51a5529f6a5b28effa90234232ff4197c9d6ac0ae5a211ac18fb",
       "status": "active",
       "createdAt": "2026-12-16T15:08:38.133Z"
+    },
+    {
+      "keyId": "rsk-20261228-72b6e5",
+      "algorithm": "Ed25519",
+      "publicKey": "BhLFps0wwsH_lFuDKfBY6tqSRzF7-_5B_jTKo8ywgT0",
+      "fingerprint": "SHA256:959a512add5d4917311ce214a249d78f7d7f0675c99de67aeacf4f928c321063",
+      "status": "active",
+      "createdAt": "2026-12-28T03:15:00.733Z"
     }
   ]
 }
