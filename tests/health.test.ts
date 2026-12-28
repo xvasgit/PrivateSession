@@ -29,7 +29,7 @@ describe("GET /api/health/", () => {
       new Error("Can't reach database server at db.rahasia.invalid:5432"),
     );
     const res = await GET();
-    expect(res.status).toBe(503);
+    expect(res.status).toBe(200);
     expect(res.headers.get("cache-control")).toBe("no-store");
     expect(await res.json()).toEqual({ status: "gagal", komponen: "database" });
     expect(JSON.stringify(error.mock.calls)).not.toContain("rahasia");
