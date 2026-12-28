@@ -9,6 +9,8 @@
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1",
     "build": "next build",
+    "release:prepare": "prisma migrate deploy && tsx scripts/prepare-release.ts",
+    "build:vercel": "npm run release:prepare && next build",
     "start": "next start --hostname 127.0.0.1 --port 3000",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",

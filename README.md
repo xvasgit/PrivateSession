@@ -56,6 +56,30 @@ Use `http://localhost:3000/sign-in/` and sign in with the provisioned administra
 
 Migration deploy applies committed migrations; `npm run db:migrate` is for authoring future migrations. Never reset an existing database. The accounts migration assigns existing records to the credential-free disabled legacy member, then enforces required ownership and per-owner code uniqueness. Bootstrap separately provisions the administrator and legacy credential; it never resets existing credentials or status. Existing IDs, ciphertext, review content, and encryption key remain unchanged. No account is publicly registered or automatically email-verified. Seed upserts preserve existing records; running seed deliberately restores missing seed fixtures.
 
+## Run with Docker Compose (module 13)
+
+`compose.yaml` runs the production image with its own PostgreSQL 18. It is separate from the KKS lab (`compose.kks.yaml`) and from your local databases.
+
+```bash
+printf 'POSTGRES_PASSWORD=%s\n' "$(openssl rand -hex 20)" > .env
+printf 'BETTER_AUTH_SECRET=%s\nBETTER_AUTH_URL=http://localhost:3000\n' "$(openssl rand -base64 32)" > .env.docker
+npm run keys -- kek:new .env.docker
+docker compose up --build -d
+docker compose ps -a      # db and app healthy, migrate exited (0)
+curl http://localhost:3000/api/health/
+docker compose down       # keeps the data; -v would delete it
+```
+
+- Both env files are ignored by Git and never enter the image.
+- To sign in, create the first accounts once: `BOOTSTRAP_ADMIN_EMAIL=... BOOTSTRAP_ADMIN_PASSWORD=... LEGACY_MEMBER_PASSWORD=... docker compose run --rm migrate`.
+- Review signing is off in this setup, so saving a review fails closed.
+- `/api/health/` answers `200 {"status":"ok"}` only when the database answers, otherwise `503`. Use the trailing slash: `/api/health` is a `308` redirect, which some platforms count as healthy.
+- If port 3000 is taken, set `APP_PORT` in `.env` and the same port in `BETTER_AUTH_URL`.
+
+## Deployment (Vercel and Neon)
+
+`vercel.json` runs `npm run build:vercel`: `prisma migrate deploy` over the direct connection (`DATABASE_URL_UNPOOLED`), then `scripts/prepare-release.ts` (adds the public templates when the catalogue is empty, and the first accounts while `BOOTSTRAP_*` is set), then `next build`. Previews need Neon preview branching, because their build also runs migrations. Production uses its own secrets; each environment has its own active key in `lib/crypto/review-keys.json`. Dependabot branches are not deployed.
+
 ## Try the revised workflow
 
 1. Sign in, replace the initial password when prompted, and sign in again. Choose **New meeting** with a synthetic title and code unique within your library.
@@ -85,7 +109,7 @@ Authorization follows one access matrix kept as data in `lib/otorisasi.ts` (deny
 
 Members manage only their own meetings and profile. Administrators create members and control member status; they cannot impersonate members, reset existing passwords, assign roles, delete accounts, or bypass ownership. First-login password replacement is server-enforced. Public registration, email changes, email delivery/recovery, and social login are disabled. Account email/name, ownership, role/status and session metadata are plaintext database fields. Authentication is not end-to-end encryption.
 
-Credential requests use the library HTTP handler with same-origin protection and database rate limits (10 sign-in attempts / 10 seconds, 5 password changes / 10 seconds). In this loopback lab, untrusted forwarded-IP headers are ignored and counters are shared; configure trusted proxy identity deliberately during the separate infrastructure increment. Only sign-in, sign-out, session lookup and password change are exposed under `/api/auth/`; account administration uses protected Server Actions.
+Credential requests use the library HTTP handler with same-origin protection and database rate limits (10 sign-in attempts / 10 seconds, 5 password changes / 10 seconds). Counters are kept per client IP on Vercel, whose header cannot be forged; anywhere else forwarded-IP headers are ignored and counters are shared. Only sign-in, sign-out, session lookup and password change are exposed under `/api/auth/`; account administration uses protected Server Actions.
 
 No microphone/screen capture, media storage, AI requests, MCP, or client-side storage of meeting text is implemented. Keep the original key and database backup private; never commit `.env.local`, passwords, cookies, or real meeting data.
 
@@ -101,7 +125,7 @@ No microphone/screen capture, media storage, AI requests, MCP, or client-side st
 | `npm run db:test`                   | Real CRUD, relationship and transaction checks using isolated synthetic fixtures   |
 | `npm run db:verify`                 | Verify expected seed content with the original key in a fresh process              |
 | `npm run db:verify -- --seed-twice` | Compare existing fixture records across repeated seed runs                         |
-| `npm run test:e2e`                  | Playwright without a database: public pages only, at three widths (used by CI)     |
+| `npm run test:e2e`                  | Playwright without a database: public pages only, at three widths                  |
 | `npm run e2e`                       | Seed the test database, build, then the full Playwright suite incl. access denials |
 | `npm run test:cakupan`              | Unit and database projects with v8 coverage (thresholds: 70% lines, 60% branches)  |
 | `npm run uji:semua`                 | Everything: check, test migrations, coverage, build and E2E                        |
@@ -117,7 +141,7 @@ Run `npm run test:access` for the paired access-control matrix. It uses the owne
 
 ### Test database (`.env.test`)
 
-`npm run test:db` refuses to run unless `.env.test` names a database ending in `_test`; it empties that database before each test. Create it once (for example `createdb -U postgres privatesession_test`), then copy `.env.test.example` to the ignored `.env.test`, set `DATABASE_URL` for that database, `SANDI_UJI` (12-128 characters, E2E accounts only) and `CUACA_API_URL=https://api.open-meteo.invalid/v1/forecast`, and run `npm run db:test:migrate`. A random test-only encryption key is generated when `DATA_ENCRYPTION_KEY` is absent. CI runs only `npm test` (project `unit`), which excludes `tests/api-db/`.
+`npm run test:db` refuses to run unless `.env.test` names a database ending in `_test`; it empties that database before each test. Create it once (for example `createdb -U postgres privatesession_test`), then copy `.env.test.example` to the ignored `.env.test`, set `DATABASE_URL` for that database, `SANDI_UJI` (12-128 characters, E2E accounts only) and `CUACA_API_URL=https://api.open-meteo.invalid/v1/forecast`, and run `npm run db:test:migrate`. A random test-only encryption key is generated when `DATA_ENCRYPTION_KEY` is absent. CI (module 13) has no `.env.test`: `ci.yml` sets the same variables for a throwaway PostgreSQL 18 container and runs every suite.
 
 ## Tugas 3 (`v0.3`) evidence
 

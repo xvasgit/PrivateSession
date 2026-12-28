@@ -7,6 +7,7 @@ import {
   changePasswordSchema,
 } from "../lib/auth/schemas";
 import { verifyActor } from "../lib/auth/authorization";
+import { trustedIpHeaders } from "../lib/auth/core";
 import type { Prisma } from "../generated/prisma/client";
 
 describe("persistent account rules", () => {
@@ -125,5 +126,14 @@ describe("persistent account rules", () => {
         scenario === "member-admin",
       ),
     ).rejects.toThrow("not available");
+  });
+});
+
+describe("client IP for the sign-in rate limit (module 13)", () => {
+  it("trusts the platform header only on Vercel", () => {
+    expect(trustedIpHeaders({ NODE_ENV: "test", VERCEL: "1" })).toEqual([
+      "x-vercel-forwarded-for",
+    ]);
+    expect(trustedIpHeaders({ NODE_ENV: "test" })).toEqual([]);
   });
 });

@@ -1,0 +1,58 @@
+# Modul 13, 28 Desember 2026. Keluaran asli.
+$ docker compose ps -a
+SERVICE   IMAGE                    STATUS
+app       privatesession:v0.3      Up 31 seconds (healthy)
+db        postgres:18-alpine       Up 42 seconds (healthy)
+migrate   privatesession-migrate   Exited (0) 32 seconds ago
+
+$ docker compose logs migrate --no-log-prefix   # kotak info versi Prisma dihapus
+> private-session@0.0.0 release:prepare
+> prisma migrate deploy && tsx scripts/prepare-release.ts
+Loaded Prisma config from prisma.config.ts.
+Prisma schema loaded from prisma/schema.prisma.
+Datasource "db": PostgreSQL database "privatesession", schema "public" at "db:5432"
+5 migrations found in prisma/migrations
+Applying migration `20261102152914_init_meeting_transcripts`
+Applying migration `20261105143000_add_meeting_review`
+Applying migration `20261106010000_add_accounts_ownership`
+Applying migration `20261205014229_add_agenda_templates`
+Applying migration `20261216142756_kripto_envelope_and_review_signature`
+The following migration(s) have been applied:
+migrations/
+All migrations have been successfully applied.
+Release: 4 agenda templates added.
+Release: account bootstrap not requested.
+
+$ curl -s -i http://localhost:3000/api/health/
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+cache-control: no-store
+content-type: application/json
+{"status":"ok","waktu":"2026-12-28T03:11:07.050Z"}
+
+
+$ docker compose stop db
+ Container privatesession-db-1 Stopped 
+$ curl -s -i http://localhost:3000/api/health/
+HTTP/1.1 503 Service Unavailable
+X-Content-Type-Options: nosniff
+cache-control: no-store
+content-type: application/json
+{"status":"gagal","komponen":"database"}
+
+
+$ docker compose ps -a   # setelah tiga pemeriksaan gagal
+SERVICE   STATUS
+app       Up 2 minutes (unhealthy)
+db        Exited (0) 40 seconds ago
+migrate   Exited (0) 2 minutes ago
+
+$ docker compose start db
+ Container privatesession-db-1 Started 
+$ docker compose ps -a
+SERVICE   STATUS
+app       Up 2 minutes (healthy)
+db        Up 9 seconds (healthy)
+migrate   Exited (0) 2 minutes ago
+$ curl -s http://localhost:3000/api/health/
+{"status":"ok","waktu":"2026-12-28T03:13:13.962Z"}

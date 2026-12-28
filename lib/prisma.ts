@@ -1,7 +1,7 @@
 import "server-only";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../generated/prisma/client";
-import { localDatabaseUrl } from "./database/lab-config";
+import { verifiedDatabaseUrl } from "./database/lab-config";
 
 const globals = globalThis as typeof globalThis & {
   privateSessionDatabase?: PrismaClient;
@@ -11,7 +11,7 @@ const globals = globalThis as typeof globalThis & {
 export function getPrisma(): PrismaClient {
   return (globals.privateSessionDatabase ??= new PrismaClient({
     adapter: new PrismaPg({
-      connectionString: localDatabaseUrl(process.env.DATABASE_URL),
+      connectionString: verifiedDatabaseUrl(process.env.DATABASE_URL),
       connectionTimeoutMillis: 5000,
     }),
     log:

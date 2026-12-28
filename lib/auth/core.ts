@@ -5,6 +5,16 @@ import type { PrismaClient } from "../../generated/prisma/client";
 import { catatKejadian, samarkanEmail } from "../log-keamanan";
 import { signInSchema, changePasswordSchema } from "./schemas";
 
+/**
+ * Headers trusted for the client IP, which keys the sign-in rate limit. Vercel
+ * overwrites this one on every request, so a client cannot forge it there. On
+ * any other host forwarding headers are spoofable and ignored: unknown IPs then
+ * share one bucket per path (disableIpTracking would disable the limiter).
+ */
+export function trustedIpHeaders(env = process.env): string[] {
+  return env.VERCEL === "1" ? ["x-vercel-forwarded-for"] : [];
+}
+
 export function createAuthentication(
   db: PrismaClient,
   secret: string,
@@ -31,9 +41,7 @@ export function createAuthentication(
       cookiePrefix: "private-session",
       useSecureCookies: process.env.NODE_ENV === "production",
       defaultCookieAttributes: { httpOnly: true, sameSite: "lax", path: "/" },
-      // Ignore spoofable forwarding headers. Unknown IPs share the library's
-      // per-path bucket; disableIpTracking would also disable its rate limiter.
-      ipAddress: { ipAddressHeaders: [] },
+      ipAddress: { ipAddressHeaders: trustedIpHeaders() },
     },
     rateLimit: {
       enabled: true,

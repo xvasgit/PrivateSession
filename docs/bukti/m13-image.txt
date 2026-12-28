@@ -1,0 +1,25 @@
+# Modul 13, 28 Desember 2026. Keluaran asli.
+$ docker image ls   # runner (image akhir) dan builder (hanya untuk migrasi)
+REPOSITORY:TAG                  SIZE
+privatesession:v0.3             398MB
+privatesession-migrate:latest   1.99GB
+
+$ docker image inspect privatesession:v0.3 --format "{{.Config.User}} {{.Config.Env}}"
+1000:1000 [PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin NODE_VERSION=24.22.2 YARN_VERSION=1.22.22 NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0]
+
+$ docker history --no-trunc privatesession:v0.3 | grep -iE "secret|password|DATABASE_URL"   # harus kosong
+(tidak ada baris; grep keluar 1)
+
+$ docker run --rm --entrypoint sh privatesession:v0.3 -c "..."
+pengguna: node (1000)
+isi /app: .next node_modules package.json public server.js 
+tidak ada: vitest
+tidak ada: typescript
+tidak ada: eslint
+tidak ada: @playwright/test
+tidak ada: prisma
+tidak ada: tsx
+berkas .env: 0
+kode sumber .ts/.tsx di luar node_modules: 0
+paket di node_modules: 26
+touch: cannot touch '/app/uji': Permission denied

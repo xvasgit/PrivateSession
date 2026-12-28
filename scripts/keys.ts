@@ -4,7 +4,7 @@
  *
  *   npm run keys -- kek:new <env-file>           new KEK, appended to DATA_KEKS and made active
  *   npm run keys -- kek:retire <env-file> <id>   remove a KEK once no meeting uses it (revocation)
- *   npm run keys -- sign:new <env-file>          new Ed25519 signing key; registry updated (old -> retired)
+ *   npm run keys -- sign:new <env-file>          new Ed25519 signing key; that file's previous key -> retired
  *   npm run keys -- sign:revoke <key-id>         mark a signing key revoked in the registry
  *   npm run keys -- status                       meetings per KEK id and legacy count
  *   npm run keys -- migrate                      legacy static-key meetings -> own DEK
@@ -155,8 +155,11 @@ async function main() {
       const keyId = `rsk-${new Date().toISOString().slice(0, 10).replaceAll("-", "")}-${Buffer.from(crypto.getRandomValues(new Uint8Array(3))).toString("hex")}`;
       const registry = readRegistry();
       const now = new Date();
+      // One active key per environment: only this env file's own key is replaced,
+      // so creating the production key does not retire the lab key.
+      const previous = getEnv(path, "REVIEW_SIGNING_KEY_ID");
       for (const key of registry.keys)
-        if (key.status === "active")
+        if (key.status === "active" && key.keyId === previous)
           Object.assign(key, {
             status: "retired",
             retiredAt: now.toISOString(),
