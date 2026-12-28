@@ -78,6 +78,8 @@ docker compose down       # keeps the data; -v would delete it
 
 ## Deployment (Vercel and Neon)
 
+Production: <https://privatesession-three.vercel.app/> (synthetic data only).
+
 `vercel.json` runs `npm run build:vercel`: `prisma migrate deploy` over the direct connection (`DATABASE_URL_UNPOOLED`), then `scripts/prepare-release.ts` (adds the public templates when the catalogue is empty, and the first accounts while `BOOTSTRAP_*` is set), then `next build`. Previews need Neon preview branching, because their build also runs migrations. Production uses its own secrets; each environment has its own active key in `lib/crypto/review-keys.json`. Dependabot branches are not deployed.
 
 ## Try the revised workflow
@@ -103,7 +105,7 @@ Manual forms send text to the same-origin server for validation and storage. `Me
 - Saved reviews carry an Ed25519 signature from the server, re-checked on every read and verifiable offline against the public key registry. This proves the review is unchanged since PrivateSession saved it; it does not prove which person wrote it.
 - The server decrypts text for display: this is encryption at rest, not end-to-end encryption. It does not prove consent or prevent replay of older valid ciphertext at the same identity. Backups can retain deleted records.
 
-Authentication uses Better Auth 1.7.18 and persistent PostgreSQL sessions. Its session cookie is HttpOnly, SameSite=Lax, Path=/, Secure in production, with an eight-hour absolute lifetime and no cookie cache or automatic extension. Old demo cookies are rejected. Logout revokes the current session; password changes and deactivation revoke all sessions. Reactivation requires fresh sign-in. Passwords use independently salted scrypt (N=16384, r=16, p=1, 64-byte derived hash, 16-byte random salt); the library applies NFKC normalization. Password hashes and bearer session tokens are sensitive authentication records and must never appear in screenshots, logs, or Git.
+Authentication uses Better Auth 1.7.31 and persistent PostgreSQL sessions. Its session cookie is HttpOnly, SameSite=Lax, Path=/, Secure in production, with an eight-hour absolute lifetime and no cookie cache or automatic extension. Old demo cookies are rejected. Logout revokes the current session; password changes and deactivation revoke all sessions. Reactivation requires fresh sign-in. Passwords use independently salted scrypt (N=16384, r=16, p=1, 64-byte derived hash, 16-byte random salt); the library applies NFKC normalization. Password hashes and bearer session tokens are sensitive authentication records and must never appear in screenshots, logs, or Git.
 
 Authorization follows one access matrix kept as data in `lib/otorisasi.ts` (deny by default, `boleh()` and `cakupanMeeting()`). Pages, Server Actions, and Route Handlers read identity only through the Data Access Layer in `lib/dal.ts` (`ambilSesi()`, `sesiWajib()`); `proxy.ts` only redirects visitors without a session cookie and is not a security boundary. APIs answer 401 without a valid session, 403 when the role lacks the permission (or the initial password is not yet replaced), and 404 for another user's meeting. `GET /api/v1/pengguna/` is the ADMIN-only account list. The full matrix is in [docs/keamanan.md](docs/keamanan.md).
 
