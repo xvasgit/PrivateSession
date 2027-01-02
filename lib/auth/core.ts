@@ -1,4 +1,4 @@
-import { betterAuth } from "better-auth";
+import { BASE_ERROR_CODES, betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { createAuthMiddleware, APIError } from "better-auth/api";
 import type { PrismaClient } from "../../generated/prisma/client";
@@ -7,12 +7,15 @@ import { signInSchema, changePasswordSchema } from "./schemas";
 
 /**
  * Headers trusted for the client IP, which keys the sign-in rate limit. Vercel
- * overwrites this one on every request, so a client cannot forge it there. On
- * any other host forwarding headers are spoofable and ignored: unknown IPs then
- * share one bucket per path (disableIpTracking would disable the limiter).
+ * overwrites this one on every request, so a client cannot forge it there.
+ * TRUSTED_PROXY=1 is for a host where the app is reachable only through a proxy
+ * that replaces X-Forwarded-For with the client address, like nginx on the lab VM.
+ * Everywhere else forwarding headers are spoofable and ignored: all clients then
+ * share one bucket per path, so one client could block everybody's sign-in.
  */
 export function trustedIpHeaders(env = process.env): string[] {
-  return env.VERCEL === "1" ? ["x-vercel-forwarded-for"] : [];
+  if (env.VERCEL === "1") return ["x-vercel-forwarded-for"];
+  return env.TRUSTED_PROXY === "1" ? ["x-forwarded-for"] : [];
 }
 
 export function createAuthentication(
@@ -80,9 +83,12 @@ export function createAuthentication(
               where: { id: session.userId },
             });
             if (!user || user.status !== "ACTIVE")
-              throw new APIError("UNAUTHORIZED", {
-                message: "Email or password is incorrect.",
-              });
+              // Same answer as a wrong password: a different text would confirm
+              // that the password of a disabled account is correct.
+              throw APIError.from(
+                "UNAUTHORIZED",
+                BASE_ERROR_CODES.INVALID_EMAIL_OR_PASSWORD,
+              );
             return { data: session };
           },
         },

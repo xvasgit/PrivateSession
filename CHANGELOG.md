@@ -26,6 +26,12 @@ Final Project release for PAW, Kriptografi and KKS.
 
 - Sign-in attempts are counted per client address on Vercel; forwarded addresses are ignored everywhere else.
 - Accounts that still have their initial password cannot use the meeting API.
+- The sign-in form never puts the password in the address bar.
+- Sign-in attempts can be counted per client address behind an own proxy (`TRUSTED_PROXY`).
+- Disabled accounts get the same answer as a wrong password.
+- Input that the database cannot store is refused, and `%` and `_` are plain text in the meeting search.
+- Smaller container image on an updated base, without package managers.
+- Security assessment with findings, fixes and accepted risks in `security/findings.md`.
 
 ## [0.3] - 2026-12-16
 

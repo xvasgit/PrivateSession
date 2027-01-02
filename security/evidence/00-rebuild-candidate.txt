@@ -1,0 +1,43 @@
+PrivateSession VM rebuild, 2027-01-02 21:58:15 +0700
+target commit: 17fa889b6a4a1f7e654f77427427a233150412e4
+previous commit: 03939d37b7a4c100eac290720bdf4a0d83970eef
+
+== 21:58:15 1/7 encrypted backup of the current database
+/var/backups/privatesession/privatesession_vm-20270102-215815.dump.gpg: OK
+
+== 21:58:16 2/7 clean checkout
+HEAD 17fa889b6a4a1f7e654f77427427a233150412e4, clean
+
+== 21:58:55 3/7 packages from the lockfile (a few minutes)
+node v24.24.0, next 16.5.3, prisma 7.10.1
+
+== 22:02:21 4/7 keys
+new key-encryption key
+new review-signing key
+ONE LOCAL CHANGE: the public key of this VM was added to lib/crypto/review-keys.json,
+because the commit does not list it yet:
+ M lib/crypto/review-keys.json
+active KEK kek-20270102-ba0f0a, signing key rsk-20270102-4796fb
+{"keyId":"rsk-20270102-4796fb","algorithm":"Ed25519","publicKey":"u6a-aErqBkDXCAdKg3uTtj-K0Ph8wnhXLm51muglH2g","fingerprint":"SHA256:35706e6b644351ffc2ee4f7e48893e67890913a3553e133822d9d24690f55989","status":"active","createdAt":"2027-01-02T15:02:25.720Z"}
+
+== 22:02:26 5/7 release build (a few minutes)
+build id aIjM1Q6_-InbvSks0he77
+
+== 22:03:25 6/7 migrations and start
+6 migrations found in prisma/migrations
+Database schema is up to date!
+health ok, page shows: Version 1.0.0
+
+== 22:03:36 7/7 own key for every older meeting, then a new backup
+Migrated 2 legacy meeting(s), 3 segment(s) re-encrypted.
+Active KEK: kek-20270102-ba0f0a | legacy meetings: 0 | by KEK: {"kek-20270102-ba0f0a":2}
+/var/backups/privatesession/privatesession_vm-20270102-220339.dump.gpg: OK
+
+== 22:03:40 result
+commit   17fa889b6a4a1f7e654f77427427a233150412e4
+changes   M lib/crypto/review-keys.json (nothing else differs from the commit)
+services active active active active active 
+settings NODE_ENV DATABASE_URL SHADOW_DATABASE_URL DATA_ENCRYPTION_KEY BETTER_AUTH_SECRET BETTER_AUTH_URL CUACA_API_URL DATA_KEKS DATA_KEK_ACTIVE REVIEW_SIGNING_KEY REVIEW_SIGNING_KEY_ID (names only)
+previous version kept in /opt/privatesession/app-previous-20270102-215814
+report   /home/vboxuser/rebuild-20270102-215814.txt
+DONE

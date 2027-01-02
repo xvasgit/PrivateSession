@@ -497,3 +497,31 @@
 - Corrected AI mistakes: the first measuring script reported an INP of 704 ms because the field was at the edge of the screen and nothing had to be repainted; the script was fixed and the baseline measured again (40 ms). An index alone was planned for the library, but the query plan showed that the count over all users' segments was the real cost. Moving the sign-out button was expected to shrink the download, but the scripts are still prefetched, and the report says so.
 - Existing defect found: the sign-in form could put the password in the URL when sent before the scripts had loaded. It was reproduced on the local build, fixed and covered by a test. It gets a CVSS rating in the assessment.
 - Human verification / remaining scope: the student reviews the changes and the MIT copyright name, changes the VM password, and merges. All measurements are repeated on the release candidate.
+
+### 2027-01-02 — Final Project stage 3a: lab VM rebuild and assessment scripts (Claude Code)
+
+- Tool / Agent: Claude Code (Claude Opus 5.6).
+- Purpose / prompt: "merge sudah ... ya, siapkan skrip nya".
+- Output used: `security/vm/rebuild-vm.sh` (backup, clean checkout of one commit, install, keys, build, migrations, start, key migration, rollback on failure) and `security/vm/assess-vm.sh` (the assessment parts that need root). The owner runs both with `sudo`; no password is shared.
+- Verification: both scripts were rehearsed on the VM without `sudo`, next to the running application, in a temporary folder with its own database: old build `03939d3` to `17fa889`, the rollback path, the key migration, the restore drill and the cleanup. The rehearsal was removed afterwards. Parts that need root (firewall, SSH, Lynis, the real service) could not be rehearsed.
+- Corrected AI mistakes: the rehearsal showed two errors in the first version. `systemd-run` did not accept a relative program path, and it replaced `${...}` inside the account script. Both were fixed and the rehearsal repeated.
+- Checks without the VM at `17fa889`: `npm audit` 0 findings in production packages and 3 in development packages; Gitleaks full history 0 findings; branch rules and workflow permissions read.
+- Human verification / remaining scope: the student runs the scripts on the VM and stores the new key-encryption key in a password manager.
+
+### 2027-01-02 — Final Project stage 3b: security assessment of the release candidate (Claude Code)
+
+- Tool / Agent: Claude Code (Claude Opus 5.6).
+- Purpose / prompt: "selesai." (the owner had run the rebuild and assessment scripts on the VM).
+- Output used: `security/vm/ap-http.mjs` (126 checks over HTTPS), `tests/api-db/manipulasi.test.ts` (changed stored data), evidence for AP-01 to AP-14, `security/findings.md`, `security/remediation-plan.md`, `security/vm/harden-vm.sh`, and code fixes: sign-in limit per client address behind the VM's own proxy, one answer for every refused sign-in, input checks for NUL characters and the page number, literal search text, updated development packages, actions pinned by commit.
+- Verification: type check, lint and 320 unit tests passed on the laptop. The 117 database tests passed in a temporary folder on the VM, because the laptop was short of memory and its PostgreSQL connections timed out. The sign-in limit was compared with and without the fix on a release build.
+- Corrected AI mistakes: (1) the assistant typed `lxc list` on the VM to read its state; Ubuntu then installed LXD by itself. It was not used; the removal is a step of `harden-vm.sh`, and the event is recorded in `findings.md`. (2) The first version of the HTTPS script sent forms in the wrong format, which its control cases showed. (3) The first version of the tampering tests opened several connections at once and was too slow.
+- Human verification / remaining scope: the student runs `harden-vm.sh`, reviews and merges the change, sets the tag rule. Retest, image scan and the report follow.
+
+### 2027-01-02 — Final Project stage 3c: server fixes, image scan and retest (Claude Code)
+
+- Tool / Agent: Claude Code (Claude Opus 5.6).
+- Purpose / prompt: "selesai." (the owner had run `harden-vm.sh` and restarted the VM and the laptop).
+- Output used: check of the VM after the restart, Trivy scan of the release image and of the PostgreSQL image, SBOM for `v1.0`, updated base image, removal of the package managers from the final image, a second address in the sign-in limit test, updated findings and plan.
+- Verification: V-04 and V-08 are closed after a check on the VM. The new image was started read-only and without capabilities and shows Version 1.0.0. High findings with an available fix went from 39 to 0.
+- Corrected AI mistakes: `harden-vm.sh` stopped at step 4 in its first run, because `grep -r` does not follow links and the nginx site is a link. Nothing was damaged; the corrected script finished. The first image build failed because of a network error, which the assistant noticed only when the scan had no image.
+- Human verification / remaining scope: the student reviews and merges the change, rebuilds the VM from the merged commit, and sets the tag rule. V-05 is closed after a missed backup has run at a later start.

@@ -70,7 +70,7 @@ General limit: at most 5 requests per second, except for the short rate-limit ch
 - [x] This file is committed by the owner (`838ab99`, 2027-01-02 17:20).
 - [x] A VirtualBox snapshot of the VM exists (`sebelum-asesmen-v1.0`, 2027-01-02 17:28).
 - [x] A new encrypted database backup exists and its checksum is verified ([evidence](evidence/00-preparation.txt)).
-- [ ] The tested commit is written down in the evidence.
+- [x] The tested commit is written down in the evidence (`17fa889`, [rebuild report](evidence/00-rebuild-candidate.txt)).
 - [x] The VM holds synthetic data only (no account outside the reserved test domains).
 
 ## 6. Stop conditions

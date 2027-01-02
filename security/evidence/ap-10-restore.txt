@@ -1,0 +1,21 @@
+Backup and restore drill (AP-10)
+time   2027-01-02 22:07:11 +0700
+target 192.168.56.10 (PrivateSession-KKS), commit 17fa889b6a4a1f7e654f77427427a233150412e4
+
+== encrypted backup
+/var/backups/privatesession/privatesession_vm-20270102-220711.dump.gpg, 7271 bytes, mode 600, PGP symmetric key encrypted data - AES with 256-bit key salt
+
+== restore into privatesession_restore
+/var/backups/privatesession/privatesession_vm-20270102-220711.dump.gpg: OK
+duration 2249 ms (target: 30 minutes)
+
+== row counts
+source   User=6 MeetingSession=2 TranscriptSegment=3 AgendaTemplate=4 Account=6
+restored User=6 MeetingSession=2 TranscriptSegment=3 AgendaTemplate=4 Account=6
+SAME
+
+== restored text opens with the current keys
+Verified 2 fixture sessions and 3 encrypted segments in a fresh process. Plaintext matches; ciphertext-only storage checked.
+
+== wrong passphrase
+refused

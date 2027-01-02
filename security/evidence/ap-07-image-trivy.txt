@@ -1,0 +1,47 @@
+AP-07 image scan
+time   2027-01-02 23:12:30 +0700
+target T4, images on the laptop, read from saved archives (no Docker socket, no filter)
+tool   Trivy 0.76.2 (aquasec/trivy@sha256:8f6bb947...68fb): Version: 0.76.2 Vulnerability DB: Version: 2 UpdatedAt: 2026-12-31 07:08:14.143578721 +0000 UTC NextUpdate: 2027-01-01 07:08:14.1435781 +0000 UTC DownloadedAt: 2027-01-02 16:07:45.83411515 +0000 UTC 
+
+== before: privatesession:v0.3 (2026-12-28, base node:24-trixie-slim 0820eaa8)
+system: debian 13.7
+system packages: 0 critical, 63 high, 151 medium, 86 low, 23 unknown
+Node or Go packages: 0 critical, 30 high, 25 medium, 6 low, 0 unknown
+critical or high with a fix available: 39; secrets: 0
+All 61 Node findings are in the npm that the base image brings along; the application does not use it.
+
+== after: privatesession:v1.0-rc (base fc3d17e5 of 2026-12-19, package managers removed)
+image sha256:20ae0dcb16fd8a9dae44c30cbc2fc8bf8ad0ac3d2c1848d52242a3482718127f
+system: debian 13.8
+system packages: 0 critical, 53 high, 102 medium, 68 low, 23 unknown
+Node or Go packages: none
+critical or high with a fix available: 0; secrets: 0
+  HIGH CVE-2025-69720 no fix yet: libtinfo6, ncurses-base, ncurses-bin
+  HIGH CVE-2026-119373 no fix yet: libsqlite3-0
+  HIGH CVE-2026-119374 no fix yet: libsqlite3-0
+  HIGH CVE-2026-119379 no fix yet: libsqlite3-0
+  HIGH CVE-2026-119586 no fix yet: libsqlite3-0
+  HIGH CVE-2026-146838 no fix yet: libc-bin, libc6
+  HIGH CVE-2026-154739 no fix yet: libsqlite3-0
+  HIGH CVE-2026-154740 no fix yet: libsqlite3-0
+  HIGH CVE-2026-159452 no fix yet: libsqlite3-0
+  HIGH CVE-2026-16742 no fix yet: libsystemd0, libudev1
+  HIGH CVE-2026-54369 no fix yet: libacl1
+  HIGH CVE-2026-76642 no fix yet: bsdutils, libblkid1, liblastlog2-2, libmount1, libsmartcols1, libuuid1, login, mount, util-linux
+  HIGH CVE-2026-78408 no fix yet: bsdutils, libblkid1, liblastlog2-2, libmount1, libsmartcols1, libuuid1, login, mount, util-linux
+  HIGH CVE-2026-78409 no fix yet: bsdutils, libblkid1, liblastlog2-2, libmount1, libsmartcols1, libuuid1, login, mount, util-linux
+  HIGH CVE-2026-78410 no fix yet: bsdutils, libblkid1, liblastlog2-2, libmount1, libsmartcols1, libuuid1, login, mount, util-linux
+  HIGH CVE-2026-91094 no fix yet: dpkg
+  HIGH CVE-2026-9538 no fix yet: perl-base
+
+== start of the new image, read-only, no capabilities, no settings
+health without a database: {"status":"gagal","komponen":"database"} 503
+home page: Version 1.0.0
+user id 1000, node v24.24.0, package managers: none
+
+== postgres:18-alpine from compose.yaml (sha256:8b91ad9f..., the newest on this day)
+system: alpine 3.25.1
+system packages: 0 critical, 3 high, 6 medium, 3 low, 1 unknown
+Node or Go packages: 1 critical, 29 high, 32 medium, 4 low, 0 unknown
+critical or high with a fix available: 33; secrets: 0
+All Go findings are in gosu, a helper that changes the user once at the start and has no network code.

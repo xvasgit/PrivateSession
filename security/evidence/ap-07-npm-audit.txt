@@ -1,0 +1,58 @@
+AP-07 dependency check
+time   2027-01-02 22:17:09 +0700
+target T4, package-lock.json of commit 17fa889b6a4a1f7e654f77427427a233150412e4
+tool   npm 11.6.2
+
+$ npm audit --omit=dev
+found 0 vulnerabilities
+
+$ npm audit
+# npm audit report
+
+@isaacs/nonrecursive-glob-match  1.0.1 - 1.1.10
+Severity: moderate
+minimatch: DFA cache eviction bypass causes excessive memory retention in minimatch with fixed patterns - https://github.com/advisories/GHSA-69rp-mmxg-f33g
+fix available via `npm audit fix`
+node_modules/@isaacs/nonrecursive-glob-match
+
+js-yaml  4.0.0 - 4.3.2
+Severity: high
+js-yaml: Uncontrolled Resource Consumption - https://github.com/advisories/GHSA-2xrw-5p2q-h55j
+fix available via `npm audit fix`
+node_modules/js-yaml
+
+minimatch  11.0.0 - 11.0.24
+Severity: moderate
+minimatch: Superlinear Compile-Time CPU DoS in mergeRows via Repeated #mergeKeys Recomputation - https://github.com/advisories/GHSA-p9q2-3w37-w9wr
+minimatch: DFA cache eviction bypass causes excessive memory retention in minimatch with fixed patterns - https://github.com/advisories/GHSA-69rp-mmxg-f33g
+fix available via `npm audit fix`
+node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch
+
+3 vulnerabilities (2 moderate, 1 high)
+
+To address all issues, run:
+  npm audit fix
+
+Who pulls these packages in:
+private-session@1.0.0 (path removed)
++-- eslint-config-next@16.4.5
+| +-- eslint-plugin-import@2.32.0
+| | `-- minimatch@3.1.5 deduped
+| +-- eslint-plugin-jsx-a11y@6.10.2
+| | `-- minimatch@3.1.5 deduped
+| +-- eslint-plugin-react@7.37.5
+| | `-- minimatch@3.1.5 deduped
+| `-- typescript-eslint@8.76.0
+|   `-- @typescript-eslint/typescript-estree@8.76.0
+|     `-- minimatch@11.0.19
++-- eslint@9.39.5
+| +-- @eslint/config-array@0.21.2
+| | `-- minimatch@3.1.5 deduped
+| +-- @eslint/eslintrc@3.3.7
+| | +-- js-yaml@4.3.2
+| | `-- minimatch@3.1.5 deduped
+| `-- minimatch@3.1.5
+`-- serve@14.2.8
+  `-- serve-handler@6.1.7
+    `-- minimatch@3.1.5 deduped
+

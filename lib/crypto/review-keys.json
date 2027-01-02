@@ -16,6 +16,14 @@
       "fingerprint": "SHA256:959a512add5d4917311ce214a249d78f7d7f0675c99de67aeacf4f928c321063",
       "status": "active",
       "createdAt": "2026-12-28T03:15:00.733Z"
+    },
+    {
+      "keyId": "rsk-20270102-4796fb",
+      "algorithm": "Ed25519",
+      "publicKey": "u6a-aErqBkDXCAdKg3uTtj-K0Ph8wnhXLm51muglH2g",
+      "fingerprint": "SHA256:35706e6b644351ffc2ee4f7e48893e67890913a3553e133822d9d24690f55989",
+      "status": "active",
+      "createdAt": "2027-01-02T15:02:25.720Z"
     }
   ]
 }

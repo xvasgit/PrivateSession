@@ -136,4 +136,11 @@ describe("client IP for the sign-in rate limit (module 13)", () => {
     ]);
     expect(trustedIpHeaders({ NODE_ENV: "test" })).toEqual([]);
   });
+  it("trusts X-Forwarded-For only when the host declares its own proxy", () => {
+    expect(trustedIpHeaders({ NODE_ENV: "test", TRUSTED_PROXY: "1" })).toEqual([
+      "x-forwarded-for",
+    ]);
+    for (const TRUSTED_PROXY of ["", "0", "true"])
+      expect(trustedIpHeaders({ NODE_ENV: "test", TRUSTED_PROXY })).toEqual([]);
+  });
 });

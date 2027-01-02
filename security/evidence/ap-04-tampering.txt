@@ -1,0 +1,23 @@
+AP-04 changed stored data (tests/api-db/manipulasi.test.ts)
+time   2027-01-02 22:38 WIB
+target temporary PostgreSQL 16 on the lab VM, database t2_test, synthetic rows only
+code   working tree after 17fa889; lib/crypto is identical to that commit except for one added public key
+tool   Vitest 5.0.4, Node.js v24.24.0
+
+ ✓  integrasi  tests/api-db/manipulasi.test.ts > AP-04 control: unchanged rows are readable, verified and exported 228ms
+ ✓  integrasi  tests/api-db/manipulasi.test.ts > AP-04 changed transcript rows > notices one bit of the ciphertext 88ms
+ ✓  integrasi  tests/api-db/manipulasi.test.ts > AP-04 changed transcript rows > notices one bit of the authentication tag 113ms
+ ✓  integrasi  tests/api-db/manipulasi.test.ts > AP-04 changed transcript rows > notices one bit of the IV 98ms
+ ✓  integrasi  tests/api-db/manipulasi.test.ts > AP-04 changed transcript rows > notices two segments of one meeting swapped 105ms
+ ✓  integrasi  tests/api-db/manipulasi.test.ts > AP-04 changed transcript rows > notices a segment moved in from another meeting 71ms
+ ✓  integrasi  tests/api-db/manipulasi.test.ts > AP-04 changed keys, review and signature > notices one bit of the wrapped key and refuses the export 56ms
+ ✓  integrasi  tests/api-db/manipulasi.test.ts > AP-04 changed keys, review and signature > notices the wrapped key of another meeting and refuses the export 54ms
+ ✓  integrasi  tests/api-db/manipulasi.test.ts > AP-04 changed keys, review and signature > notices one bit of the review and refuses the export 58ms
+ ✓  integrasi  tests/api-db/manipulasi.test.ts > AP-04 changed keys, review and signature > notices one bit of the signature and refuses the export 64ms
+ ✓  integrasi  tests/api-db/manipulasi.test.ts > AP-04 changed keys, review and signature > notices the signature of the same text in another meeting and refuses the export 67ms
+ ✓  integrasi  tests/api-db/manipulasi.test.ts > AP-04 changed keys, review and signature > notices a different signing time and refuses the export 63ms
+ ✓  integrasi  tests/api-db/manipulasi.test.ts > AP-04 changed keys, review and signature > the offline check accepts the export and refuses an edited copy 1501ms
+ ✓  integrasi  tests/api-db/manipulasi.test.ts > AP-04 known limits (accepted, see security/findings.md) > does not notice an older version of the same segment or a deleted row 113ms
+ ✓  integrasi  tests/api-db/manipulasi.test.ts > AP-04 known limits (accepted, see security/findings.md) > control: the restored rows are valid again after all cases 46ms
+ Test Files  9 passed (9)
+      Tests  117 passed (117)

@@ -1,0 +1,14 @@
+AP-08 server settings in browser files
+time   2027-01-02 22:20:10 +0700
+target https://192.168.56.10 (T1), commit 17fa889b6a4a1f7e654f77427427a233150412e4, scripts named by the public pages
+files checked: 19, 869855 bytes
+DATABASE_URL: 0 files
+DATA_ENCRYPTION_KEY: 0 files
+DATA_KEKS: 0 files
+DATA_KEK_ACTIVE: 0 files
+REVIEW_SIGNING_KEY: 0 files
+BETTER_AUTH_SECRET: 0 files
+SHADOW_DATABASE_URL: 0 files
+postgresql://: 0 files
+BEGIN PRIVATE: 0 files
+sourceMappingURL: 0 files

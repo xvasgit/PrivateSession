@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { storableText } from "../storable-text";
 
 /** Shared agenda template categories; values are part of the public API contract. */
 export const TEMPLATE_CATEGORIES = [
@@ -10,12 +11,12 @@ export const TEMPLATE_CATEGORIES = [
 
 export const templateCategorySchema = z.enum(TEMPLATE_CATEGORIES);
 
-const agendaItem = z.string().trim().min(2).max(120);
+const agendaItem = storableText.trim().min(2).max(120);
 
 export const templateCreateSchema = z.object({
-  title: z.string().trim().min(3).max(80),
+  title: storableText.trim().min(3).max(80),
   category: templateCategorySchema,
-  description: z.string().trim().min(3).max(300),
+  description: storableText.trim().min(3).max(300),
   agendaItems: z.array(agendaItem).min(1).max(12),
   durationMinutes: z.number().int().min(5).max(240),
 });

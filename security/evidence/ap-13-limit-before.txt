@@ -1,0 +1,17 @@
+HTTPS checks AP-01, AP-02, AP-03, AP-12, AP-13 (security/vm/ap-http.mjs)
+time   2027-01-02 23:04:09 WIB
+target https://192.168.56.10 (T1), commit 17fa889b6a4a1f7e654f77427427a233150412e4
+tool   Node.js v24.13.0, Playwright Chromium; certificate pinned
+Passwords, cookies and tokens are never printed.
+
+== AP-02 and AP-13 sign-in limit
+ok        11 wrong passwords within 10 s: the last one
+          expected 429 | got 429
+info        statuses: 401 401 401 401 401 401 401 401 401 401 429
+DIFFERENT AP-13: another member at another address, correct password, right after
+          expected 200 | got 429
+info        the same member at the address of the attacker: 429
+ok        AP-13: members who are already signed in can work
+          expected 200 | got 200
+ok        AP-13: the same member at the address of the attacker after 11 s
+          expected 200 | got 200
