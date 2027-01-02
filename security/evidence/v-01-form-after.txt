@@ -1,0 +1,8 @@
+V-01 retest: sign-in form of the release candidate
+time   2027-01-02 23:13:31 +0700
+target https://192.168.56.10 (T1), commit 17fa889b6a4a1f7e654f77427427a233150412e4, one normal GET
+
+<form class="mt-6 max-w-md space-y-5" method="post">
+
+Browser test "a sign-in sent before the scripts load keeps the password out of the URL"
+(tests/e2e/product-navigation.spec.ts): passed in the CI run of 17fa889 on main.

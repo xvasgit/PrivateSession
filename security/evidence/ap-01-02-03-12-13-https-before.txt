@@ -1,0 +1,297 @@
+HTTPS checks AP-01, AP-02, AP-03, AP-12, AP-13 (security/vm/ap-http.mjs)
+time   2027-01-02 22:16:26 WIB
+target https://192.168.56.10 (T1), commit 17fa889b6a4a1f7e654f77427427a233150412e4
+tool   Node.js v24.13.0, Playwright Chromium; certificate pinned
+Passwords, cookies and tokens are never printed.
+
+== AP-01 setup: meetings of two members (synthetic)
+ok        control: owner adds a segment through the Server Action
+          expected done (redirect) | got done (redirect)
+ok        control: owner saves and signs a review
+          expected Review saved. | got Review saved.
+ok        control: owner reads the text back
+          expected true | got true
+
+== AP-01 member Budi against Ani's meeting
+ok        GET /api/v1/meetings/{id}/
+          expected 404 | got 404
+ok          same answer as for an unknown ID
+          expected true | got true
+ok        PATCH /api/v1/meetings/{id}/
+          expected 404 | got 404
+ok          same answer as for an unknown ID
+          expected true | got true
+ok        DELETE /api/v1/meetings/{id}/
+          expected 404 | got 404
+ok          same answer as for an unknown ID
+          expected true | got true
+ok        GET /api/v1/meetings/{id}/segments/
+          expected 404 | got 404
+ok          same answer as for an unknown ID
+          expected true | got true
+ok        GET /api/v1/meetings/{id}/review/signed/
+          expected 404 | got 404
+ok          same answer as for an unknown ID
+          expected true | got true
+ok        GET /api/v1/meetings/ does not list it
+          expected false | got false
+ok        page /meetings/{id}/ shows nothing of it
+          expected false | got false
+ok        page /meetings/{id}/edit/ shows nothing of it
+          expected false | got false
+ok        Server Action updateMeeting
+          expected refused | got refused
+ok        Server Action saveReview
+          expected refused | got refused
+ok        Server Action createSegment
+          expected refused | got refused
+ok        Server Action updateSegment
+          expected refused | got refused
+ok        Server Action deleteSegment
+          expected refused | got refused
+ok        Server Action deleteAll
+          expected refused | got refused
+ok        Server Action updateSegment via own meeting
+          expected refused | got refused
+ok        Ani's meeting, segment and review are unchanged
+          expected true | got true
+
+== AP-01 administrator against Ani's meeting
+ok        GET /api/v1/meetings/{id}/
+          expected 404 | got 404
+ok          same answer as for an unknown ID
+          expected true | got true
+ok        PATCH /api/v1/meetings/{id}/
+          expected 404 | got 404
+ok          same answer as for an unknown ID
+          expected true | got true
+ok        DELETE /api/v1/meetings/{id}/
+          expected 404 | got 404
+ok          same answer as for an unknown ID
+          expected true | got true
+ok        GET /api/v1/meetings/{id}/segments/
+          expected 404 | got 404
+ok          same answer as for an unknown ID
+          expected true | got true
+ok        GET /api/v1/meetings/{id}/review/signed/
+          expected 404 | got 404
+ok          same answer as for an unknown ID
+          expected true | got true
+ok        GET /api/v1/meetings/ does not list it
+          expected false | got false
+ok        page /meetings/{id}/ shows nothing of it
+          expected false | got false
+ok        page /meetings/{id}/edit/ shows nothing of it
+          expected false | got false
+ok        Server Action updateMeeting
+          expected refused | got refused
+ok        Server Action saveReview
+          expected refused | got refused
+ok        Server Action createSegment
+          expected refused | got refused
+ok        Server Action updateSegment
+          expected refused | got refused
+ok        Server Action deleteSegment
+          expected refused | got refused
+ok        Server Action deleteAll
+          expected refused | got refused
+ok        Ani's meeting, segment and review are unchanged
+          expected true | got true
+
+== AP-01 roles
+ok        member lists accounts: GET /api/v1/pengguna/
+          expected 403 | got 403
+ok        member creates a shared template
+          expected 403 | got 403
+ok        member opens /admin/accounts/: no account data
+          expected false | got false
+ok        member calls accountCommand createMember
+          expected This operation is not available. | got This operation is not available.
+ok        member calls accountCommand status
+          expected This operation is not available. | got This operation is not available.
+ok        member adds role=ADMIN to the profile form
+          expected Check the fields. | got Check the fields.
+ok        role of the member afterwards
+          expected MEMBER | got MEMBER
+ok        owner sent in the body is refused
+          expected 422 | got 422
+
+== AP-02 sessions
+info      cookie __Secure-private-session.session_token: Max-Age=28800; Path=/; HttpOnly; Secure; SameSite=Lax
+ok        cookie flags HttpOnly, Secure, SameSite=Lax
+          expected true | got true
+ok        sign-in answer contains no token
+          expected {"success":true} | got {"success":true}
+ok        API with no cookie
+          expected 401 | got 401
+ok          page shows no meeting
+          expected false | got false
+ok        API with invented token
+          expected 401 | got 401
+ok          page shows no meeting
+          expected false | got false
+ok        API with real token without signature
+          expected 401 | got 401
+ok          page shows no meeting
+          expected false | got false
+ok        API with real token, changed signature
+          expected 401 | got 401
+ok          page shows no meeting
+          expected false | got false
+ok        a new sign-in gives a new session token
+          expected true | got true
+ok        control: the new session works
+          expected 200 | got 200
+ok        sign-out
+          expected 200 | got 200
+ok        signed-out cookie is used again
+          expected 401 | got 401
+ok        other session of the same user still works
+          expected 200 | got 200
+
+== AP-02 origins and closed endpoints
+ok        sign-in from a foreign origin
+          expected 403 | got 403
+ok        Server Action from a foreign origin: nothing created
+          expected 0 | got 0
+info        answer: HTTP 500
+ok        POST /api/auth/sign-up/email/
+          expected 404 | got 404
+ok        POST /api/auth/admin/list-users/
+          expected 404 | got 404
+ok        POST /api/auth/reset-password/
+          expected 404 | got 404
+ok        POST /api/auth/update-user/
+          expected 404 | got 404
+
+== AP-02 sign-in answers
+ok        wrong password
+          expected 401 | got 401
+ok        unknown email: same answer
+          expected true | got true
+DIFFERENT disabled account, correct password: same answer
+          expected true | got false
+info        answer text: {"message":"Invalid email or password","code":"INVALID_EMAIL_OR_PASSWORD"} | disabled: {"message":"Email or password is incorrect."}
+info        time in ms: wrong password 635, 463, 189; unknown email 236, 178, 181; disabled 180
+
+== AP-02 and AP-13 sign-in limit
+ok        11 wrong passwords within 10 s: the last one
+          expected 429 | got 429
+info        statuses: 401 401 401 401 401 401 401 401 401 401 429
+DIFFERENT AP-13: another member with the correct password right after
+          expected 200 | got 429
+ok        AP-13: members who are already signed in can work
+          expected 200 | got 200
+ok        AP-13: the same member after 11 s
+          expected 200 | got 200
+info      password attempts in this run: 17 (limit 20)
+
+== AP-03 input on the API
+ok        unknown field
+          expected 422 | got 422
+ok        wrong type
+          expected 422 | got 422
+ok        title of 81 characters
+          expected 422 | got 422
+ok        broken JSON
+          expected 400 | got 400
+ok        empty body
+          expected 400 | got 400
+ok        JSON array
+          expected 422 | got 422
+ok        900 kB title
+          expected 422 | got 422
+ok        1.1 MB body
+          expected 413 | got 413
+DIFFERENT NUL character in the title
+          expected 422 | got 500
+DIFFERENT NUL character in q
+          expected 400 | got 500
+ok        id as SQL
+          expected 400 | got 400
+ok        id 0
+          expected 400 | got 400
+ok        id above 2^31
+          expected 400 | got 400
+ok        limit 51
+          expected 400 | got 400
+DIFFERENT page 1e15
+          expected 400 | got 200
+ok        template category as SQL
+          expected 400 | got 400
+ok        q=' OR '1'='1' -- finds nothing (without q: 3)
+          expected 0 | got 0
+DIFFERENT q=% is a character, not a wildcard
+          expected 0 | got 3
+
+== AP-03 stored HTML in a browser
+ok        HTML is accepted as text
+          expected 201 | got 201
+ok        /meetings/{id}/: probe not run, not in the DOM
+          expected false 0 | got false 0
+info        shown as text: true
+ok        /meetings/{id}/edit/: probe not run, not in the DOM
+          expected false 0 | got false 0
+info        shown as text: true
+ok        /meetings/: probe not run, not in the DOM
+          expected false 0 | got false 0
+info        shown as text: true
+ok        /meetings/?q=%3Cimg%20src%3Dx%20onerror%: probe not run, not in the DOM
+          expected false 0 | got false 0
+info        shown as text: true
+ok        console errors or CSP violations
+          expected 0 | got 0
+
+== AP-12 errors and headers
+ok        GET /tidak-ada/
+          expected 404 | got 404
+ok        GET /api/v1/tidak-ada/
+          expected 404 | got 404
+ok        GET /.env
+          expected 404 | got 404
+ok        GET /.git/config
+          expected 404 | got 404
+ok        GET /package.json
+          expected 404 | got 404
+ok        GET /_next/static/..%2f..%2fpackage.json
+          expected 404 | got 404
+ok        PUT /api/v1/meetings/
+          expected 405 | got 405
+ok        DELETE /api/health/
+          expected 405 | got 405
+ok        TRACE /
+          expected 405 | got 405
+ok        header strict-transport-security
+          expected present | got present
+ok        header content-security-policy
+          expected present | got present
+ok        header x-frame-options
+          expected present | got present
+ok        header x-content-type-options
+          expected present | got present
+ok        header referrer-policy
+          expected present | got present
+ok        header permissions-policy
+          expected present | got present
+ok        header cross-origin-opener-policy
+          expected present | got present
+info        strict-transport-security: max-age=31536000
+info        server: nginx; x-powered-by: none
+ok        no version in the server header
+          expected false | got false
+ok        private answer /meetings/ is not stored
+          expected no-store | got private, no-cache, no-store, max-age=0, must-revalidate
+ok        private answer /meetings/{id}/ is not stored
+          expected no-store | got private, no-cache, no-store, max-age=0, must-revalidate
+ok        private answer /account/ is not stored
+          expected no-store | got private, no-cache, no-store, max-age=0, must-revalidate
+ok        private answer /api/v1/meetings/{id}/ is not stored
+          expected no-store | got no-store
+ok        private answer /api/auth/get-session/ is not stored
+          expected no-store | got no-store
+
+== Clean up and result
+info      meetings of ani left: 0
+info      meetings of budi left: 0
+time   2027-01-02 22:17:48 WIB
+RESULT 120 as expected, 6 different

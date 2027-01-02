@@ -1,0 +1,71 @@
+V-04, V-05, V-08, I-04, I-05: fixes on the lab VM and check after the restart
+target 192.168.56.10 (T1); application still at commit 17fa889b6a4a1f7e654f77427427a233150412e4
+
+$ sudo bash harden-vm.sh   (first run, stopped by a mistake in the script at step 4)
+PrivateSession VM fixes, 2027-01-02 22:47:39 +0700
+
+== 22:47:39 1/6 backup waits for the database, tries again, and reports a failure
+backup service: success, runs after: postgresql@16-main.service
+alert test: {"time": "2027-01-02T22:47:42+07:00", "rule": "OPS-backup-failed", "rule_version": 1, "severity": "high", "key": "test by harden-vm.sh"}
+
+== 22:47:42 2/6 rotated logs are no longer readable by every user
+files readable by others: 0
+
+== 22:47:42 3/6 no membership in the lxd group, no LXD
+Removing user vboxuser from group lxd
+If this is your first time running LXD on this machine, you should also run: lxd init
+To start your first container, try: lxc launch ubuntu:24.04
+Or for a virtual machine: lxc launch ubuntu:24.04 --vm
+
+2027-01-02T22:47:46+07:00 INFO Waiting for "snap.lxd.daemon.service" to stop.
+lxd removed
+core24 removed
+snapd removed
+groups of vboxuser: vboxuser adm cdrom sudo dip plugdev
+snaps: 
+
+== 22:48:36 4/6 sign-in limit per client address
+STOP: nginx does not overwrite X-Forwarded-For.
+STOPPED (code 1). The steps above are done, the rest is not.
+
+$ sudo bash harden-vm.sh   (second run, mistake corrected)
+PrivateSession VM fixes, 2027-01-02 22:53:55 +0700
+
+== 22:53:55 1/6 backup waits for the database, tries again, and reports a failure
+backup service: success, runs after: postgresql@16-main.service
+alert test: {"time": "2027-01-02T22:53:57+07:00", "rule": "OPS-backup-failed", "rule_version": 1, "severity": "high", "key": "test by harden-vm.sh"}
+
+== 22:53:57 2/6 rotated logs are no longer readable by every user
+files readable by others: 0
+
+== 22:53:57 3/6 no membership in the lxd group, no LXD
+groups of vboxuser: vboxuser adm cdrom sudo dip plugdev
+snaps: 
+
+== 22:54:01 4/6 sign-in limit per client address
+TRUSTED_PROXY=1 (used by the release that contains the fix)
+
+== 22:54:01 5/6 SSH without port forwarding
+permitrootlogin no
+passwordauthentication no
+allowtcpforwarding no
+
+== 22:54:01 6/6 Ubuntu updates (a few minutes)
+packages still waiting:
+none
+services active active active active active 
+
+DONE. The VM restarts now; the application is back in about a minute.
+
+== check after the restart, without root
+time 2027-01-02 23:05:05 +0700, started 2027-01-02 23:01:25, kernel 6.8.0-163-generic
+groups: vboxuser adm cdrom sudo dip plugdev
+members of lxd: none
+lxc command: none
+restart required: no
+packages waiting: 0
+failed services: 0
+backup unit: Restart=on-failure Result=success OnFailure=privatesession-backup-failed.service 
+backup runs after the database: postgresql@16-main.service
+log files readable by others: 0
+health: {"status":"ok","waktu":"2027-01-02T16:05:07.317Z"}

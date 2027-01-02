@@ -1,0 +1,36 @@
+AP-09 detection
+time   2027-01-02 22:18 WIB
+target 192.168.56.10 (T1), commit 17fa889b6a4a1f7e654f77427427a233150412e4
+tool   security/detection/simulate-guessing.sh all (8 wrong passwords, 15 requests without a session, 30 ports)
+
+22:18:03 S1 starts | 22:18:08 S2 starts | 22:18:14 S3 starts | 22:18:17 end
+Answers: S1 8 x 401, S2 15 x 401, S3 28 filtered, 22 and 443 open
+
+== /var/log/central/alerts.log (all alerts of this evening)
+{"time": "2027-01-02T22:16:42+07:00", "rule": "R2-api-authz-probing", "rule_version": 2, "severity": "medium", "key": "192.168.56.1", "count": 10, "window_s": 60, "first_seen": "2027-01-02T22:16:33+07:00", "last_seen": "2027-01-02T22:16:35+07:00", "sample": [{"method": "GET", "path": "/api/v1/meetings/6/", "status": 404}, {"method": "GET", "path": "/api/v1/meetings/2147483000/", "status": 404}, {"method": "PATCH", "path": "/api/v1/meetings/6/", "status": 404}]}
+{"time": "2027-01-02T22:17:13+07:00", "rule": "R1-auth-bruteforce", "rule_version": 1, "severity": "high", "key": "192.168.56.1", "count": 5, "window_s": 60, "first_seen": "2027-01-02T22:17:03+07:00", "last_seen": "2027-01-02T22:17:04+07:00", "sample": [{"method": "POST", "path": "/api/auth/sign-in/email/", "status": 401}, {"method": "POST", "path": "/api/auth/sign-in/email/", "status": 401}, {"method": "POST", "path": "/api/auth/sign-in/email/", "status": 401}]}
+{"time": "2027-01-02T22:18:15+07:00", "rule": "R1-auth-bruteforce", "rule_version": 1, "severity": "high", "key": "192.168.56.1", "count": 5, "window_s": 60, "first_seen": "2027-01-02T22:18:06+07:00", "last_seen": "2027-01-02T22:18:07+07:00", "sample": [{"method": "POST", "path": "/api/auth/sign-in/email/", "status": 401}, {"method": "POST", "path": "/api/auth/sign-in/email/", "status": 401}, {"method": "POST", "path": "/api/auth/sign-in/email/", "status": 401}]}
+{"time": "2027-01-02T22:18:15+07:00", "rule": "R2-api-authz-probing", "rule_version": 2, "severity": "medium", "key": "192.168.56.1", "count": 10, "window_s": 60, "first_seen": "2027-01-02T22:17:16+07:00", "last_seen": "2027-01-02T22:17:45+07:00", "sample": [{"method": "POST", "path": "/api/auth/sign-in/email/", "status": 401}, {"method": "POST", "path": "/api/auth/sign-in/email/", "status": 401}, {"method": "POST", "path": "/api/auth/sign-in/email/", "status": 401}]}
+{"time": "2027-01-02T22:18:15+07:00", "rule": "R2-api-authz-probing", "rule_version": 2, "severity": "medium", "key": "192.168.56.1", "count": 10, "window_s": 60, "first_seen": "2027-01-02T22:18:05+07:00", "last_seen": "2027-01-02T22:18:11+07:00", "sample": [{"method": "POST", "path": "/api/auth/sign-in/email/", "status": 401}, {"method": "POST", "path": "/api/auth/sign-in/email/", "status": 401}, {"method": "POST", "path": "/api/auth/sign-in/email/", "status": 401}]}
+{"time": "2027-01-02T22:18:46+07:00", "rule": "R3-port-scan", "rule_version": 2, "severity": "high", "key": "192.168.56.1", "count": 8, "window_s": 60, "first_seen": "2027-01-02T22:18:17+07:00", "last_seen": "2027-01-02T22:18:18+07:00", "sample": [{"SRC": "192.168.56.1", "DPT": "21"}, {"SRC": "192.168.56.1", "DPT": "21"}, {"SRC": "192.168.56.1", "DPT": "199"}]}
+
+== application log: security events since the rebuild
+      3 Error
+      2 failed.
+     22 "jenis":"akses_ditolak"
+     25 "jenis":"login_gagal"
+== two examples
+2027-01-02T22:18:08.324778+07:00 PrivateSession-KKS privatesession[38847]: {"email":"a***@contoh.test","status":401,"rute":"POST /api/auth/sign-in/email/","waktu":"2027-01-02T15:18:08.324Z","jenis":"login_gagal"}
+2027-01-02T22:16:45.661169+07:00 PrivateSession-KKS privatesession[38847]: {"userId":"da78cd68-7bb1-4e3a-9aa6-74aed5a446b5","izin":"template:buat","alasan":"peran","status":403,"rute":"/api/v1/templates/","waktu":"2027-01-02T15:16:45.660Z","jenis":"akses_ditolak"}
+
+== secrets in the central logs (count of matching lines, expected 0)
+wrong-guess: 0
+salah-sintetis: 0
+salah-burst: 0
+session_token: 0
+password=: 0
+
+== playbook PB-01, decision points
+DP-1 true positive? sign-in requests from 192.168.56.1 with 401/429 between 22:18:03 and 22:18:09: 8 -> YES
+DP-2 successful sign-in from that address in the window of the simulation (22:18:00-22:19:00): 0 -> NO
+Result: SEV-3, source is the authorised test laptop, no block needed, closed.

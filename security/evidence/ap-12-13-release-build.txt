@@ -1,0 +1,24 @@
+AP-12 stopped database, and AP-13 sign-in limit with the fix (V-02)
+time   2027-01-02 22:42 WIB
+target release build on 127.0.0.1:3901 and a temporary PostgreSQL 16 on the lab VM, outside the installed application
+code   working tree after 17fa889, with TRUSTED_PROXY
+note   192.0.2.x are documentation addresses in X-Forwarded-For; nothing was sent to them
+
+== TRUSTED_PROXY='': 11 attempts from 192.0.2.10, then 1 from 192.0.2.11
+401 401 401 401 401 401 401 401 401 401 429 | 429 
+== TRUSTED_PROXY='1': 11 attempts from 192.0.2.10, then 1 from 192.0.2.11
+401 401 401 401 401 401 401 401 401 401 429 | 401 
+== database stopped
+/api/health/ -> 503 0.019876s, lines with internal detail: 0, body: {"status":"gagal","komponen":"database"}
+/ -> 200 0.544824s, lines with internal detail: 0
+/sign-in/ -> 200 0.158520s, lines with internal detail: 0
+/katalog/ -> 200 0.326894s, lines with internal detail: 0
+/meetings/ -> 200 0.079804s, lines with internal detail: 0
+/account/ -> 200 0.092556s, lines with internal detail: 0
+/api/v1/templates/ -> 500 0.057456s, lines with internal detail: 0, body: {"type":"about:blank","title":"Internal Server Error","status":500,"detail":"An unexpected server error occurred.","instance":"/api/v1/templates/"}
+/api/v1/templates/1/ -> 405 0.012894s, lines with internal detail: 0, body: 
+/api/v1/meetings/ -> 401 0.020312s, lines with internal detail: 0, body: {"type":"about:blank","title":"Unauthorized","status":401,"detail":"Authentication is required to access this resource.","instance":"/api/v1/meetings/"}
+/api/v1/review-keys/ -> 200 0.043210s, lines with internal detail: 0, body: {"version":1,"keys":[{"keyId":"rsk-20261216-938127","algorithm":"Ed25519","publicKey":"2_zcOW3gGmQ5dETRlhbrRwv233pz0oLMPVHnUMQbO-k","fingerprint":"SHA256:
+sign-in -> 503 
+== back
+{"status":"ok","waktu":"2027-01-02T15:42:20.868Z"} 200

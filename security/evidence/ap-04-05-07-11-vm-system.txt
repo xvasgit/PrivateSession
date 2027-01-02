@@ -1,0 +1,132 @@
+System review (read-only)
+time   2027-01-02 22:03:41 +0700
+target 192.168.56.10 (PrivateSession-KKS), commit 17fa889b6a4a1f7e654f77427427a233150412e4
+
+== AP-05 listening sockets
+tcp 0.0.0.0:22 users:(("sshd",pid=13091,fd=3),("systemd",pid=1,fd=126))
+tcp 127.0.0.1:3000 users:(("next-server
+tcp 127.0.0.1:5432 users:(("postgres",pid=32092,fd=6))
+tcp 127.0.0.53%lo:53 users:(("systemd-resolve",pid=13104,fd=15))
+tcp 127.0.0.54:53 users:(("systemd-resolve",pid=13104,fd=17))
+tcp 192.168.56.10:443 users:(("nginx",pid=13088,fd=6),("nginx",pid=13087,fd=6),("nginx",pid=13086,fd=6))
+tcp [::]:22 users:(("sshd",pid=13091,fd=4),("systemd",pid=1,fd=127))
+udp 10.0.2.15%enp0s3:68 users:(("systemd-network",pid=13129,fd=25))
+udp 127.0.0.53%lo:53 users:(("systemd-resolve",pid=13104,fd=14))
+udp 127.0.0.54:53 users:(("systemd-resolve",pid=13104,fd=16))
+
+== AP-05 firewall
+Status: active
+Logging: on (medium)
+Default: deny (incoming), allow (outgoing), disabled (routed)
+New profiles: skip
+
+To                         Action      From
+--                         ------      ----
+443/tcp                    ALLOW IN    192.168.56.0/24            # HTTPS from host-only lab
+22/tcp                     ALLOW IN    192.168.56.0/24            # SSH from host-only lab
+22/tcp                     ALLOW IN    10.0.2.0/24                # SSH via VirtualBox NAT forward
+
+
+== AP-11 effective SSH settings
+port 22
+maxauthtries 3
+permitrootlogin no
+pubkeyauthentication yes
+passwordauthentication no
+kbdinteractiveauthentication no
+x11forwarding no
+permitemptypasswords no
+allowtcpforwarding yes
+allowagentforwarding no
+loglevel VERBOSE
+
+== AP-11 files: mode, owner, path
+750 root:privatesession /etc/privatesession
+640 root:privatesession /etc/privatesession/app.env
+600 root:root /etc/privatesession/backup.pass
+600 root:root /etc/privatesession/bootstrap.env
+644 root:root /etc/privatesession/review-key-public.json
+750 root:root /etc/ssl/privatesession
+644 root:root /etc/ssl/privatesession/cert.pem
+600 root:root /etc/ssl/privatesession/key.pem
+750 root:root /usr/local/sbin/privatesession-backup
+700 root:root /var/backups/privatesession
+750 privatesession:privatesession /opt/privatesession
+755 privatesession:privatesession /opt/privatesession/app
+755 privatesession:privatesession /opt/privatesession/app/.next
+750 syslog:adm /var/log/central
+640 syslog:adm /var/log/central/alerts.log
+644 root:root /var/log/central/alerts.log.1
+640 syslog:adm /var/log/central/app.log
+644 syslog:syslog /var/log/central/app.log.1
+640 syslog:adm /var/log/central/detector-syslog.log
+644 syslog:syslog /var/log/central/detector-syslog.log.1
+640 syslog:adm /var/log/central/nginx-access.log
+644 syslog:syslog /var/log/central/nginx-access.log.1
+640 syslog:adm /var/log/central/sshd.log
+644 syslog:syslog /var/log/central/sshd.log.1
+640 syslog:adm /var/log/central/ufw.log
+644 syslog:syslog /var/log/central/ufw.log.1
+600 root:root /etc/systemd/system/privatesession-backup.service
+600 root:root /etc/systemd/system/privatesession-backup.timer
+644 root:root /etc/systemd/system/privatesession.service
+755 root:root /etc/systemd/system/privatesession.service.d
+644 root:root /etc/ps-detect/rules.json
+750 root:root /usr/local/sbin/privatesession-backup
+755 root:root /usr/local/sbin/ps-detect.py
+      3 600 root:root  (backup files)
+      4 644 root:root  (backup files)
+settings files inside the application directory (expected: 0): 0
+
+== AP-11 accounts with extra rights
+sudo:x:27:vboxuser
+lxd:x:101:vboxuser
+adm:x:4:syslog,vboxuser
+no NOPASSWD rule
+uid 0: root
+
+== AP-11 service sandbox
+→ Overall exposure level for privatesession.service: 3.6 OK 🙂
+● privatesession-backup.service loaded failed failed PrivateSession encrypted database backup
+
+== AP-11 database
+listen_addresses = localhost
+log_connections = off
+password_encryption = scram-sha-256
+ssl = on
+role postgres super=true createdb=true createrole=true
+role privatesession_app super=false createdb=false createrole=false
+local   all             postgres                                peer
+local   all             all                                     peer
+host    all             all             127.0.0.1/32            scram-sha-256
+host    all             all             ::1/128                 scram-sha-256
+local   replication     all                                     peer
+host    replication     all             127.0.0.1/32            scram-sha-256
+host    replication     all             ::1/128                 scram-sha-256
+
+== AP-07 pending package updates
+distro-info/noble-updates 1.7ubuntu0.1 amd64 [upgradable from: 1.7build1]
+landscape-common/noble-updates 26.02.2-0ubuntu1~24.04.1 amd64 [upgradable from: 24.02-0ubuntu5.7]
+libnftables1/noble-updates 1.0.9-1ubuntu0.2 amd64 [upgradable from: 1.0.9-1ubuntu0.1]
+libnss-systemd/noble-updates 255.4-1ubuntu8.19 amd64 [upgradable from: 255.4-1ubuntu8.18]
+libpam-systemd/noble-updates 255.4-1ubuntu8.19 amd64 [upgradable from: 255.4-1ubuntu8.18]
+libsystemd-shared/noble-updates 255.4-1ubuntu8.19 amd64 [upgradable from: 255.4-1ubuntu8.18]
+libsystemd0/noble-updates 255.4-1ubuntu8.19 amd64 [upgradable from: 255.4-1ubuntu8.18]
+libudev1/noble-updates 255.4-1ubuntu8.19 amd64 [upgradable from: 255.4-1ubuntu8.18]
+nftables/noble-updates 1.0.9-1ubuntu0.2 amd64 [upgradable from: 1.0.9-1ubuntu0.1]
+python3-distro-info/noble-updates 1.7ubuntu0.1 all [upgradable from: 1.7build1]
+snapd/noble-updates 2.78+ubuntu24.04 amd64 [upgradable from: 2.77.1+ubuntu24.04]
+systemd-dev/noble-updates 255.4-1ubuntu8.19 all [upgradable from: 255.4-1ubuntu8.18]
+systemd-resolved/noble-updates 255.4-1ubuntu8.19 amd64 [upgradable from: 255.4-1ubuntu8.18]
+systemd-sysv/noble-updates 255.4-1ubuntu8.19 amd64 [upgradable from: 255.4-1ubuntu8.18]
+systemd-timesyncd/noble-updates 255.4-1ubuntu8.19 amd64 [upgradable from: 255.4-1ubuntu8.18]
+systemd/noble-updates 255.4-1ubuntu8.19 amd64 [upgradable from: 255.4-1ubuntu8.18]
+tmux/noble-updates 3.4-1ubuntu0.3 amd64 [upgradable from: 3.4-1ubuntu0.2]
+udev/noble-updates 255.4-1ubuntu8.19 amd64 [upgradable from: 255.4-1ubuntu8.18]
+
+== AP-04 known text in a database dump
+dump 9467 bytes; transcript texts searched 3, found 0 (plain, hex, base64)
+control: meeting titles are stored readable by design, found 2 of 2
+
+== AP-04 key status
+Active KEK: kek-20270102-ba0f0a | legacy meetings: 0 | by KEK: {"kek-20270102-ba0f0a":2}

@@ -1,0 +1,36 @@
+AP-14 source, pipeline and release protection (read-only GitHub API)
+time   2027-01-02 22:17:09 +0700
+target https://github.com/xvasgit/PrivateSession
+tool   gh version 2.108.0 (2026-12-16)
+
+== rulesets
+main CI target=branch enforcement=active id=30678417
+bypass actors: 0
+applies to: ~DEFAULT_BRANCH
+rule deletion 
+rule non_fast_forward 
+rule pull_request 
+rule required_status_checks uji, secrets-scan
+
+== tag rulesets
+count: 0
+
+== workflow token
+{"default_workflow_permissions":"read","can_approve_pull_request_reviews":false}
+
+== actions in the workflows
+      2 uses: actions/checkout@v7
+      1 uses: actions/setup-node@v7
+      1 uses: actions/upload-artifact@v7
+      1 uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+8:permissions:
+9-  contents: read
+10-
+11-jobs:
+
+== security features
+dependabot_security_updates: disabled
+secret_scanning: enabled
+secret_scanning_non_provider_patterns: disabled
+secret_scanning_push_protection: enabled
+secret_scanning_validity_checks: disabled

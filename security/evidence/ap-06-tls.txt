@@ -1,0 +1,28 @@
+AP-06 transport protection
+time   2027-01-02 22:19:39 +0700
+target https://192.168.56.10 (T1), commit 17fa889b6a4a1f7e654f77427427a233150412e4
+tool   OpenSSL 3.5.5 27 Jan 2026 
+
+-tls1  refused
+-tls1_1  refused
+-tls1_2  Cipher is ECDHE-ECDSA-AES256-GCM-SHA384
+-tls1_3  Cipher is TLS_AES_256_GCM_SHA384
+
+Weak suites over TLS 1.2:
+AES128-SHA  refused
+AES256-GCM-SHA384  refused
+ECDHE-ECDSA-AES128-SHA  refused
+ECDHE-ECDSA-AES256-SHA384  refused
+NULL  refused
+aNULL  refused
+
+Certificate (self-signed, lab only):
+subject=CN=192.168.56.10, O=PrivateSession KKS Lab
+notBefore=Dec 16 08:55:55 2026 GMT
+notAfter=Dec 16 08:55:55 2027 GMT
+sha256 Fingerprint=18:2C:E2:E3:71:AB:DA:75:DD:00:66:BE:00:7A:19:B2:49:C6:1E:0B:B3:AD:5A:DB:72:A1:5D:80:AB:26:90:B1
+
+HSTS: Strict-Transport-Security: max-age=31536000
+http://192.168.56.10/ -> 000 (000 = no connection)
+http://192.168.56.10:3000/ -> 000 (000 = no connection)
+http://192.168.56.10:443/ -> 400 (000 = no connection)
