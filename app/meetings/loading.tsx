@@ -1,3 +1,5 @@
+import { PageLoading } from "@/components/ui/page-loading";
+
 export default function Loading() {
-  return <p role="status">Loading the meeting lab…</p>;
+  return <PageLoading message="Loading your meeting…" />;
 }

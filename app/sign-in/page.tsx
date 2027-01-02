@@ -1,11 +1,10 @@
+import { Suspense } from "react";
 import { CredentialForm } from "@/components/auth/credential-form";
 import { PageHeading } from "@/components/ui/page-heading";
-export default async function SignInPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ password?: string }>;
-}) {
-  const changed = (await searchParams).password === "changed";
+
+type Props = { searchParams: Promise<{ password?: string }> };
+
+export default function SignInPage({ searchParams }: Props) {
   return (
     <>
       <PageHeading
@@ -19,12 +18,18 @@ export default async function SignInPage({
         server restarts. Signing out does not delete meetings. Use synthetic
         data in this lab.
       </p>
-      {changed && (
-        <p role="status">
-          Password changed. Sign in again with your new password.
-        </p>
-      )}
+      {/* Only this notice depends on the URL; the form is prerendered. */}
+      <Suspense>
+        <PasswordChangedNotice searchParams={searchParams} />
+      </Suspense>
       <CredentialForm />
     </>
+  );
+}
+
+async function PasswordChangedNotice({ searchParams }: Props) {
+  if ((await searchParams).password !== "changed") return null;
+  return (
+    <p role="status">Password changed. Sign in again with your new password.</p>
   );
 }

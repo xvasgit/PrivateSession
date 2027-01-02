@@ -1,3 +1,5 @@
+import { PageLoading } from "@/components/ui/page-loading";
+
 export default function Loading() {
-  return <p role="status">Checking your session…</p>;
+  return <PageLoading message="Checking your session…" />;
 }

@@ -22,7 +22,8 @@ test.beforeAll(() => {
 });
 test.afterAll(async () => {
   if (db) {
-    for (const id of users) await removeFixtureUser(db, id);
+    // A worker can come back to this file, so forget the accounts it removed.
+    for (const id of users.splice(0)) await removeFixtureUser(db, id);
     await db.$disconnect();
   }
 });

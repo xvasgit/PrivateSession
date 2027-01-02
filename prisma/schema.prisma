@@ -28,6 +28,8 @@ model MeetingSession {
   segments           TranscriptSegment[]
 
   @@unique([ownerId, sessionCode])
+  /// The library: one owner's meetings, newest first.
+  @@index([ownerId, createdAt(sort: Desc), id(sort: Desc)])
 }
 
 model User {

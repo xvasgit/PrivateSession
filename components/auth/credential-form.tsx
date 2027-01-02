@@ -59,7 +59,9 @@ export function CredentialForm({ change = false }: { change?: boolean }) {
     }
   }
   return (
-    <form onSubmit={submit} className="mt-6 max-w-md space-y-5">
+    // POST matters only when the form is sent before this script has loaded: the
+    // browser would otherwise put the password in the URL.
+    <form method="post" onSubmit={submit} className="mt-6 max-w-md space-y-5">
       <fieldset disabled={pending} className="space-y-5">
         <legend className="sr-only">
           {change ? "Change password" : "Sign in"}
@@ -105,37 +107,5 @@ export function CredentialForm({ change = false }: { change?: boolean }) {
         {pending ? "Checking credentials…" : state.message}
       </p>
     </form>
-  );
-}
-
-export function SignOutButton() {
-  const [pending, setPending] = useState(false);
-  const [message, setMessage] = useState("");
-  return (
-    <div>
-      <Button
-        disabled={pending}
-        type="button"
-        onClick={async () => {
-          setPending(true);
-          try {
-            const response = await fetch("/api/auth/sign-out/", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: "{}",
-            });
-            if (!response.ok) throw new Error();
-            // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- Discard private client state at the authentication boundary.
-            window.location.assign("/");
-          } catch {
-            setMessage("Could not sign out. Please retry.");
-            setPending(false);
-          }
-        }}
-      >
-        {pending ? "Signing out…" : "Sign out"}
-      </Button>
-      {message && <span role="status">{message}</span>}
-    </div>
   );
 }

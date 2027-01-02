@@ -20,6 +20,7 @@ import {
   meetingCreateApiSchema,
   meetingListQuerySchema,
 } from "../../../../lib/meetings/schema";
+import { segmentCounts } from "../../../../lib/meetings/list";
 import { cakupanMeeting } from "../../../../lib/otorisasi";
 import { getPrisma } from "../../../../lib/prisma";
 
@@ -70,11 +71,14 @@ export async function GET(request: NextRequest) {
           sessionCode: true,
           title: true,
           createdAt: true,
-          _count: { select: { segments: true } },
         },
       }),
       prisma.meetingSession.count({ where }),
     ]);
+    const counts = await segmentCounts(
+      prisma,
+      rows.map((row) => row.id),
+    );
 
     return Response.json(
       {
@@ -83,7 +87,7 @@ export async function GET(request: NextRequest) {
           sessionCode: row.sessionCode,
           title: row.title,
           createdAt: row.createdAt.toISOString(),
-          segmentCount: row._count.segments,
+          segmentCount: counts.get(row.id) ?? 0,
         })),
         meta: { page, limit, total },
       },
