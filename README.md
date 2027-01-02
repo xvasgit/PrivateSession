@@ -117,23 +117,26 @@ No microphone/screen capture, media storage, AI requests, MCP, or client-side st
 
 ## Verification commands
 
-| Command                             | Purpose                                                                            |
-| ----------------------------------- | ---------------------------------------------------------------------------------- |
-| `npm run check`                     | Lint, types, unit tests, formatting                                                |
-| `npm test -- tests/crypto`          | Current crypto and retained historical adapter regression tests                    |
-| `npm run build`                     | Default production build (Turbopack, Cache Components); needs no database          |
-| `npm run build -- --webpack`        | Webpack production build fallback                                                  |
-| `npm start`                         | Serve the production build on loopback                                             |
-| `npm run db:test`                   | Real CRUD, relationship and transaction checks using isolated synthetic fixtures   |
-| `npm run db:verify`                 | Verify expected seed content with the original key in a fresh process              |
-| `npm run db:verify -- --seed-twice` | Compare existing fixture records across repeated seed runs                         |
-| `npm run test:e2e`                  | Playwright without a database: public pages only, at three widths                  |
-| `npm run e2e`                       | Seed the test database, build, then the full Playwright suite incl. access denials |
-| `npm run test:cakupan`              | Unit and database projects with v8 coverage (thresholds: 70% lines, 60% branches)  |
-| `npm run uji:semua`                 | Everything: check, test migrations, coverage, build and E2E                        |
-| `npm run test:db`                   | Vitest project `integrasi` on the separate `*_test` database (= `test:integrasi`)  |
-| `npm run test:run`                  | `npm test` followed by `npm run test:db`                                           |
-| `npm run db:test:migrate`           | Apply migrations to the database named in `.env.test`                              |
+| Command                              | Purpose                                                                            |
+| ------------------------------------ | ---------------------------------------------------------------------------------- |
+| `npm run check`                      | Lint, types, unit tests, formatting                                                |
+| `npm test -- tests/crypto`           | Current crypto and retained historical adapter regression tests                    |
+| `npm run build`                      | Default production build (Turbopack, Cache Components); needs no database          |
+| `npm run build -- --webpack`         | Webpack production build fallback                                                  |
+| `npm start`                          | Serve the production build on loopback                                             |
+| `npm run db:test`                    | Real CRUD, relationship and transaction checks using isolated synthetic fixtures   |
+| `npm run db:verify`                  | Verify expected seed content with the original key in a fresh process              |
+| `npm run db:verify -- --seed-twice`  | Compare existing fixture records across repeated seed runs                         |
+| `npm run test:e2e`                   | Playwright without a database: public pages only, at three widths                  |
+| `npm run e2e`                        | Seed the test database, build, then the full Playwright suite incl. access denials |
+| `npm run test:cakupan`               | Unit and database projects with v8 coverage (thresholds: 70% lines, 60% branches)  |
+| `npm run uji:semua`                  | Everything: check, test migrations, coverage, build and E2E                        |
+| `npm run test:db`                    | Vitest project `integrasi` on the separate `*_test` database (= `test:integrasi`)  |
+| `npm run test:run`                   | `npm test` followed by `npm run test:db`                                           |
+| `npm run db:test:migrate`            | Apply migrations to the database named in `.env.test`                              |
+| `npm run perf:seed`                  | Add 10,000 synthetic meetings to the test database (after `npm run db:uji`)        |
+| `npm run perf -- local <label>`      | Lighthouse and INP for the signed-in library on the built app, median of 5 runs    |
+| `npm run perf -- production <label>` | The same for three public pages on the production URL                              |
 
 Install Chromium once with `npx playwright install chromium`, then run `npm run e2e` (module 12). It never touches the development database: `playwright.config.ts` loads only `.env.test`, refuses database names that do not end in `_test`, and starts the production build on port 3100 with throwaway data and session keys. The review-signing key is the exception: a production build accepts only the public keys in `lib/crypto/review-keys.json`, so the matching private key still comes from `.env.local`. `npm run db:uji` empties the test database and seeds the synthetic `@uji.local` accounts. Do not run `npm run e2e` and `npm run test:db` at the same time; they share that database.
 
@@ -181,3 +184,7 @@ These documents describe the current working revision. The final commit and `v0.
 The [Module 4](docs/praktikum/modul-04.md), [Module 5](docs/praktikum/modul-05.md), and [Module 6](docs/praktikum/modul-06.md) documents and student screenshots are historical submissions. Their demo routes and code references describe those revisions, not today's interface. Use Git history (`e170f42`, `5ca0b5f`, `a91cbc0`) when reproducing them. Submitted tags remain unchanged. Retained demo crypto helpers/fixtures are regression-only and are not imported by the current UI.
 
 See [requirements](docs/kebutuhan.md), [architecture](docs/arsitektur.md), [traceability](docs/keterlacakan.md), [decisions](KEPUTUSAN.md), and [AI log](AI_LOG.md). The user controls all Git publication and the `v0.3` / `sec-0.3` tagging.
+
+## License
+
+[MIT](LICENSE). Third-party packages and data are listed in [ATTRIBUTION.md](ATTRIBUTION.md), and changes per version in [CHANGELOG.md](CHANGELOG.md).

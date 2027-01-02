@@ -486,3 +486,14 @@
 - Verification: criteria compared with the source code and existing tests; 57 relative links checked; Gitleaks finds nothing in the new files; CVSS v4.0 rating table read on first.org; SUS wording compared between two publications, because the original paper is behind a paywall. No scan or active test was run.
 - Not built yet when this was written: the visible release version (`K-17.3`).
 - Human verification / remaining scope: the student reviews the requirements, approves the test scope by committing `security/roe.md`, compares the SUS wording with the original paper if campus access allows, and recruits real respondents.
+
+### 2027-01-02 — Final Project stage 2: baseline, improvements and release version (Claude Code)
+
+- Tool / Agent: Claude Code (Claude Opus 5.6).
+- Purpose / prompt: after stage 1 was merged, "saya pilih MIT ... ya, lakukan", with a temporary `sudo` password for the lab VM.
+- Output used: `scripts/measure-performance.ts` and `scripts/seed-performance.ts`; prerendered headings and fallbacks that keep their size; `lib/meetings/list.ts` with 20 meetings per page, a new index and a segment count for the shown meetings only; `SignOutButton` in its own file; `method="post"` on the sign-in form; release version in the footer; `LICENSE` (MIT), `CHANGELOG.md`, `ATTRIBUTION.md`; `docs/evaluasi/perbaikan.md` with the measurements.
+- Lab VM: snapshot, then one encrypted backup with a verified checksum (`security/evidence/00-preparation.txt`). The password was passed through standard input once and is not stored. `security/roe.md` section 8 records this change. No scan was run against the VM.
+- Verification: 420/420 unit and database tests (92.72% lines), 105/105 browser tests, lint, types and formatting. The development database was backed up before the migration, and its encrypted fixtures were verified afterwards.
+- Corrected AI mistakes: the first measuring script reported an INP of 704 ms because the field was at the edge of the screen and nothing had to be repainted; the script was fixed and the baseline measured again (40 ms). An index alone was planned for the library, but the query plan showed that the count over all users' segments was the real cost. Moving the sign-out button was expected to shrink the download, but the scripts are still prefetched, and the report says so.
+- Existing defect found: the sign-in form could put the password in the URL when sent before the scripts had loaded. It was reproduced on the local build, fixed and covered by a test. It gets a CVSS rating in the assessment.
+- Human verification / remaining scope: the student reviews the changes and the MIT copyright name, changes the VM password, and merges. All measurements are repeated on the release candidate.

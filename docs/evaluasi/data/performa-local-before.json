@@ -1,0 +1,97 @@
+{
+  "label": "before",
+  "target": "http://localhost:3100",
+  "measuredAt": "2027-01-02T10:41:01.744Z",
+  "commit": "db7fd88",
+  "tool": "Lighthouse 13.9.1, mobile preset with simulated throttling",
+  "chrome": "159.0.8154.113",
+  "node": "v24.13.0",
+  "machine": "AMD Ryzen 7 8845HS w/ Radeon 780M Graphics, 14 GB RAM, Windows 11 Home Single Language",
+  "pages": [
+    {
+      "path": "/meetings/",
+      "median": {
+        "performance": 71,
+        "accessibility": 100,
+        "lcpMs": 2876,
+        "cls": 0.7509,
+        "tbtMs": 113,
+        "fcpMs": 921,
+        "serverMs": 5,
+        "scriptKiB": 182.7,
+        "documentKiB": 26.9
+      },
+      "runs": [
+        {
+          "performance": 71,
+          "accessibility": 100,
+          "lcpMs": 2864,
+          "cls": 0.7509,
+          "tbtMs": 111,
+          "fcpMs": 957,
+          "serverMs": 9,
+          "scriptKiB": 182.7,
+          "documentKiB": 26.9
+        },
+        {
+          "performance": 71,
+          "accessibility": 100,
+          "lcpMs": 2883,
+          "cls": 0.7509,
+          "tbtMs": 117,
+          "fcpMs": 920,
+          "serverMs": 5,
+          "scriptKiB": 182.7,
+          "documentKiB": 26.9
+        },
+        {
+          "performance": 71,
+          "accessibility": 100,
+          "lcpMs": 2876,
+          "cls": 0.7509,
+          "tbtMs": 113,
+          "fcpMs": 921,
+          "serverMs": 5,
+          "scriptKiB": 182.7,
+          "documentKiB": 26.9
+        },
+        {
+          "performance": 76,
+          "accessibility": 100,
+          "lcpMs": 1719,
+          "cls": 0.7509,
+          "tbtMs": 59,
+          "fcpMs": 922,
+          "serverMs": 5,
+          "scriptKiB": 182.7,
+          "documentKiB": 26.9
+        },
+        {
+          "performance": 90,
+          "accessibility": 100,
+          "lcpMs": 2931,
+          "cls": 0.1196,
+          "tbtMs": 120,
+          "fcpMs": 919,
+          "serverMs": 7,
+          "scriptKiB": 182.7,
+          "documentKiB": 26.9
+        }
+      ]
+    }
+  ],
+  "interaction": {
+    "path": "/meetings/new/",
+    "field": "Meeting title",
+    "button": "Create meeting",
+    "cpuSlowdown": 4,
+    "medianMs": 40,
+    "runsMs": [
+      88,
+      40,
+      40,
+      40,
+      56
+    ]
+  }
+}
