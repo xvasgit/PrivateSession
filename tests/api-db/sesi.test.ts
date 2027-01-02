@@ -88,8 +88,12 @@ describe("masuk dan membaca sesi", () => {
       where: { id: akun.id },
       data: { status: "DISABLED" },
     });
-    expect((await masuk(akun.email, akun.password)).status).toBe(401);
+    const nonaktif = await masuk(akun.email, akun.password);
+    expect(nonaktif.status).toBe(401);
     expect(await getPrisma().session.count()).toBe(0);
+    // Jawaban yang berbeda akan membenarkan bahwa sandinya tepat.
+    const salah = await masuk(akun.email, "sandi-sintetis-salah");
+    expect(await nonaktif.json()).toEqual(await salah.json());
   });
 
   it("percobaan ke-11 dalam 10 detik dibatasi 429", async () => {

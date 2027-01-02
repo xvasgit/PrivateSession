@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { storableText } from "../storable-text";
 import { reviewSchema } from "./review";
 
 export const positiveId = z.preprocess(
@@ -9,8 +10,8 @@ export const positiveId = z.preprocess(
   z.number().int().min(1).max(2147483647),
 );
 export const meetingSchema = z.object({
-  sessionCode: z.string().trim().min(1).max(64),
-  title: z.string().trim().min(3).max(80),
+  sessionCode: storableText.trim().min(1).max(64),
+  title: storableText.trim().min(3).max(80),
 });
 export const contentSchema = z
   .string()
@@ -85,7 +86,7 @@ export const meetingPatchApiSchema = meetingSchema
   });
 
 export const meetingListQuerySchema = z.object({
-  page: z.coerce.number().int().min(1).default(1),
+  page: z.coerce.number().int().min(1).max(100_000).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(10),
-  q: z.string().trim().max(80).optional(),
+  q: storableText.trim().max(80).optional(),
 });

@@ -45,7 +45,9 @@ export async function GET(request: NextRequest) {
     });
   }
 
-  const { page, limit, q } = query.data;
+  const { page, limit } = query.data;
+  // Prisma passes LIKE wildcards through; the search box means literal text.
+  const q = query.data.q?.replace(/[\\%_]/g, "\\$&");
   const where = {
     ...cakupanMeeting(auth.pengguna),
     ...(q

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { storableText } from "../storable-text";
 
 export const emailSchema = z
   .string()
@@ -6,7 +7,7 @@ export const emailSchema = z
   .toLowerCase()
   .max(254)
   .pipe(z.email());
-export const nameSchema = z.string().trim().min(2).max(80);
+export const nameSchema = storableText.trim().min(2).max(80);
 export const passwordSchema = z.string().min(12).max(128);
 export const signInSchema = z.object({
   email: emailSchema,

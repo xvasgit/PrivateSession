@@ -66,6 +66,19 @@ describe("GET and POST /api/v1/meetings/", () => {
     expect(body.meta).toEqual({ page: 1, limit: 10, total: 1 });
   });
 
+  it("GET treats LIKE wildcards in q as text and refuses unstorable input", async () => {
+    const total = async (q: string) =>
+      (
+        await (
+          await list(get(`${COLLECTION}?q=${encodeURIComponent(q)}`))
+        ).json()
+      ).meta?.total;
+    expect(await total("")).toBeGreaterThan(0); // positive control
+    for (const q of ["%", "_", "\\"]) expect(await total(q)).toBe(0);
+    expect((await list(get(`${COLLECTION}?q=%00`))).status).toBe(400);
+    expect((await list(get(`${COLLECTION}?page=100001`))).status).toBe(400);
+  });
+
   it("GET 400 when limit exceeds 50", async () => {
     expect((await list(get(`${COLLECTION}?limit=500`))).status).toBe(400);
   });
