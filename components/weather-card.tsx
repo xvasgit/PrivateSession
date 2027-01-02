@@ -1,6 +1,11 @@
 import { connection } from "next/server";
 import { ambilCuaca } from "@/lib/eksternal/cuaca";
 
+// Loading, result and failure share one height, so the page does not move when
+// the weather arrives.
+const CARD =
+  "flex min-h-24 items-center rounded-xl border p-4 text-sm sm:min-h-20 lg:min-h-14";
+
 /** Request-time Server Component; never cached. Failure renders a partial state. */
 export async function WeatherCard() {
   await connection();
@@ -9,7 +14,7 @@ export async function WeatherCard() {
     return (
       <p
         role="status"
-        className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950"
+        className={`${CARD} border-amber-300 bg-amber-50 text-amber-950`}
       >
         Campus temperature is not available right now. The template catalogue
         remains usable.
@@ -17,16 +22,18 @@ export async function WeatherCard() {
     );
   }
   return (
-    <p className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-800">
-      Temperature near campus: <strong>{cuaca.suhuC} °C</strong> (measured at{" "}
-      {cuaca.waktu.slice(11)} WIB, source: Open-Meteo)
+    <p className={`${CARD} border-slate-200 bg-white text-slate-800`}>
+      <span>
+        Temperature near campus: <strong>{cuaca.suhuC} °C</strong> (measured at{" "}
+        {cuaca.waktu.slice(11)} WIB, source: Open-Meteo)
+      </span>
     </p>
   );
 }
 
 export function WeatherCardFallback() {
   return (
-    <p className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600">
+    <p className={`${CARD} border-slate-200 bg-white text-slate-600`}>
       Loading campus temperature…
     </p>
   );

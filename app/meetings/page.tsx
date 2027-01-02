@@ -1,32 +1,26 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { sesiWajib } from "@/lib/dal";
-import { cakupanMeeting } from "@/lib/otorisasi";
 import { getPrisma } from "@/lib/prisma";
+import {
+  libraryPage,
+  listMeetings,
+  MEETINGS_PER_PAGE,
+} from "@/lib/meetings/list";
 import {
   LocalAccessNotice,
   DatabaseUnavailable,
 } from "@/components/meetings/local-notice";
+import {
+  MeetingList,
+  MeetingListFallback,
+} from "@/components/meetings/meeting-list";
 import { PageHeading } from "@/components/ui/page-heading";
 
-export default async function MeetingsPage() {
-  const p = await sesiWajib();
-  const records = await (async () => {
-    try {
-      return await getPrisma().meetingSession.findMany({
-        where: cakupanMeeting(p),
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-        select: {
-          id: true,
-          title: true,
-          sessionCode: true,
-          createdAt: true,
-          _count: { select: { segments: true } },
-        },
-      });
-    } catch {
-      return null;
-    }
-  })();
+type Props = { searchParams: Promise<{ page?: string | string[] }> };
+
+/** The heading is the same for everyone and is prerendered; the list is not. */
+export default function MeetingsPage({ searchParams }: Props) {
   return (
     <>
       <LocalAccessNotice />
@@ -41,36 +35,26 @@ export default async function MeetingsPage() {
       >
         New meeting
       </Link>
-      {records === null ? (
-        <DatabaseUnavailable />
-      ) : records.length === 0 ? (
-        <p>
-          No meetings yet. Create your first meeting to add a transcript and
-          review notes.
-        </p>
-      ) : (
-        <ul className="space-y-4">
-          {records.map((row) => (
-            <li
-              key={row.id}
-              className="rounded-xl border border-slate-200 bg-white p-5"
-            >
-              <Link
-                href={`/meetings/${row.id}/`}
-                className="break-words font-semibold text-teal-800 underline"
-              >
-                {row.title}
-              </Link>
-              <p className="break-words">
-                {row.sessionCode} · {row._count.segments} segments ·{" "}
-                <time dateTime={row.createdAt.toISOString()}>
-                  {row.createdAt.toISOString().slice(0, 10)}
-                </time>
-              </p>
-            </li>
-          ))}
-        </ul>
-      )}
+      <Suspense fallback={<MeetingListFallback />}>
+        <OwnMeetings searchParams={searchParams} />
+      </Suspense>
     </>
+  );
+}
+
+async function OwnMeetings({ searchParams }: Props) {
+  const p = await sesiWajib();
+  const page = libraryPage.parse((await searchParams).page);
+  const result = await (async () => {
+    try {
+      return await listMeetings(getPrisma(), p, page);
+    } catch {
+      return null;
+    }
+  })();
+  return result ? (
+    <MeetingList {...result} page={page} perPage={MEETINGS_PER_PAGE} />
+  ) : (
+    <DatabaseUnavailable />
   );
 }

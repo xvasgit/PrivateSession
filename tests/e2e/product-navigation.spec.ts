@@ -1,3 +1,4 @@
+import pkg from "../../package.json" with { type: "json" };
 import { expect, test } from "@playwright/test";
 
 test("overview preserves feature descriptions and leads to the meeting workflow", async ({
@@ -51,7 +52,9 @@ test("public pages have accessible layout without live or analysis demos", async
     await page.goto(path);
     await expect(page.getByRole("main")).toHaveCount(1);
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-    await expect(page.getByRole("contentinfo")).toBeVisible();
+    await expect(page.getByRole("contentinfo")).toContainText(
+      `Version ${pkg.version}`,
+    );
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -86,4 +89,26 @@ test("retired demo routes return not found without redirects", async ({
       page.getByRole("heading", { name: /not found/i }),
     ).toBeVisible();
   }
+});
+
+test("a sign-in sent before the scripts load keeps the password out of the URL", async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({
+    baseURL,
+    javaScriptEnabled: false,
+  });
+  const page = await context.newPage();
+  await page.goto("/sign-in/");
+  await page.getByLabel("Email", { exact: true }).fill("nobody@uji.local");
+  await page
+    .getByLabel("Password", { exact: true })
+    .fill("synthetic-password-1");
+  const sent = page.waitForRequest((request) => request.isNavigationRequest());
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  const request = await sent;
+  expect(request.method()).toBe("POST");
+  expect(request.url()).not.toContain("synthetic-password-1");
+  await context.close();
 });

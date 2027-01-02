@@ -1,0 +1,233 @@
+{
+  "label": "before",
+  "target": "https://privatesession-three.vercel.app",
+  "measuredAt": "2027-01-02T10:37:21.691Z",
+  "commit": "db7fd88",
+  "tool": "Lighthouse 13.9.1, mobile preset with simulated throttling",
+  "chrome": "159.0.8154.113",
+  "node": "v24.13.0",
+  "machine": "AMD Ryzen 7 8845HS w/ Radeon 780M Graphics, 14 GB RAM, Windows 11 Home Single Language",
+  "pages": [
+    {
+      "path": "/",
+      "median": {
+        "performance": 99,
+        "accessibility": 100,
+        "lcpMs": 1091,
+        "cls": 0,
+        "tbtMs": 112,
+        "fcpMs": 1091,
+        "serverMs": 315,
+        "scriptKiB": 184.7,
+        "documentKiB": 32
+      },
+      "runs": [
+        {
+          "performance": 98,
+          "accessibility": 100,
+          "lcpMs": 1342,
+          "cls": 0,
+          "tbtMs": 144,
+          "fcpMs": 1342,
+          "serverMs": 390,
+          "scriptKiB": 184.7,
+          "documentKiB": 32
+        },
+        {
+          "performance": 99,
+          "accessibility": 100,
+          "lcpMs": 1092,
+          "cls": 0,
+          "tbtMs": 137,
+          "fcpMs": 1092,
+          "serverMs": 302,
+          "scriptKiB": 184.7,
+          "documentKiB": 32
+        },
+        {
+          "performance": 99,
+          "accessibility": 100,
+          "lcpMs": 1086,
+          "cls": 0,
+          "tbtMs": 112,
+          "fcpMs": 1086,
+          "serverMs": 315,
+          "scriptKiB": 184.7,
+          "documentKiB": 32
+        },
+        {
+          "performance": 99,
+          "accessibility": 100,
+          "lcpMs": 1087,
+          "cls": 0,
+          "tbtMs": 102,
+          "fcpMs": 1087,
+          "serverMs": 293,
+          "scriptKiB": 184.7,
+          "documentKiB": 32
+        },
+        {
+          "performance": 100,
+          "accessibility": 100,
+          "lcpMs": 1091,
+          "cls": 0,
+          "tbtMs": 76,
+          "fcpMs": 1091,
+          "serverMs": 342,
+          "scriptKiB": 184.7,
+          "documentKiB": 32
+        }
+      ]
+    },
+    {
+      "path": "/sign-in/",
+      "median": {
+        "performance": 97,
+        "accessibility": 100,
+        "lcpMs": 2288,
+        "cls": 0,
+        "tbtMs": 123,
+        "fcpMs": 1088,
+        "serverMs": 316,
+        "scriptKiB": 184.7,
+        "documentKiB": 22
+      },
+      "runs": [
+        {
+          "performance": 97,
+          "accessibility": 100,
+          "lcpMs": 2288,
+          "cls": 0,
+          "tbtMs": 123,
+          "fcpMs": 1088,
+          "serverMs": 317,
+          "scriptKiB": 184.7,
+          "documentKiB": 22
+        },
+        {
+          "performance": 97,
+          "accessibility": 100,
+          "lcpMs": 2286,
+          "cls": 0,
+          "tbtMs": 114,
+          "fcpMs": 1086,
+          "serverMs": 295,
+          "scriptKiB": 184.7,
+          "documentKiB": 22
+        },
+        {
+          "performance": 97,
+          "accessibility": 100,
+          "lcpMs": 2290,
+          "cls": 0,
+          "tbtMs": 131,
+          "fcpMs": 1090,
+          "serverMs": 417,
+          "scriptKiB": 184.7,
+          "documentKiB": 22
+        },
+        {
+          "performance": 97,
+          "accessibility": 100,
+          "lcpMs": 2289,
+          "cls": 0,
+          "tbtMs": 114,
+          "fcpMs": 1089,
+          "serverMs": 311,
+          "scriptKiB": 184.7,
+          "documentKiB": 22
+        },
+        {
+          "performance": 97,
+          "accessibility": 100,
+          "lcpMs": 2287,
+          "cls": 0,
+          "tbtMs": 129,
+          "fcpMs": 1087,
+          "serverMs": 316,
+          "scriptKiB": 184.7,
+          "documentKiB": 22
+        }
+      ]
+    },
+    {
+      "path": "/katalog/",
+      "median": {
+        "performance": 98,
+        "accessibility": 100,
+        "lcpMs": 2137,
+        "cls": 0.0067,
+        "tbtMs": 109,
+        "fcpMs": 1087,
+        "serverMs": 303,
+        "scriptKiB": 184.7,
+        "documentKiB": 28.3
+      },
+      "runs": [
+        {
+          "performance": 98,
+          "accessibility": 100,
+          "lcpMs": 2285,
+          "cls": 0,
+          "tbtMs": 105,
+          "fcpMs": 1085,
+          "serverMs": 313,
+          "scriptKiB": 184.7,
+          "documentKiB": 28.4
+        },
+        {
+          "performance": 99,
+          "accessibility": 100,
+          "lcpMs": 1989,
+          "cls": 0.0067,
+          "tbtMs": 59,
+          "fcpMs": 1089,
+          "serverMs": 303,
+          "scriptKiB": 184.7,
+          "documentKiB": 28.4
+        },
+        {
+          "performance": 98,
+          "accessibility": 100,
+          "lcpMs": 2137,
+          "cls": 0.0067,
+          "tbtMs": 109,
+          "fcpMs": 1087,
+          "serverMs": 300,
+          "scriptKiB": 184.7,
+          "documentKiB": 28.3
+        },
+        {
+          "performance": 98,
+          "accessibility": 100,
+          "lcpMs": 2136,
+          "cls": 0.0067,
+          "tbtMs": 119,
+          "fcpMs": 1086,
+          "serverMs": 297,
+          "scriptKiB": 184.7,
+          "documentKiB": 28.3
+        },
+        {
+          "performance": 98,
+          "accessibility": 100,
+          "lcpMs": 2142,
+          "cls": 0.0067,
+          "tbtMs": 116,
+          "fcpMs": 1092,
+          "serverMs": 307,
+          "scriptKiB": 184.7,
+          "documentKiB": 28.3
+        }
+      ]
+    }
+  ],
+  "interaction": {
+    "path": "/sign-in/",
+    "field": "Email",
+    "button": "Sign in",
+    "cpuSlowdown": 4,
+    "medianMs": 56,
+    "runsMs": [112, 40, 48, 56, 56]
+  }
+}

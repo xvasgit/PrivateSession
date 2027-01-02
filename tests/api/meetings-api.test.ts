@@ -20,6 +20,7 @@ const mocks = vi.hoisted(() => ({
     },
     transcriptSegment: {
       count: vi.fn(),
+      groupBy: vi.fn(),
     },
     $queryRaw: vi.fn(),
     $transaction: vi.fn(),
@@ -148,10 +149,12 @@ describe("REST API v1 /meetings", () => {
           sessionCode: "LAB-01",
           title: "Synthetic Lecture",
           createdAt,
-          _count: { segments: 2 },
         },
       ]);
       mocks.prisma.meetingSession.count.mockResolvedValue(1);
+      mocks.prisma.transcriptSegment.groupBy.mockResolvedValue([
+        { sessionId: 1, _count: { _all: 2 } },
+      ]);
 
       const req = new NextRequest(
         "http://localhost:3000/api/v1/meetings/?page=1&limit=10",

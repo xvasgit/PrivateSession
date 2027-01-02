@@ -1,0 +1,91 @@
+Query behind /meetings/ (the meeting library), before and after the change
+==========================================================================
+Date      : 2027-01-02, WIB
+Database  : PostgreSQL 18, local *_test database, warm cache
+Data      : 20 owners, 10,000 meetings, 30,000 segments (npm run perf:seed);
+            the measured owner has 501 meetings
+Method    : 30 runs through Prisma for the median, then EXPLAIN (ANALYZE, BUFFERS)
+            of the SQL that Prisma sent. <owner> replaces the account ID.
+
+Summary (time in PostgreSQL / blocks read / median through Prisma)
+  before                      5.02 ms / 262 blocks / 10.2 ms   all 501 meetings
+  new index, old query        7.8 ms median through Prisma     20 per page: still
+                              counts every user's segments first
+  after                       0.13 ms / 27 blocks / 2.1 ms     20 per page, 3 queries
+
+--------------------------------------------------------------------------
+BEFORE (commit db7fd88)
+--------------------------------------------------------------------------
+== all rows (before): median 10.2 ms over 30 runs, max 26.5 ms
+SELECT "public"."MeetingSession"."id", "public"."MeetingSession"."title", "public"."MeetingSession"."sessionCode", "public"."MeetingSession"."createdAt", COALESCE("aggr_selection_0_TranscriptSegment"."_aggr_count_segments", 0) AS "_aggr_count_segments" FROM "public"."MeetingSession" LEFT JOIN (SELECT "public"."TranscriptSegment"."sessionId", COUNT(*) AS "_aggr_count_segments" FROM "public"."TranscriptSegment" WHERE 1=1 GROUP BY "public"."TranscriptSegment"."sessionId") AS "aggr_selection_0_TranscriptSegment" ON ("public"."MeetingSession"."id" = "aggr_selection_0_TranscriptSegment"."sessionId") WHERE "public"."MeetingSession"."ownerId" = $1 ORDER BY "public"."MeetingSession"."createdAt" DESC, "public"."MeetingSession"."id" DESC OFFSET $2
+Sort  (cost=1393.71..1394.96 rows=501 width=61) (actual time=4.937..4.950 rows=501.00 loops=1)
+  Sort Key: "MeetingSession"."createdAt" DESC, "MeetingSession".id DESC
+  Sort Method: quicksort  Memory: 64kB
+  Buffers: shared hit=262
+  ->  Hash Right Join  (cost=208.98..1371.24 rows=501 width=61) (actual time=0.645..4.836 rows=501.00 loops=1)
+        Hash Cond: ("TranscriptSegment"."sessionId" = "MeetingSession".id)
+        Buffers: shared hit=256
+        ->  GroupAggregate  (cost=0.29..1036.29 rows=10000 width=12) (actual time=0.069..3.746 rows=10000.00 loops=1)
+              Group Key: "TranscriptSegment"."sessionId"
+              Buffers: shared hit=84
+              ->  Index Only Scan using "TranscriptSegment_sessionId_sequence_key" on "TranscriptSegment"  (cost=0.29..786.29 rows=30000 width=4) (actual time=0.064..1.679 rows=30000.00 loops=1)
+                    Heap Fetches: 0
+                    Index Searches: 1
+                    Buffers: shared hit=84
+        ->  Hash  (cost=202.43..202.43 rows=501 width=53) (actual time=0.567..0.568 rows=501.00 loops=1)
+              Buckets: 1024  Batches: 1  Memory Usage: 52kB
+              Buffers: shared hit=172
+              ->  Bitmap Heap Scan on "MeetingSession"  (cost=32.17..202.43 rows=501 width=53) (actual time=0.083..0.514 rows=501.00 loops=1)
+                    Recheck Cond: ("ownerId" = '<owner>'::text)
+                    Heap Blocks: exact=164
+                    Buffers: shared hit=172
+                    ->  Bitmap Index Scan on "MeetingSession_ownerId_sessionCode_key"  (cost=0.00..32.04 rows=501 width=0) (actual time=0.055..0.055 rows=501.00 loops=1)
+                          Index Cond: ("ownerId" = '<owner>'::text)
+                          Index Searches: 1
+                          Buffers: shared hit=8
+Planning:
+  Buffers: shared hit=151
+Planning Time: 0.642 ms
+Execution Time: 5.023 ms
+
+--------------------------------------------------------------------------
+AFTER (lib/meetings/list.ts and migration 20270102180000_add_meeting_list_index)
+--------------------------------------------------------------------------
+== NEW listMeetings page 1: median 2.1 ms over 30 runs, max 79.0 ms, 3 queries
+
+SELECT "public"."MeetingSession"."id", "public"."MeetingSession"."title", "public"."MeetingSession"."sessionCode", "public"."MeetingSession"."createdAt" FROM "public"."MeetingSession" WHERE "public"."MeetingSession"."ownerId" = $1 ORDER BY "public"."MeetingSession"."createdAt" DESC, "public"."MeetingSession"."id" DESC LIMIT $2 OFFSET $3
+Limit  (cost=0.29..27.58 rows=20 width=53) (actual time=0.009..0.015 rows=20.00 loops=1)
+  Buffers: shared hit=10
+  ->  Index Scan using "MeetingSession_ownerId_createdAt_id_idx" on "MeetingSession"  (cost=0.29..684.14 rows=501 width=53) (actual time=0.008..0.013 rows=20.00 loops=1)
+        Index Cond: ("ownerId" = '<owner>'::text)
+        Index Searches: 1
+        Buffers: shared hit=10
+Planning:
+  Buffers: shared hit=15
+Planning Time: 0.072 ms
+Execution Time: 0.021 ms
+
+SELECT COUNT(*) AS "_count$_all" FROM (SELECT "public"."MeetingSession"."id" FROM "public"."MeetingSession" WHERE "public"."MeetingSession"."ownerId" = $1 OFFSET $2) AS "sub"
+Aggregate  (cost=35.31..35.32 rows=1 width=8) (actual time=0.066..0.066 rows=1.00 loops=1)
+  Buffers: shared hit=8
+  ->  Index Only Scan using "MeetingSession_ownerId_createdAt_id_idx" on "MeetingSession"  (cost=0.29..29.05 rows=501 width=4) (actual time=0.017..0.052 rows=501.00 loops=1)
+        Index Cond: ("ownerId" = '<owner>'::text)
+        Heap Fetches: 0
+        Index Searches: 1
+        Buffers: shared hit=8
+Planning Time: 0.039 ms
+Execution Time: 0.075 ms
+
+SELECT COUNT(*) AS "_count$_all", "public"."TranscriptSegment"."sessionId" FROM "public"."TranscriptSegment" WHERE "public"."TranscriptSegment"."sessionId" IN ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20) GROUP BY "public"."TranscriptSegment"."sessionId" OFFSET $21
+GroupAggregate  (cost=0.29..79.70 rows=60 width=12) (actual time=0.015..0.029 rows=19.00 loops=1)
+  Group Key: "sessionId"
+  Buffers: shared hit=9
+  ->  Index Only Scan using "TranscriptSegment_sessionId_sequence_key" on "TranscriptSegment"  (cost=0.29..78.80 rows=60 width=4) (actual time=0.009..0.023 rows=57.00 loops=1)
+        Index Cond: ("sessionId" = ANY ('{9001,19980,19960,19940,19920,19900,19880,19860,19840,19820,19800,19780,19760,19740,19720,19700,19680,19660,19640,19620}'::integer[]))
+        Heap Fetches: 0
+        Index Searches: 3
+        Buffers: shared hit=9
+Planning:
+  Buffers: shared hit=3
+Planning Time: 0.072 ms
+Execution Time: 0.037 ms

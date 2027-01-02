@@ -1,0 +1,30 @@
+Preparation before the first active test (security/roe.md, section 5)
+Snapshot : "sebelum-asesmen-v1.0", UUID db478324-5506-4c0a-a43c-e039977a7f3b,
+           taken 2027-01-02 17:28 WIB while the VM was running
+Backup   : output below. A copy outside the VM has the same SHA-256.
+Secrets  : only the names of the settings are listed, never their values.
+
+== time 2027-01-02 17:30:43 +0700
+backup: /var/backups/privatesession/privatesession_vm-20270102-173043.dump.gpg 5859 bytes mode 600 root
+/var/backups/privatesession/privatesession_vm-20270102-173043.dump.gpg: OK
+counts: 2 users, 2 meetings, 3 segments, 4 templates
+accounts outside synthetic domains: 0
+migrations:
+20261102152914_init_meeting_transcripts
+20261105143000_add_meeting_review
+20261106010000_add_accounts_ownership
+20261205014229_add_agenda_templates
+env names:
+NODE_ENV DATABASE_URL SHADOW_DATABASE_URL DATA_ENCRYPTION_KEY BETTER_AUTH_SECRET BETTER_AUTH_URL CUACA_API_URL 
+app dir:
+drwxr-x--- privatesession:privatesession /opt/privatesession
+drwxrwxr-x privatesession:privatesession /opt/privatesession/app
+drwxrwxr-x privatesession:privatesession /opt/privatesession/app/.next
+-rw-r----- root:privatesession /etc/privatesession/app.env
+/opt/privatesession: app .bash_logout .bashrc .cache .config .npm .profile  /opt/privatesession/app: AI_LOG.md app ATTRIBUTION.md components compose.kks.yaml Dockerfile Dockerfile.baseline .dockerignore docs .editorconfig .env.example eslint.config.mjs EVALUASI.md generated .git .gitattributes .github .gitignore KEPUTUSAN.md lib .next next.config.ts next-env.d.ts node_modules package.json package-lock.json playwright.config.ts postcss.config.mjs .prettierignore .prettierrc.json prisma prisma.config.ts proxy.ts public README.md redocly.yaml scripts security tests tsconfig.json vitest.config.ts vitest.db.config.mts .vscode 
+    "next": "16.4.5",
+-rw-rw-r-- 1 privatesession privatesession 21 2026-12-16 15:47:33.548506325 +0700 /opt/pri
+1.4G
+               total        used        free      shared  buff/cache   available
+Mem:            3819         741        1519          18        1865        3078
+Swap:              0           0           0

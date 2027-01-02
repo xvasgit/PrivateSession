@@ -3,7 +3,8 @@ import { Suspense, type ReactNode } from "react";
 import { MainNavigation, type NavigationLink } from "./main-navigation";
 import { ambilSesi } from "@/lib/dal";
 import { boleh } from "@/lib/otorisasi";
-import { SignOutButton } from "./auth/credential-form";
+import { SignOutButton } from "./auth/sign-out-button";
+import pkg from "@/package.json";
 
 const links: readonly NavigationLink[] = [
   { href: "/", label: "Overview" },
@@ -36,7 +37,7 @@ async function SessionNavigation() {
   const style =
     "rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50";
   return session ? (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="flex min-h-11 flex-wrap items-center gap-3">
       <Link href="/account/" className={style}>
         Account
       </Link>
@@ -49,9 +50,11 @@ async function SessionNavigation() {
       <SignOutButton />
     </div>
   ) : (
-    <Link href="/sign-in/" className={style}>
-      Sign in
-    </Link>
+    <div className="flex min-h-11 items-center">
+      <Link href="/sign-in/" className={style}>
+        Sign in
+      </Link>
+    </div>
   );
 }
 export function AppShell({ children }: { children: ReactNode }) {
@@ -73,7 +76,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               <MainNavigation links={links} />
             </Suspense>
             <Suspense
-              fallback={<span className="text-sm">Checking access…</span>}
+              fallback={
+                <span className="flex min-h-11 items-center text-sm">
+                  Checking access…
+                </span>
+              }
             >
               <SessionNavigation />
             </Suspense>
@@ -93,6 +100,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Link href="/about/" className="ml-3 underline">
           About PrivateSession
         </Link>
+        <span className="ml-3 whitespace-nowrap">Version {pkg.version}</span>
       </footer>
     </div>
   );

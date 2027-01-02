@@ -67,11 +67,11 @@ General limit: at most 5 requests per second, except for the short rate-limit ch
 
 ## 5. Before the first active test
 
-- [ ] This file is committed by the owner.
-- [ ] A VirtualBox snapshot of the VM exists.
-- [ ] A new encrypted database backup exists and its checksum is verified.
+- [x] This file is committed by the owner (`838ab99`, 2027-01-02 17:20).
+- [x] A VirtualBox snapshot of the VM exists (`sebelum-asesmen-v1.0`, 2027-01-02 17:28).
+- [x] A new encrypted database backup exists and its checksum is verified ([evidence](evidence/00-preparation.txt)).
 - [ ] The tested commit is written down in the evidence.
-- [ ] The VM holds synthetic data only.
+- [x] The VM holds synthetic data only (no account outside the reserved test domains).
 
 ## 6. Stop conditions
 
@@ -100,9 +100,9 @@ By committing this file, the product owner confirms that they own the targets in
 git log --format='%h %ad %an %s' --date=iso -- security/roe.md
 ```
 
-| Date | Change to scope or window | Approved by |
-| ---- | ------------------------- | ----------- |
-| -    | None                      | -           |
+| Date       | Change to scope or window                                                                                                                                                                                                                       | Approved by                            |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| 2027-01-02 | The owner lets Claude Code run `sudo` commands on T1, with a password given for this session only. It is never stored, and the owner changes it afterwards. First used at 17:30 for the backup in section 5, on the owner's direct instruction. | Product owner, by committing this line |
 
 ## 9. Basis
 
