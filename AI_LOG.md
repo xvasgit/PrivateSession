@@ -476,3 +476,13 @@
 - Output used: final `docs/praktikum/modul-13.md`, `docs/bukti/m13-produksi.txt`, environment table and version corrections in `docs/keamanan.md` and `README.md`, a local ignored script that prints the session cookie with its value censored.
 - Verification: CI green, deliberately red, then green again; required checks read back with `gh api` (the first save had an empty list and was corrected); preview migrated its own Neon branch; read-only production smoke test; cookie has Secure, HttpOnly and SameSite=Lax; `npm audit` reports 0.
 - Human verification / remaining scope: the student did all Git writes, account setup, secret entry, the first sign-in and the removal of the bootstrap variables. The AI never received a production password or connection string.
+
+### 2027-01-02 — Final Project stage 1: requirements, evaluation plan and test permission (Claude Code)
+
+- Tool / Agent: Claude Code (Claude Opus 5.6).
+- Purpose / prompt: review the three Final Project briefs and the current readiness, then "lakukan tahap 1 hingga siap commit oleh saya".
+- Output used: `docs/kebutuhan.md` rewritten as 18 user requirements with priorities and testable criteria plus 6 quality targets; `docs/evaluasi/README.md` (four-dimension plan), `docs/evaluasi/usability-sus.md` and `docs/evaluasi/formulir-sus.md` (Indonesian SUS form); `security/roe.md`, `security/assessment-plan.md` and the test scope in `security/README.md`. No application code changed.
+- Scope decision: `CAP-01`, `AI-01`, `WS-01` and `MEDIA-01` were never built and are now listed outside `v1.0`. The document also states the percentage with these four counted as not met.
+- Verification: criteria compared with the source code and existing tests; 57 relative links checked; Gitleaks finds nothing in the new files; CVSS v4.0 rating table read on first.org; SUS wording compared between two publications, because the original paper is behind a paywall. No scan or active test was run.
+- Not built yet when this was written: the visible release version (`K-17.3`).
+- Human verification / remaining scope: the student reviews the requirements, approves the test scope by committing `security/roe.md`, compares the SUS wording with the original paper if campus access allows, and recruits real respondents.
