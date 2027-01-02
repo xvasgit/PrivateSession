@@ -1,8 +1,20 @@
 # PrivateSession — Owned Local Security Lab
 
-## Scope & Environment
+## Final Project (`v1.0`) Test Scope
 
-The current lab is this user's Windows development workspace running Node.js 24 and a loopback Next.js/static server at `127.0.0.1:3000`. Allowed validation in this initialization: unit tests, Playwright browser journeys, accessibility audits, and inspection of generated local files. Use synthetic data only. No OS hardening, port scanning, native capture, peer testing, or external penetration test is part of this setup.
+Recorded on 2027-01-02, before testing. The complete rules are in [`roe.md`](roe.md), the test cases in [`assessment-plan.md`](assessment-plan.md).
+
+| Item            | Scope                                                                                                                                                                                       |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Targets         | VM `PrivateSession-KKS` (single host `192.168.56.10`), local release build on `127.0.0.1` with `*_test` databases, TCP 5432 on the laptop's own address `192.168.56.1`, and this repository |
+| Techniques      | Port, TLS and header checks; configuration review; dependency, image and secret scans; access and input tests; tampering with synthetic data; detection simulation; restore drill           |
+| Time (WIB)      | From the owner's commit of `roe.md` until 2027-01-03 20:00. Detection simulation and restore drill for the demo: 2027-01-04 until 2027-01-09                                                |
+| Out of scope    | Production on Vercel and Neon (normal use only), all third-party services, address ranges, campus and public networks, classmates' products, denial of service, and real accounts or data   |
+| Stop conditions | A target or data outside the scope appears, a service is disrupted, or the owner says stop                                                                                                  |
+
+## Tugas 1 Scope & Environment (historical, October 2026)
+
+The lab at that time was this user's Windows development workspace running Node.js 24 and a loopback Next.js/static server at `127.0.0.1:3000`. Allowed validation in this initialization: unit tests, Playwright browser journeys, accessibility audits, and inspection of generated local files. Use synthetic data only. No OS hardening, port scanning, native capture, peer testing, or external penetration test is part of this setup.
 
 Do not probe campus networks, public addresses, or third-party APIs. Record any future test's scope/tool/window before execution; stop if out-of-scope data or service disruption appears. Native models, capture capabilities, vault files, and OS permission settings are not present yet.
 
